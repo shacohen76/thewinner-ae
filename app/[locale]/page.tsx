@@ -72,7 +72,7 @@ const popularSearches = [
 // native <title>/description built from the already-native hero strings (Home.heroTitle /
 // Home.heroSub) — no new copy. /pt keeps its own Meta.homeTitle/homeDesc.
 const HOME_HREFLANG: Record<string, string> = {
-  en: 'en', ar: 'ar', ja: 'ja', pt: 'pt-BR',
+  en: 'en-AE', ar: 'ar', ja: 'ja', pt: 'pt-BR', // en-AE = same English code as /best (lib/seo-alternates.ts)
   ...Object.fromEntries(EU_NATIVE_LOCALES.map((l) => [l.code, l.htmlLang])),
 };
 
