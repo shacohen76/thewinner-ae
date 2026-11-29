@@ -1,0 +1,4419 @@
+{
+ "en": [
+  {
+   "group": "baby",
+   "items": [
+    {
+     "slug": "breast-pumps",
+     "name": "Breast Pumps",
+     "sub": "baby-kids"
+    },
+    {
+     "slug": "pool-toys",
+     "name": "Pool Toys",
+     "sub": "toys"
+    },
+    {
+     "slug": "car-seat",
+     "name": "Car Seat",
+     "sub": "baby-kids"
+    },
+    {
+     "slug": "barbie-games",
+     "name": "Barbie Games",
+     "sub": "toys"
+    },
+    {
+     "slug": "baby-bouncer-swing",
+     "name": "Baby Bouncer Swing",
+     "sub": "baby-kids"
+    },
+    {
+     "slug": "toy-boats",
+     "name": "Toy Boats",
+     "sub": "toys"
+    },
+    {
+     "slug": "milk-powder-for-baby",
+     "name": "Milk Powder For Baby",
+     "sub": "baby-kids"
+    }
+   ]
+  },
+  {
+   "group": "sports",
+   "items": [
+    {
+     "slug": "treadmills",
+     "name": "Treadmills",
+     "sub": "fitness-sports"
+    },
+    {
+     "slug": "american-football-shoes",
+     "name": "American Football Shoes",
+     "sub": "fitness-sports"
+    },
+    {
+     "slug": "swimming-goggles",
+     "name": "Swimming Goggles",
+     "sub": "fitness-sports"
+    },
+    {
+     "slug": "swimming-ankle-bands",
+     "name": "Swimming Ankle Bands",
+     "sub": "fitness-sports"
+    },
+    {
+     "slug": "theragun-mini-massage-gun",
+     "name": "Theragun Mini Massage Gun",
+     "sub": "fitness-sports"
+    },
+    {
+     "slug": "walking-pad-with-vibration",
+     "name": "Walking Pad With Vibration",
+     "sub": "fitness-sports"
+    },
+    {
+     "slug": "electric-bicycles",
+     "name": "Electric Bicycles",
+     "sub": "fitness-sports"
+    }
+   ]
+  },
+  {
+   "group": "garden",
+   "items": [
+    {
+     "slug": "pressure-washers",
+     "name": "Pressure Washers",
+     "sub": "garden-outdoor"
+    },
+    {
+     "slug": "drill-sets",
+     "name": "Drill Sets",
+     "sub": "power-tools"
+    },
+    {
+     "slug": "camping-tents",
+     "name": "Camping Tents",
+     "sub": "garden-outdoor"
+    },
+    {
+     "slug": "cordless-drills",
+     "name": "Cordless Drills",
+     "sub": "power-tools"
+    },
+    {
+     "slug": "electric-lawn-mower",
+     "name": "Electric Lawn Mower",
+     "sub": "garden-outdoor"
+    },
+    {
+     "slug": "cordless-screwdrivers",
+     "name": "Cordless Screwdrivers",
+     "sub": "power-tools"
+    },
+    {
+     "slug": "athletic-outdoor-shoes",
+     "name": "Athletic Outdoor Shoes",
+     "sub": "garden-outdoor"
+    }
+   ]
+  },
+  {
+   "group": "kitchen",
+   "items": [
+    {
+     "slug": "air-fryers",
+     "name": "Air Fryers",
+     "sub": "kitchen-appliances"
+    },
+    {
+     "slug": "toasters",
+     "name": "Toasters",
+     "sub": "kitchen-appliances"
+    },
+    {
+     "slug": "lavazza-coffee",
+     "name": "Lavazza Coffee",
+     "sub": "coffee-tea"
+    },
+    {
+     "slug": "immersion-blenders",
+     "name": "Immersion Blenders",
+     "sub": "kitchen-appliances"
+    },
+    {
+     "slug": "food-processors",
+     "name": "Food Processors",
+     "sub": "kitchen-appliances"
+    },
+    {
+     "slug": "julius-meinl-coffee-beans",
+     "name": "Julius Meinl Coffee Beans",
+     "sub": "coffee-tea"
+    },
+    {
+     "slug": "pancake-maker",
+     "name": "Pancake Maker",
+     "sub": "kitchen-appliances"
+    }
+   ]
+  },
+  {
+   "group": "appliances",
+   "items": [
+    {
+     "slug": "robot-vacuums",
+     "name": "Robot Vacuums",
+     "sub": "vacuum-cleaners"
+    },
+    {
+     "slug": "dishwashers",
+     "name": "Dishwashers",
+     "sub": "large-appliances"
+    },
+    {
+     "slug": "air-conditioners",
+     "name": "Air Conditioners",
+     "sub": "climate-control"
+    },
+    {
+     "slug": "steam-irons",
+     "name": "Steam Irons",
+     "sub": "laundry"
+    },
+    {
+     "slug": "vacuum-cleaners",
+     "name": "Vacuum Cleaners",
+     "sub": "vacuum-cleaners"
+    },
+    {
+     "slug": "mini-refrigerators",
+     "name": "Mini Refrigerators",
+     "sub": "large-appliances"
+    },
+    {
+     "slug": "ceiling-fans",
+     "name": "Ceiling Fans",
+     "sub": "climate-control"
+    }
+   ]
+  },
+  {
+   "group": "tech",
+   "items": [
+    {
+     "slug": "oppo-phone",
+     "name": "Oppo Phone",
+     "sub": "phones-accessories"
+    },
+    {
+     "slug": "laptops",
+     "name": "Laptops",
+     "sub": "laptops"
+    },
+    {
+     "slug": "home-laser-printer",
+     "name": "Home Laser Printer",
+     "sub": "printers"
+    },
+    {
+     "slug": "computer-monitors",
+     "name": "Computer Monitors",
+     "sub": "monitors"
+    },
+    {
+     "slug": "portable-chargers",
+     "name": "Portable Chargers",
+     "sub": "computer-accessories"
+    },
+    {
+     "slug": "dell-desktop-computers",
+     "name": "Dell Desktop Computers",
+     "sub": "desktops"
+    },
+    {
+     "slug": "samsung-phones",
+     "name": "Samsung Phones",
+     "sub": "phones-accessories"
+    }
+   ]
+  },
+  {
+   "group": "tvaudio",
+   "items": [
+    {
+     "slug": "tv-box",
+     "name": "Tv Box",
+     "sub": "tv-projectors"
+    },
+    {
+     "slug": "open-ear-headphones",
+     "name": "Open Ear Headphones",
+     "sub": "headphones-earbuds"
+    },
+    {
+     "slug": "soundbar-speakers",
+     "name": "Soundbar Speakers",
+     "sub": "speakers-audio"
+    },
+    {
+     "slug": "85-inch-tvs",
+     "name": "85 Inch TVs",
+     "sub": "tv-projectors"
+    },
+    {
+     "slug": "wireless-earbuds",
+     "name": "Wireless Earbuds",
+     "sub": "headphones-earbuds"
+    },
+    {
+     "slug": "record-players",
+     "name": "Record Players",
+     "sub": "speakers-audio"
+    },
+    {
+     "slug": "projectors",
+     "name": "Projectors",
+     "sub": "tv-projectors"
+    }
+   ]
+  },
+  {
+   "group": "beauty",
+   "items": [
+    {
+     "slug": "face-moisturizers",
+     "name": "Face Moisturizers",
+     "sub": "skincare"
+    },
+    {
+     "slug": "hair-clippers",
+     "name": "Hair Clippers",
+     "sub": "hair-care-styling"
+    },
+    {
+     "slug": "water-flosser",
+     "name": "Water Flosser",
+     "sub": "personal-care"
+    },
+    {
+     "slug": "foundation-makeup",
+     "name": "Foundation Makeup",
+     "sub": "makeup"
+    },
+    {
+     "slug": "strong-women's-perfume",
+     "name": "Strong Women's Perfume",
+     "sub": "perfumes-fragrances"
+    },
+    {
+     "slug": "2-in-1-shampoo-conditioner",
+     "name": "2 In 1 Shampoo Conditioner",
+     "sub": "hair-care-styling"
+    },
+    {
+     "slug": "dental-water-jet",
+     "name": "Dental Water Jet",
+     "sub": "personal-care"
+    }
+   ]
+  },
+  {
+   "group": "hobbies",
+   "items": [
+    {
+     "slug": "doorbell-camera",
+     "name": "Doorbell Camera",
+     "sub": "cameras-photography"
+    },
+    {
+     "slug": "gaming-chairs",
+     "name": "Gaming Chairs",
+     "sub": "gaming"
+    },
+    {
+     "slug": "acoustic-guitars",
+     "name": "Acoustic Guitars",
+     "sub": "musical-instruments"
+    },
+    {
+     "slug": "hidden-camera-detector",
+     "name": "Hidden Camera Detector",
+     "sub": "cameras-photography"
+    },
+    {
+     "slug": "gaming-headset",
+     "name": "Gaming Headset",
+     "sub": "gaming"
+    },
+    {
+     "slug": "organic-fertilizer",
+     "name": "Organic Fertilizer",
+     "sub": "musical-instruments"
+    },
+    {
+     "slug": "4k-dash-cam",
+     "name": "4K Dash Cam",
+     "sub": "cameras-photography"
+    }
+   ]
+  },
+  {
+   "group": "home",
+   "items": [
+    {
+     "slug": "table-tennis-tables",
+     "name": "Table Tennis Tables",
+     "sub": "furniture"
+    },
+    {
+     "slug": "shower-heads",
+     "name": "Shower Heads",
+     "sub": "bathroom"
+    },
+    {
+     "slug": "100w-flood-light",
+     "name": "100W Flood Light",
+     "sub": "lighting"
+    },
+    {
+     "slug": "massage-chair",
+     "name": "Massage Chair",
+     "sub": "furniture"
+    },
+    {
+     "slug": "inflatable-beds",
+     "name": "Inflatable Beds",
+     "sub": "furniture"
+    },
+    {
+     "slug": "multi-point-smart-locks",
+     "name": "Multi-point Smart Locks",
+     "sub": "smart-home"
+    },
+    {
+     "slug": "portable-nebulizer",
+     "name": "Portable Nebulizer",
+     "sub": "furniture"
+    }
+   ]
+  }
+ ],
+ "ar": [
+  {
+   "group": "baby",
+   "items": [
+    {
+     "slug": "breast-pumps",
+     "name": "مضخات الحليب",
+     "sub": "baby-kids"
+    },
+    {
+     "slug": "barbie-games",
+     "name": "ألعاب باربي",
+     "sub": "toys"
+    },
+    {
+     "slug": "baby-bouncer-swing",
+     "name": "أراجيح هزازة للأطفال",
+     "sub": "baby-kids"
+    },
+    {
+     "slug": "kikkaboo-toys",
+     "name": "ألعاب كيكابو",
+     "sub": "toys"
+    },
+    {
+     "slug": "car-seat",
+     "name": "مقاعد السيارة للأطفال",
+     "sub": "baby-kids"
+    },
+    {
+     "slug": "barbie-dolls",
+     "name": "دمى باربي",
+     "sub": "toys"
+    },
+    {
+     "slug": "baby-diapers",
+     "name": "حفاضات الأطفال",
+     "sub": "baby-kids"
+    }
+   ]
+  },
+  {
+   "group": "sports",
+   "items": [
+    {
+     "slug": "treadmills",
+     "name": "أجهزة المشي الرياضية",
+     "sub": "fitness-sports"
+    },
+    {
+     "slug": "3-in-1-folding-treadmill",
+     "name": "أجهزة الجري القابلة للطي 3 في 1",
+     "sub": "fitness-sports"
+    },
+    {
+     "slug": "walking-pad-treadmill",
+     "name": "أجهزة مشي Walking Pad",
+     "sub": "fitness-sports"
+    },
+    {
+     "slug": "swimming-goggles",
+     "name": "نظارات السباحة",
+     "sub": "fitness-sports"
+    },
+    {
+     "slug": "speedo-swimming-goggles",
+     "name": "نظارات سباحة Speedo",
+     "sub": "fitness-sports"
+    },
+    {
+     "slug": "theragun-mini-massage-gun",
+     "name": "أجهزة مساج Theragun Mini",
+     "sub": "fitness-sports"
+    },
+    {
+     "slug": "electric-bicycles",
+     "name": "دراجات كهربائية",
+     "sub": "fitness-sports"
+    }
+   ]
+  },
+  {
+   "group": "garden",
+   "items": [
+    {
+     "slug": "drill-sets",
+     "name": "مجموعات المثاقب",
+     "sub": "power-tools"
+    },
+    {
+     "slug": "electric-lawn-mower",
+     "name": "جزازات العشب الكهربائية",
+     "sub": "garden-outdoor"
+    },
+    {
+     "slug": "cordless-drills",
+     "name": "مثاقب لاسلكية",
+     "sub": "power-tools"
+    },
+    {
+     "slug": "athletic-outdoor-shoes",
+     "name": "أحذية رياضية خارجية",
+     "sub": "garden-outdoor"
+    },
+    {
+     "slug": "black-decker-drill",
+     "name": "مثاقب Black Decker",
+     "sub": "power-tools"
+    },
+    {
+     "slug": "camping-rice-cooker",
+     "name": "طناجر طهي الأرز للتخييم",
+     "sub": "garden-outdoor"
+    },
+    {
+     "slug": "brake-caliper-tool-sets",
+     "name": "مجموعات أدوات فرجار الفرامل",
+     "sub": "power-tools"
+    }
+   ]
+  },
+  {
+   "group": "kitchen",
+   "items": [
+    {
+     "slug": "air-fryers",
+     "name": "قلايات هوائية",
+     "sub": "kitchen-appliances"
+    },
+    {
+     "slug": "immersion-blenders",
+     "name": "خلاطات يدوية غاطسة",
+     "sub": "kitchen-appliances"
+    },
+    {
+     "slug": "blenders-food-processors-presses",
+     "name": "خلاطات ومحضرات طعام وعصارات",
+     "sub": "kitchen-appliances"
+    },
+    {
+     "slug": "de-longhi-coffee-machine",
+     "name": "آلات قهوة ديلونجي",
+     "sub": "coffee-tea"
+    },
+    {
+     "slug": "digital-kitchen-scale",
+     "name": "موازين مطبخ رقمية",
+     "sub": "kitchen-appliances"
+    },
+    {
+     "slug": "food-processors",
+     "name": "محضرات الطعام",
+     "sub": "kitchen-appliances"
+    },
+    {
+     "slug": "coffee-grinders",
+     "name": "مطاحن القهوة",
+     "sub": "coffee-tea"
+    }
+   ]
+  },
+  {
+   "group": "appliances",
+   "items": [
+    {
+     "slug": "robot-vacuums",
+     "name": "مكانس كهربائية روبوت",
+     "sub": "vacuum-cleaners"
+    },
+    {
+     "slug": "dishwashers",
+     "name": "غسالات الصحون",
+     "sub": "large-appliances"
+    },
+    {
+     "slug": "air-conditioners",
+     "name": "مكيفات الهواء",
+     "sub": "climate-control"
+    },
+    {
+     "slug": "washing-machines",
+     "name": "غسالات الملابس",
+     "sub": "laundry"
+    },
+    {
+     "slug": "sewing-machines",
+     "name": "ماكينات الخياطة",
+     "sub": "large-appliances"
+    },
+    {
+     "slug": "ceiling-fans",
+     "name": "مراوح سقف",
+     "sub": "climate-control"
+    },
+    {
+     "slug": "steam-irons",
+     "name": "مكاوي البخار",
+     "sub": "laundry"
+    }
+   ]
+  },
+  {
+   "group": "tech",
+   "items": [
+    {
+     "slug": "oppo-phone",
+     "name": "هواتف Oppo",
+     "sub": "phones-accessories"
+    },
+    {
+     "slug": "tablets",
+     "name": "أجهزة تابلت",
+     "sub": "tablets"
+    },
+    {
+     "slug": "laptop",
+     "name": "أجهزة لابتوب",
+     "sub": "laptops"
+    },
+    {
+     "slug": "home-laser-printer",
+     "name": "طابعات ليزر منزلية",
+     "sub": "printers"
+    },
+    {
+     "slug": "garmin-smartwatch",
+     "name": "ساعات Garmin الذكية",
+     "sub": "watches-wearables"
+    },
+    {
+     "slug": "computer-monitors",
+     "name": "شاشات الكمبيوتر",
+     "sub": "monitors"
+    },
+    {
+     "slug": "power-banks",
+     "name": "بنوك الطاقة",
+     "sub": "computer-accessories"
+    }
+   ]
+  },
+  {
+   "group": "tvaudio",
+   "items": [
+    {
+     "slug": "ai-translation-earbuds",
+     "name": "سماعات أذن بترجمة ذكية",
+     "sub": "headphones-earbuds"
+    },
+    {
+     "slug": "home-theater-speakers",
+     "name": "مكبرات صوت المسرح المنزلي",
+     "sub": "speakers-audio"
+    },
+    {
+     "slug": "85-inch-tvs",
+     "name": "أجهزة تلفزيون 85 بوصة",
+     "sub": "tv-projectors"
+    },
+    {
+     "slug": "wireless-earbuds",
+     "name": "سماعات الأذن اللاسلكية",
+     "sub": "headphones-earbuds"
+    },
+    {
+     "slug": "bluetooth-speakers",
+     "name": "سماعات بلوتوث",
+     "sub": "speakers-audio"
+    },
+    {
+     "slug": "gaming-headphones",
+     "name": "سماعات الألعاب",
+     "sub": "headphones-earbuds"
+    },
+    {
+     "slug": "jbl-speakers",
+     "name": "سماعات JBL",
+     "sub": "speakers-audio"
+    }
+   ]
+  },
+  {
+   "group": "beauty",
+   "items": [
+    {
+     "slug": "face-moisturizers",
+     "name": "مرطبات الوجه",
+     "sub": "skincare"
+    },
+    {
+     "slug": "water-flosser",
+     "name": "أجهزة خيط الماء",
+     "sub": "personal-care"
+    },
+    {
+     "slug": "strong-women's-perfume",
+     "name": "عطور نسائية قوية",
+     "sub": "perfumes-fragrances"
+    },
+    {
+     "slug": "foundation-makeup",
+     "name": "كريمات الأساس",
+     "sub": "makeup"
+    },
+    {
+     "slug": "baby-cream-for-eczema",
+     "name": "كريمات الأطفال للإكزيما",
+     "sub": "skincare"
+    },
+    {
+     "slug": "hair-straightener",
+     "name": "مكواة شعر",
+     "sub": "hair-care-styling"
+    },
+    {
+     "slug": "dental-floss",
+     "name": "خيوط الأسنان",
+     "sub": "personal-care"
+    }
+   ]
+  },
+  {
+   "group": "hobbies",
+   "items": [
+    {
+     "slug": "security-cameras",
+     "name": "كاميرات المراقبة",
+     "sub": "cameras-photography"
+    },
+    {
+     "slug": "gaming-headset",
+     "name": "سماعات الألعاب",
+     "sub": "gaming"
+    },
+    {
+     "slug": "acoustic-guitars",
+     "name": "جيتارات أكوستيك",
+     "sub": "musical-instruments"
+    },
+    {
+     "slug": "instant-cameras",
+     "name": "كاميرات فورية",
+     "sub": "cameras-photography"
+    },
+    {
+     "slug": "gaming-chairs",
+     "name": "كراسي الألعاب",
+     "sub": "gaming"
+    },
+    {
+     "slug": "jewelry-boxes-organizers",
+     "name": "منظمات صناديق المجوهرات",
+     "sub": "musical-instruments"
+    },
+    {
+     "slug": "professional-camera",
+     "name": "كاميرات احترافية",
+     "sub": "cameras-photography"
+    }
+   ]
+  },
+  {
+   "group": "home",
+   "items": [
+    {
+     "slug": "massage-chair",
+     "name": "كراسي المساج",
+     "sub": "furniture"
+    },
+    {
+     "slug": "showerhead-filters",
+     "name": "فلاتر رأس الدش",
+     "sub": "bathroom"
+    },
+    {
+     "slug": "metal-detectors",
+     "name": "أجهزة كشف المعادن",
+     "sub": "smart-home"
+    },
+    {
+     "slug": "flood-lights",
+     "name": "أضواء كاشفة",
+     "sub": "lighting"
+    },
+    {
+     "slug": "executive-office-chairs",
+     "name": "كراسي مكتبية تنفيذية",
+     "sub": "furniture"
+    },
+    {
+     "slug": "toilets",
+     "name": "مراحيض",
+     "sub": "bathroom"
+    },
+    {
+     "slug": "200w-flood-light",
+     "name": "كشافات ضوئية بقدرة 200W",
+     "sub": "lighting"
+    }
+   ]
+  }
+ ],
+ "ja": [
+  {
+   "group": "baby",
+   "items": [
+    {
+     "slug": "car-seat",
+     "name": "チャイルドシート",
+     "sub": "baby-kids"
+    },
+    {
+     "slug": "pool-toys",
+     "name": "プールおもちゃ",
+     "sub": "toys"
+    },
+    {
+     "slug": "lego-building-sets",
+     "name": "レゴ ブロック",
+     "sub": "toys"
+    },
+    {
+     "slug": "baby-chairs",
+     "name": "ベビーチェア",
+     "sub": "baby-kids"
+    },
+    {
+     "slug": "barbie-dolls",
+     "name": "バービー人形",
+     "sub": "toys"
+    },
+    {
+     "slug": "baby-bouncer-swing",
+     "name": "ベビーバウンサー",
+     "sub": "baby-kids"
+    },
+    {
+     "slug": "baby-tricycle",
+     "name": "ベビー三輪車",
+     "sub": "baby-kids"
+    }
+   ]
+  },
+  {
+   "group": "sports",
+   "items": [
+    {
+     "slug": "home-treadmill",
+     "name": "家庭用ランニングマシーン",
+     "sub": "fitness-sports"
+    },
+    {
+     "slug": "treadmills",
+     "name": "ランニングマシン",
+     "sub": "fitness-sports"
+    },
+    {
+     "slug": "adjustable-dumbbell-set",
+     "name": "可変式ダンベルセット",
+     "sub": "fitness-sports"
+    },
+    {
+     "slug": "massage-gun",
+     "name": "マッサージガンドクターエア",
+     "sub": "fitness-sports"
+    },
+    {
+     "slug": "silent-basketball",
+     "name": "サイレントバスケットボール",
+     "sub": "fitness-sports"
+    },
+    {
+     "slug": "treadmill-with-incline",
+     "name": "ルームランナー傾斜あり",
+     "sub": "fitness-sports"
+    },
+    {
+     "slug": "yoga-mat",
+     "name": "ヨガマット何ミリ",
+     "sub": "fitness-sports"
+    }
+   ]
+  },
+  {
+   "group": "garden",
+   "items": [
+    {
+     "slug": "pressure-washers",
+     "name": "高圧洗浄機",
+     "sub": "garden-outdoor"
+    },
+    {
+     "slug": "cordless-drills",
+     "name": "コードレスドリル",
+     "sub": "power-tools"
+    },
+    {
+     "slug": "camping-tents",
+     "name": "キャンプ用テント",
+     "sub": "garden-outdoor"
+    },
+    {
+     "slug": "drill-presses",
+     "name": "ボール盤",
+     "sub": "power-tools"
+    },
+    {
+     "slug": "camping-rectangular-sleeping-bags",
+     "name": "キャンプ用寝袋 封筒型",
+     "sub": "garden-outdoor"
+    },
+    {
+     "slug": "makita-drill-bit-set",
+     "name": "マキタ ドリルビットセット",
+     "sub": "power-tools"
+    },
+    {
+     "slug": "garden-twine-twist-ties",
+     "name": "ガーデンタイ",
+     "sub": "garden-outdoor"
+    }
+   ]
+  },
+  {
+   "group": "kitchen",
+   "items": [
+    {
+     "slug": "toasters",
+     "name": "トースター",
+     "sub": "kitchen-appliances"
+    },
+    {
+     "slug": "automatic-coffee-machine",
+     "name": "全自動コーヒーマシーン",
+     "sub": "coffee-tea"
+    },
+    {
+     "slug": "immersion-blenders",
+     "name": "ハンドブレンダー",
+     "sub": "kitchen-appliances"
+    },
+    {
+     "slug": "coffee-machines",
+     "name": "コーヒーメーカー",
+     "sub": "coffee-tea"
+    },
+    {
+     "slug": "food-processors",
+     "name": "フードプロセッサー",
+     "sub": "kitchen-appliances"
+    },
+    {
+     "slug": "coffee-grinders",
+     "name": "コーヒーミル",
+     "sub": "coffee-tea"
+    },
+    {
+     "slug": "blenders",
+     "name": "ミキサー",
+     "sub": "kitchen-appliances"
+    }
+   ]
+  },
+  {
+   "group": "appliances",
+   "items": [
+    {
+     "slug": "dyson-vacuum-cleaners",
+     "name": "ダイソン 掃除機",
+     "sub": "vacuum-cleaners"
+    },
+    {
+     "slug": "ceiling-fan",
+     "name": "電球扇風機",
+     "sub": "climate-control"
+    },
+    {
+     "slug": "hair-dryer",
+     "name": "ヘアドライヤー",
+     "sub": "laundry"
+    },
+    {
+     "slug": "stick-vacuum-cleaners",
+     "name": "スティッククリーナー",
+     "sub": "vacuum-cleaners"
+    },
+    {
+     "slug": "generators",
+     "name": "発電機",
+     "sub": "large-appliances"
+    },
+    {
+     "slug": "portable-washers",
+     "name": "ポータブル洗濯機",
+     "sub": "laundry"
+    },
+    {
+     "slug": "folding-fans",
+     "name": "扇子",
+     "sub": "climate-control"
+    }
+   ]
+  },
+  {
+   "group": "tech",
+   "items": [
+    {
+     "slug": "baby-monitor",
+     "name": "見守りカメラモニター",
+     "sub": "monitors"
+    },
+    {
+     "slug": "portable-chargers",
+     "name": "モバイルバッテリー",
+     "sub": "computer-accessories"
+    },
+    {
+     "slug": "laptop",
+     "name": "ノートパソコン",
+     "sub": "laptops"
+    },
+    {
+     "slug": "selfie-sticks",
+     "name": "自撮り棒",
+     "sub": "phones-accessories"
+    },
+    {
+     "slug": "garmin-smartwatch",
+     "name": "garminスマートウォッチ通話",
+     "sub": "watches-wearables"
+    },
+    {
+     "slug": "on-dash-monitoring",
+     "name": "ドライブレコーダー",
+     "sub": "monitors"
+    },
+    {
+     "slug": "laptop-docking-station",
+     "name": "ドッキングステーション",
+     "sub": "laptops"
+    }
+   ]
+  },
+  {
+   "group": "tvaudio",
+   "items": [
+    {
+     "slug": "open-ear-headphones",
+     "name": "イヤホン開放型",
+     "sub": "headphones-earbuds"
+    },
+    {
+     "slug": "soundbar-speakers",
+     "name": "サウンドバー",
+     "sub": "speakers-audio"
+    },
+    {
+     "slug": "wireless-earbuds",
+     "name": "イヤホンワイヤレスイヤーカフ",
+     "sub": "headphones-earbuds"
+    },
+    {
+     "slug": "record-players",
+     "name": "レコードプレーヤー",
+     "sub": "speakers-audio"
+    },
+    {
+     "slug": "sleep-earbuds",
+     "name": "睡眠用イヤーピース",
+     "sub": "headphones-earbuds"
+    },
+    {
+     "slug": "computer-speakers",
+     "name": "PCスピーカー",
+     "sub": "speakers-audio"
+    },
+    {
+     "slug": "projectors",
+     "name": "プロジェクター",
+     "sub": "tv-projectors"
+    }
+   ]
+  },
+  {
+   "group": "beauty",
+   "items": [
+    {
+     "slug": "cordless-hair-curler",
+     "name": "コードレスヘアアイロン",
+     "sub": "hair-care-styling"
+    },
+    {
+     "slug": "electric-toothbrushes",
+     "name": "電動歯ブラシ",
+     "sub": "personal-care"
+    },
+    {
+     "slug": "perfume-for-men",
+     "name": "メンズ香水",
+     "sub": "perfumes-fragrances"
+    },
+    {
+     "slug": "mascaras",
+     "name": "マスカラ",
+     "sub": "makeup"
+    },
+    {
+     "slug": "curl-defining-cream",
+     "name": "カールクリーム",
+     "sub": "skincare"
+    },
+    {
+     "slug": "hair-clippers",
+     "name": "ヘアカッター",
+     "sub": "hair-care-styling"
+    },
+    {
+     "slug": "philips-electric-shaver",
+     "name": "フィリップス電動髭剃り",
+     "sub": "personal-care"
+    }
+   ]
+  },
+  {
+   "group": "hobbies",
+   "items": [
+    {
+     "slug": "doorbell-camera",
+     "name": "ドアベルカメラ",
+     "sub": "cameras-photography"
+    },
+    {
+     "slug": "gaming-chairs",
+     "name": "ゲーミングチェア",
+     "sub": "gaming"
+    },
+    {
+     "slug": "electric-piano",
+     "name": "電子ピアノ",
+     "sub": "musical-instruments"
+    },
+    {
+     "slug": "gaming-headset",
+     "name": "ゲーミングヘッドセット有線無線両用",
+     "sub": "gaming"
+    },
+    {
+     "slug": "electronic-drum-kit",
+     "name": "電子ドラム大き",
+     "sub": "musical-instruments"
+    },
+    {
+     "slug": "gaming-mice",
+     "name": "ゲーミングマウス",
+     "sub": "gaming"
+    },
+    {
+     "slug": "dash-cameras",
+     "name": "ドライブレコーダー",
+     "sub": "cameras-photography"
+    }
+   ]
+  },
+  {
+   "group": "home",
+   "items": [
+    {
+     "slug": "laser-radar-detector",
+     "name": "レーザーレーダー探知機",
+     "sub": "smart-home"
+    },
+    {
+     "slug": "shower-heads",
+     "name": "シャワーヘッド",
+     "sub": "bathroom"
+    },
+    {
+     "slug": "inflatable-beds",
+     "name": "エアーベッド",
+     "sub": "furniture"
+    },
+    {
+     "slug": "motion-sensors",
+     "name": "人感センサー",
+     "sub": "smart-home"
+    },
+    {
+     "slug": "bidet-toilet-seats",
+     "name": "温水洗浄便座",
+     "sub": "bathroom"
+    },
+    {
+     "slug": "massage-chair",
+     "name": "マッサージ機チェア",
+     "sub": "furniture"
+    },
+    {
+     "slug": "multi-point-smart-locks",
+     "name": "スマートロック",
+     "sub": "smart-home"
+    }
+   ]
+  }
+ ],
+ "pt": [
+  {
+   "group": "baby",
+   "items": [
+    {
+     "slug": "breast-pumps",
+     "name": "bomba de amamentação",
+     "sub": "baby-kids"
+    },
+    {
+     "slug": "pool-toys",
+     "name": "brinquedos para piscina",
+     "sub": "toys"
+    },
+    {
+     "slug": "car-seat",
+     "name": "cadeira de carro",
+     "sub": "baby-kids"
+    },
+    {
+     "slug": "barbie-games",
+     "name": "jogos da Barbie",
+     "sub": "toys"
+    },
+    {
+     "slug": "baby-bouncer-swing",
+     "name": "balanço para bebê",
+     "sub": "baby-kids"
+    },
+    {
+     "slug": "toy-boats",
+     "name": "brinquedos de barco",
+     "sub": "toys"
+    },
+    {
+     "slug": "milk-powder-for-baby",
+     "name": "fórmula infantil em pó",
+     "sub": "baby-kids"
+    }
+   ]
+  },
+  {
+   "group": "sports",
+   "items": [
+    {
+     "slug": "treadmills",
+     "name": "esteira ergométrica",
+     "sub": "fitness-sports"
+    },
+    {
+     "slug": "3-in-1-folding-treadmill",
+     "name": "esteira dobrável 3 em 1",
+     "sub": "fitness-sports"
+    },
+    {
+     "slug": "walking-pad-treadmill",
+     "name": "esteira walking pad",
+     "sub": "fitness-sports"
+    },
+    {
+     "slug": "home-treadmill",
+     "name": "esteira ergométrica residencial",
+     "sub": "fitness-sports"
+    },
+    {
+     "slug": "walkingpad-treadmill",
+     "name": "esteira WalkingPad",
+     "sub": "fitness-sports"
+    },
+    {
+     "slug": "american-football-shoes",
+     "name": "tênis de futebol americano",
+     "sub": "fitness-sports"
+    },
+    {
+     "slug": "swimming-goggles",
+     "name": "óculos de natação",
+     "sub": "fitness-sports"
+    }
+   ]
+  },
+  {
+   "group": "garden",
+   "items": [
+    {
+     "slug": "pressure-washers",
+     "name": "máquina de lavar a pressão",
+     "sub": "garden-outdoor"
+    },
+    {
+     "slug": "drill-sets",
+     "name": "conjuntos de furadeira",
+     "sub": "power-tools"
+    },
+    {
+     "slug": "camping-tents",
+     "name": "tendas de camping",
+     "sub": "garden-outdoor"
+    },
+    {
+     "slug": "cordless-drills",
+     "name": "furadeira sem fio",
+     "sub": "power-tools"
+    },
+    {
+     "slug": "electric-lawn-mower",
+     "name": "cortador de grama elétrico",
+     "sub": "garden-outdoor"
+    },
+    {
+     "slug": "black-decker-drill",
+     "name": "furadeira Black Decker",
+     "sub": "power-tools"
+    },
+    {
+     "slug": "athletic-outdoor-shoes",
+     "name": "tênis esportivo para atividades ao ar livre",
+     "sub": "garden-outdoor"
+    }
+   ]
+  },
+  {
+   "group": "kitchen",
+   "items": [
+    {
+     "slug": "air-fryers",
+     "name": "air fryer",
+     "sub": "kitchen-appliances"
+    },
+    {
+     "slug": "toasters",
+     "name": "torradeira",
+     "sub": "kitchen-appliances"
+    },
+    {
+     "slug": "lavazza-coffee",
+     "name": "café lavazza",
+     "sub": "coffee-tea"
+    },
+    {
+     "slug": "immersion-blenders",
+     "name": "batedeira imersiva",
+     "sub": "kitchen-appliances"
+    },
+    {
+     "slug": "food-processors",
+     "name": "processador de alimentos",
+     "sub": "kitchen-appliances"
+    },
+    {
+     "slug": "pancake-maker",
+     "name": "máquina de panqueca",
+     "sub": "kitchen-appliances"
+    },
+    {
+     "slug": "instant-coffee",
+     "name": "café instantâneo",
+     "sub": "coffee-tea"
+    }
+   ]
+  },
+  {
+   "group": "appliances",
+   "items": [
+    {
+     "slug": "robot-vacuums",
+     "name": "aspirador de piso robô",
+     "sub": "vacuum-cleaners"
+    },
+    {
+     "slug": "dishwashers",
+     "name": "lavadoura de louças",
+     "sub": "large-appliances"
+    },
+    {
+     "slug": "air-conditioners",
+     "name": "ar condicionado",
+     "sub": "climate-control"
+    },
+    {
+     "slug": "steam-irons",
+     "name": "ferro de passar a vapor",
+     "sub": "laundry"
+    },
+    {
+     "slug": "vacuum-cleaners",
+     "name": "aspirador de pó",
+     "sub": "vacuum-cleaners"
+    },
+    {
+     "slug": "sewing-machines",
+     "name": "máquinas de costura",
+     "sub": "large-appliances"
+    },
+    {
+     "slug": "ceiling-fans",
+     "name": "ventilador de teto",
+     "sub": "climate-control"
+    }
+   ]
+  },
+  {
+   "group": "tech",
+   "items": [
+    {
+     "slug": "oppo-phone",
+     "name": "celular Oppo",
+     "sub": "phones-accessories"
+    },
+    {
+     "slug": "laptops",
+     "name": "notebook",
+     "sub": "laptops"
+    },
+    {
+     "slug": "home-laser-printer",
+     "name": "impressora a laser para casa",
+     "sub": "printers"
+    },
+    {
+     "slug": "computer-monitors",
+     "name": "monitores de computador",
+     "sub": "monitors"
+    },
+    {
+     "slug": "portable-chargers",
+     "name": "power bank",
+     "sub": "computer-accessories"
+    },
+    {
+     "slug": "intel-desktop-computers",
+     "name": "computador desktop Intel",
+     "sub": "desktops"
+    },
+    {
+     "slug": "nokia-phone",
+     "name": "celular Nokia",
+     "sub": "phones-accessories"
+    }
+   ]
+  },
+  {
+   "group": "tvaudio",
+   "items": [
+    {
+     "slug": "tv-box",
+     "name": "TV box",
+     "sub": "tv-projectors"
+    },
+    {
+     "slug": "open-ear-headphones",
+     "name": "fone de ouvido open ear",
+     "sub": "headphones-earbuds"
+    },
+    {
+     "slug": "soundbar-speakers",
+     "name": "caixa de som soundbar",
+     "sub": "speakers-audio"
+    },
+    {
+     "slug": "85-inch-tvs",
+     "name": "TV de 85 polegadas",
+     "sub": "tv-projectors"
+    },
+    {
+     "slug": "wireless-earbuds",
+     "name": "fones de ouvido sem fio",
+     "sub": "headphones-earbuds"
+    },
+    {
+     "slug": "record-players",
+     "name": "toca-discos",
+     "sub": "speakers-audio"
+    },
+    {
+     "slug": "projectors",
+     "name": "projetores",
+     "sub": "tv-projectors"
+    }
+   ]
+  },
+  {
+   "group": "beauty",
+   "items": [
+    {
+     "slug": "water-flosser",
+     "name": "fio d'água",
+     "sub": "personal-care"
+    },
+    {
+     "slug": "foundation-makeup",
+     "name": "base para maquiagem",
+     "sub": "makeup"
+    },
+    {
+     "slug": "strong-women's-perfume",
+     "name": "perfume feminino intenso",
+     "sub": "perfumes-fragrances"
+    },
+    {
+     "slug": "2-in-1-shampoo-conditioner",
+     "name": "shampoo condicionador 2 em 1",
+     "sub": "hair-care-styling"
+    },
+    {
+     "slug": "dental-water-jet",
+     "name": "jato d'água dental",
+     "sub": "personal-care"
+    },
+    {
+     "slug": "mascara",
+     "name": "delineador de olhos",
+     "sub": "makeup"
+    },
+    {
+     "slug": "yves-saint-laurent-y-women's-perfume",
+     "name": "perfume Yves Saint Laurent Y para mulheres",
+     "sub": "perfumes-fragrances"
+    }
+   ]
+  },
+  {
+   "group": "hobbies",
+   "items": [
+    {
+     "slug": "doorbell-camera",
+     "name": "campainha de video",
+     "sub": "cameras-photography"
+    },
+    {
+     "slug": "gaming-chairs",
+     "name": "cadeira gamer",
+     "sub": "gaming"
+    },
+    {
+     "slug": "acoustic-guitars",
+     "name": "violão acústico",
+     "sub": "musical-instruments"
+    },
+    {
+     "slug": "organic-fertilizer",
+     "name": "adubo orgânico",
+     "sub": "musical-instruments"
+    },
+    {
+     "slug": "instant-cameras",
+     "name": "câmeras instantâneas",
+     "sub": "cameras-photography"
+    },
+    {
+     "slug": "nintendo-consoles",
+     "name": "consoles Nintendo",
+     "sub": "gaming"
+    },
+    {
+     "slug": "rain-drum",
+     "name": "tambor de chuva",
+     "sub": "musical-instruments"
+    }
+   ]
+  },
+  {
+   "group": "home",
+   "items": [
+    {
+     "slug": "table-tennis-tables",
+     "name": "mesa de tênis de mesa",
+     "sub": "furniture"
+    },
+    {
+     "slug": "laser-radar-detector",
+     "name": "detector de radar laser",
+     "sub": "smart-home"
+    },
+    {
+     "slug": "shower-heads",
+     "name": "chuveiros",
+     "sub": "bathroom"
+    },
+    {
+     "slug": "100w-flood-light",
+     "name": "luz de inundação de 100W",
+     "sub": "lighting"
+    },
+    {
+     "slug": "massage-chair",
+     "name": "cadeira de massagem",
+     "sub": "furniture"
+    },
+    {
+     "slug": "bidets",
+     "name": "bidê",
+     "sub": "bathroom"
+    },
+    {
+     "slug": "portable-nebulizer",
+     "name": "nebulizador portátil",
+     "sub": "furniture"
+    }
+   ]
+  }
+ ],
+ "de": [
+  {
+   "group": "baby",
+   "items": [
+    {
+     "slug": "breast-pumps",
+     "name": "Milchpumpe",
+     "sub": "baby-kids"
+    },
+    {
+     "slug": "baby-bouncer-swing",
+     "name": "Babywippe",
+     "sub": "baby-kids"
+    },
+    {
+     "slug": "milk-powder-for-baby",
+     "name": "Babymilchpulver",
+     "sub": "baby-kids"
+    },
+    {
+     "slug": "lightweight-strollers",
+     "name": "leichter Buggy",
+     "sub": "baby-kids"
+    },
+    {
+     "slug": "baby-diapers",
+     "name": "Babywindeln",
+     "sub": "baby-kids"
+    },
+    {
+     "slug": "strollers",
+     "name": "Kinderwagen",
+     "sub": "baby-kids"
+    },
+    {
+     "slug": "travel-friendly-baby-stroller",
+     "name": "Reisebuggy",
+     "sub": "baby-kids"
+    }
+   ]
+  },
+  {
+   "group": "sports",
+   "items": [
+    {
+     "slug": "treadmills",
+     "name": "Laufband",
+     "sub": "fitness-sports"
+    },
+    {
+     "slug": "3-in-1-folding-treadmill",
+     "name": "3-IN-1 Klapp-Laufband",
+     "sub": "fitness-sports"
+    },
+    {
+     "slug": "home-treadmill",
+     "name": "Laufband für Zuhause",
+     "sub": "fitness-sports"
+    },
+    {
+     "slug": "swimming-goggles",
+     "name": "Schwimmbrille",
+     "sub": "fitness-sports"
+    },
+    {
+     "slug": "adjustable-dumbbell-set",
+     "name": "verstellbares Hantelset",
+     "sub": "fitness-sports"
+    },
+    {
+     "slug": "theragun-mini-massage-gun",
+     "name": "Theragun Mini Massagepistole",
+     "sub": "fitness-sports"
+    },
+    {
+     "slug": "walking-pad-with-vibration",
+     "name": "Walking Pad mit Vibration",
+     "sub": "fitness-sports"
+    }
+   ]
+  },
+  {
+   "group": "garden",
+   "items": [
+    {
+     "slug": "pressure-washers",
+     "name": "Hochdruckreiniger",
+     "sub": "garden-outdoor"
+    },
+    {
+     "slug": "cordless-drills",
+     "name": "Akkuschrauber",
+     "sub": "power-tools"
+    },
+    {
+     "slug": "camping-tents",
+     "name": "Campingzelt",
+     "sub": "garden-outdoor"
+    },
+    {
+     "slug": "drill-presses",
+     "name": "Standbohrmaschine",
+     "sub": "power-tools"
+    },
+    {
+     "slug": "camping-rice-cooker",
+     "name": "Reiskocher Camping",
+     "sub": "garden-outdoor"
+    },
+    {
+     "slug": "12v-cordless-drills",
+     "name": "Akkuschrauber 12 V",
+     "sub": "power-tools"
+    },
+    {
+     "slug": "robotic-lawn-mower",
+     "name": "Mähroboter",
+     "sub": "garden-outdoor"
+    }
+   ]
+  },
+  {
+   "group": "kitchen",
+   "items": [
+    {
+     "slug": "air-fryers",
+     "name": "Heißluftfritteuse",
+     "sub": "kitchen-appliances"
+    },
+    {
+     "slug": "toasters",
+     "name": "Toaster",
+     "sub": "kitchen-appliances"
+    },
+    {
+     "slug": "lavazza-coffee",
+     "name": "Lavazza Kaffee",
+     "sub": "coffee-tea"
+    },
+    {
+     "slug": "immersion-blenders",
+     "name": "Stabmixer",
+     "sub": "kitchen-appliances"
+    },
+    {
+     "slug": "food-processors",
+     "name": "Kompakt-Küchenmaschine",
+     "sub": "kitchen-appliances"
+    },
+    {
+     "slug": "julius-meinl-coffee-beans",
+     "name": "Julius Meinl Kaffeebohnen",
+     "sub": "coffee-tea"
+    },
+    {
+     "slug": "pancake-maker",
+     "name": "Pancake Maker",
+     "sub": "kitchen-appliances"
+    }
+   ]
+  },
+  {
+   "group": "appliances",
+   "items": [
+    {
+     "slug": "robot-vacuums",
+     "name": "Saugroboter",
+     "sub": "vacuum-cleaners"
+    },
+    {
+     "slug": "dishwashers",
+     "name": "Geschirrspüler",
+     "sub": "large-appliances"
+    },
+    {
+     "slug": "ceiling-fans",
+     "name": "Deckenventilator",
+     "sub": "climate-control"
+    },
+    {
+     "slug": "steam-irons",
+     "name": "Dampfbügeleisen",
+     "sub": "laundry"
+    },
+    {
+     "slug": "vacuum-cleaners",
+     "name": "Staubsauger",
+     "sub": "vacuum-cleaners"
+    },
+    {
+     "slug": "sewing-machines",
+     "name": "Nähmaschine",
+     "sub": "large-appliances"
+    },
+    {
+     "slug": "water-heaters",
+     "name": "Warmwasserbereiter",
+     "sub": "climate-control"
+    }
+   ]
+  },
+  {
+   "group": "tech",
+   "items": [
+    {
+     "slug": "nokia-phone",
+     "name": "Nokia Handy",
+     "sub": "phones-accessories"
+    },
+    {
+     "slug": "laptop",
+     "name": "Laptop",
+     "sub": "laptops"
+    },
+    {
+     "slug": "home-laser-printer",
+     "name": "Laserdrucker für Zuhause",
+     "sub": "printers"
+    },
+    {
+     "slug": "computer-monitors",
+     "name": "Computermonitor",
+     "sub": "monitors"
+    },
+    {
+     "slug": "portable-chargers",
+     "name": "Powerbank",
+     "sub": "computer-accessories"
+    },
+    {
+     "slug": "dell-desktop-computers",
+     "name": "Dell Desktop PC",
+     "sub": "desktops"
+    },
+    {
+     "slug": "apple-tablets",
+     "name": "Apple Tablet",
+     "sub": "tablets"
+    }
+   ]
+  },
+  {
+   "group": "tvaudio",
+   "items": [
+    {
+     "slug": "open-ear-headphones",
+     "name": "Open-Ear-Kopfhörer",
+     "sub": "headphones-earbuds"
+    },
+    {
+     "slug": "85-inch-tvs",
+     "name": "85 Zoll Fernseher",
+     "sub": "tv-projectors"
+    },
+    {
+     "slug": "soundbar-speakers",
+     "name": "Soundbar",
+     "sub": "speakers-audio"
+    },
+    {
+     "slug": "wireless-earbuds",
+     "name": "Kabellose In-Ear-Kopfhörer",
+     "sub": "headphones-earbuds"
+    },
+    {
+     "slug": "projectors",
+     "name": "Beamer",
+     "sub": "tv-projectors"
+    },
+    {
+     "slug": "record-players",
+     "name": "Plattenspieler",
+     "sub": "speakers-audio"
+    },
+    {
+     "slug": "ai-translation-earbuds",
+     "name": "Kopfhörer mit KI-Übersetzung",
+     "sub": "headphones-earbuds"
+    }
+   ]
+  },
+  {
+   "group": "beauty",
+   "items": [
+    {
+     "slug": "water-flosser",
+     "name": "Munddusche",
+     "sub": "personal-care"
+    },
+    {
+     "slug": "foundation-makeup",
+     "name": "Foundation",
+     "sub": "makeup"
+    },
+    {
+     "slug": "hugo-boss-men's-cologne",
+     "name": "Hugo Boss Herrenduft",
+     "sub": "perfumes-fragrances"
+    },
+    {
+     "slug": "2-in-1-shampoo-conditioner",
+     "name": "2in1 Shampoo",
+     "sub": "hair-care-styling"
+    },
+    {
+     "slug": "electric-toothbrushes",
+     "name": "Elektrische Zahnbürste",
+     "sub": "personal-care"
+    },
+    {
+     "slug": "mascara",
+     "name": "Mascara",
+     "sub": "makeup"
+    },
+    {
+     "slug": "womens-perfume",
+     "name": "Damenparfum",
+     "sub": "perfumes-fragrances"
+    }
+   ]
+  },
+  {
+   "group": "hobbies",
+   "items": [
+    {
+     "slug": "doorbell-camera",
+     "name": "Türklingel mit Kamera",
+     "sub": "cameras-photography"
+    },
+    {
+     "slug": "gaming-chairs",
+     "name": "Gaming-Stuhl",
+     "sub": "gaming"
+    },
+    {
+     "slug": "acoustic-guitars",
+     "name": "Akustikgitarre",
+     "sub": "musical-instruments"
+    },
+    {
+     "slug": "instant-cameras",
+     "name": "Sofortbildkamera",
+     "sub": "cameras-photography"
+    },
+    {
+     "slug": "gaming-headset",
+     "name": "Gaming-Headset",
+     "sub": "gaming"
+    },
+    {
+     "slug": "rain-drum",
+     "name": "Regentrommel",
+     "sub": "musical-instruments"
+    },
+    {
+     "slug": "professional-camera",
+     "name": "Profikamera",
+     "sub": "cameras-photography"
+    }
+   ]
+  },
+  {
+   "group": "home",
+   "items": [
+    {
+     "slug": "table-tennis-tables",
+     "name": "Tischtennisplatte",
+     "sub": "furniture"
+    },
+    {
+     "slug": "laser-radar-detector",
+     "name": "Laser Radarwarner",
+     "sub": "smart-home"
+    },
+    {
+     "slug": "shower-heads",
+     "name": "Duschkopf",
+     "sub": "bathroom"
+    },
+    {
+     "slug": "massage-chair",
+     "name": "Massagesessel",
+     "sub": "furniture"
+    },
+    {
+     "slug": "multi-point-smart-locks",
+     "name": "Smart Lock Mehrfachverriegelung",
+     "sub": "smart-home"
+    },
+    {
+     "slug": "portable-nebulizer",
+     "name": "Tragbares Inhalationsgerät",
+     "sub": "furniture"
+    },
+    {
+     "slug": "bidets",
+     "name": "Bidet",
+     "sub": "bathroom"
+    }
+   ]
+  }
+ ],
+ "es": [
+  {
+   "group": "baby",
+   "items": [
+    {
+     "slug": "breast-pumps",
+     "name": "sacaleches",
+     "sub": "baby-kids"
+    },
+    {
+     "slug": "car-seat",
+     "name": "silla de coche para niños",
+     "sub": "baby-kids"
+    },
+    {
+     "slug": "baby-bouncer-swing",
+     "name": "hamaca balancín para bebé",
+     "sub": "baby-kids"
+    },
+    {
+     "slug": "lightweight-strollers",
+     "name": "silla de paseo ligera",
+     "sub": "baby-kids"
+    },
+    {
+     "slug": "travel-friendly-baby-stroller",
+     "name": "silla de paseo de viaje",
+     "sub": "baby-kids"
+    },
+    {
+     "slug": "baby-bottles",
+     "name": "biberón",
+     "sub": "baby-kids"
+    },
+    {
+     "slug": "baby-carrier",
+     "name": "mochila portabebés",
+     "sub": "baby-kids"
+    }
+   ]
+  },
+  {
+   "group": "sports",
+   "items": [
+    {
+     "slug": "swimming-goggles",
+     "name": "gafas de natación",
+     "sub": "fitness-sports"
+    },
+    {
+     "slug": "adjustable-dumbbell-set",
+     "name": "mancuernas ajustables",
+     "sub": "fitness-sports"
+    },
+    {
+     "slug": "speedo-swimming-goggles",
+     "name": "gafas de natación Speedo",
+     "sub": "fitness-sports"
+    },
+    {
+     "slug": "theragun-mini-massage-gun",
+     "name": "pistola de masaje THERAGUN mini",
+     "sub": "fitness-sports"
+    },
+    {
+     "slug": "massage-gun",
+     "name": "pistola de masaje",
+     "sub": "fitness-sports"
+    },
+    {
+     "slug": "electric-bicycles",
+     "name": "bicicleta eléctrica",
+     "sub": "fitness-sports"
+    },
+    {
+     "slug": "silent-basketball",
+     "name": "balón de baloncesto silencioso",
+     "sub": "fitness-sports"
+    }
+   ]
+  },
+  {
+   "group": "garden",
+   "items": [
+    {
+     "slug": "pressure-washers",
+     "name": "hidrolimpiadora",
+     "sub": "garden-outdoor"
+    },
+    {
+     "slug": "cordless-drills",
+     "name": "taladro inalámbrico",
+     "sub": "power-tools"
+    },
+    {
+     "slug": "electric-lawn-mower",
+     "name": "cortacésped eléctrico",
+     "sub": "garden-outdoor"
+    },
+    {
+     "slug": "drill-presses",
+     "name": "taladro de columna",
+     "sub": "power-tools"
+    },
+    {
+     "slug": "camping-rice-cooker",
+     "name": "olla arrocera para camping",
+     "sub": "garden-outdoor"
+    },
+    {
+     "slug": "bosch-cordless-drills",
+     "name": "taladro inalámbrico Bosch",
+     "sub": "power-tools"
+    },
+    {
+     "slug": "robotic-lawn-mower",
+     "name": "cortacésped robot",
+     "sub": "garden-outdoor"
+    }
+   ]
+  },
+  {
+   "group": "kitchen",
+   "items": [
+    {
+     "slug": "air-fryers",
+     "name": "freidora de aire",
+     "sub": "kitchen-appliances"
+    },
+    {
+     "slug": "steam-mops",
+     "name": "fregona de vapor",
+     "sub": "coffee-tea"
+    },
+    {
+     "slug": "toasters",
+     "name": "tostadora",
+     "sub": "kitchen-appliances"
+    },
+    {
+     "slug": "immersion-blenders",
+     "name": "batidora de mano",
+     "sub": "kitchen-appliances"
+    },
+    {
+     "slug": "turkish-coffee-machines",
+     "name": "cafetera turca",
+     "sub": "coffee-tea"
+    },
+    {
+     "slug": "food-processors",
+     "name": "procesador de alimentos",
+     "sub": "kitchen-appliances"
+    },
+    {
+     "slug": "coffee-machines",
+     "name": "cafetera",
+     "sub": "coffee-tea"
+    }
+   ]
+  },
+  {
+   "group": "appliances",
+   "items": [
+    {
+     "slug": "robot-vacuums",
+     "name": "robot aspirador",
+     "sub": "vacuum-cleaners"
+    },
+    {
+     "slug": "ceiling-fans",
+     "name": "ventilador de techo",
+     "sub": "climate-control"
+    },
+    {
+     "slug": "steam-irons",
+     "name": "plancha de vapor",
+     "sub": "laundry"
+    },
+    {
+     "slug": "sewing-machines",
+     "name": "máquina de coser",
+     "sub": "large-appliances"
+    },
+    {
+     "slug": "dyson-vacuum",
+     "name": "aspiradora Dyson",
+     "sub": "vacuum-cleaners"
+    },
+    {
+     "slug": "water-heaters",
+     "name": "calentador de agua",
+     "sub": "climate-control"
+    },
+    {
+     "slug": "portable-washers",
+     "name": "lavadora portátil",
+     "sub": "laundry"
+    }
+   ]
+  },
+  {
+   "group": "tech",
+   "items": [
+    {
+     "slug": "gaming-tablet",
+     "name": "tablet gaming",
+     "sub": "tablets"
+    },
+    {
+     "slug": "smart-watches-for-ladies",
+     "name": "smartwatch para mujer",
+     "sub": "watches-wearables"
+    },
+    {
+     "slug": "home-laser-printer",
+     "name": "impresora láser para casa",
+     "sub": "printers"
+    },
+    {
+     "slug": "xiaomi-tablet",
+     "name": "tablet Xiaomi",
+     "sub": "phones-accessories"
+    },
+    {
+     "slug": "computer-monitors",
+     "name": "monitor de ordenador",
+     "sub": "monitors"
+    },
+    {
+     "slug": "portable-chargers",
+     "name": "batería externa",
+     "sub": "computer-accessories"
+    },
+    {
+     "slug": "laptop-docking-station",
+     "name": "docking station para portátil",
+     "sub": "laptops"
+    }
+   ]
+  },
+  {
+   "group": "tvaudio",
+   "items": [
+    {
+     "slug": "open-ear-headphones",
+     "name": "auriculares de oído abierto",
+     "sub": "headphones-earbuds"
+    },
+    {
+     "slug": "projectors",
+     "name": "proyector",
+     "sub": "tv-projectors"
+    },
+    {
+     "slug": "soundbar-speakers",
+     "name": "barra de sonido",
+     "sub": "speakers-audio"
+    },
+    {
+     "slug": "wireless-earbuds",
+     "name": "auriculares inalámbricos",
+     "sub": "headphones-earbuds"
+    },
+    {
+     "slug": "98-inch-smart-tv",
+     "name": "smart TV de 98 pulgadas",
+     "sub": "tv-projectors"
+    },
+    {
+     "slug": "record-players",
+     "name": "tocadiscos",
+     "sub": "speakers-audio"
+    },
+    {
+     "slug": "ai-translation-earbuds",
+     "name": "auriculares con traducción IA",
+     "sub": "headphones-earbuds"
+    }
+   ]
+  },
+  {
+   "group": "beauty",
+   "items": [
+    {
+     "slug": "rasasi-hawas-perfume-for-men",
+     "name": "perfume Rasasi Hawas para hombre",
+     "sub": "perfumes-fragrances"
+    },
+    {
+     "slug": "face-moisturizers",
+     "name": "hidratante facial",
+     "sub": "skincare"
+    },
+    {
+     "slug": "hair-clippers",
+     "name": "cortapelos",
+     "sub": "hair-care-styling"
+    },
+    {
+     "slug": "water-flosser",
+     "name": "irrigador dental",
+     "sub": "personal-care"
+    },
+    {
+     "slug": "mascara",
+     "name": "máscara de pestañas",
+     "sub": "makeup"
+    },
+    {
+     "slug": "womens-perfume",
+     "name": "perfume de mujer",
+     "sub": "perfumes-fragrances"
+    },
+    {
+     "slug": "eye-cream-for-dark-circles",
+     "name": "crema de ojos para ojeras",
+     "sub": "skincare"
+    }
+   ]
+  },
+  {
+   "group": "hobbies",
+   "items": [
+    {
+     "slug": "doorbell-camera",
+     "name": "timbre con cámara",
+     "sub": "cameras-photography"
+    },
+    {
+     "slug": "gaming-chairs",
+     "name": "silla gaming",
+     "sub": "gaming"
+    },
+    {
+     "slug": "acoustic-guitars",
+     "name": "guitarra acústica",
+     "sub": "musical-instruments"
+    },
+    {
+     "slug": "instant-cameras",
+     "name": "cámara instantánea",
+     "sub": "cameras-photography"
+    },
+    {
+     "slug": "handheld-gaming-console",
+     "name": "consola portátil",
+     "sub": "gaming"
+    },
+    {
+     "slug": "rain-drum",
+     "name": "tambor de lengüeta de acero",
+     "sub": "musical-instruments"
+    },
+    {
+     "slug": "professional-camera",
+     "name": "cámara profesional",
+     "sub": "cameras-photography"
+    }
+   ]
+  },
+  {
+   "group": "home",
+   "items": [
+    {
+     "slug": "shower-heads",
+     "name": "alcachofa de ducha",
+     "sub": "bathroom"
+    },
+    {
+     "slug": "inflatable-beds",
+     "name": "colchón hinchable",
+     "sub": "furniture"
+    },
+    {
+     "slug": "metal-detectors",
+     "name": "detector de metales",
+     "sub": "smart-home"
+    },
+    {
+     "slug": "100w-flood-light",
+     "name": "foco LED 100W",
+     "sub": "lighting"
+    },
+    {
+     "slug": "toilet-tissues",
+     "name": "papel higiénico",
+     "sub": "bathroom"
+    },
+    {
+     "slug": "office-chairs",
+     "name": "sillas de oficina",
+     "sub": "furniture"
+    },
+    {
+     "slug": "multi-point-smart-locks",
+     "name": "cerradura inteligente multipunto",
+     "sub": "smart-home"
+    }
+   ]
+  }
+ ],
+ "fr": [
+  {
+   "group": "baby",
+   "items": [
+    {
+     "slug": "breast-pumps",
+     "name": "tire-lait",
+     "sub": "baby-kids"
+    },
+    {
+     "slug": "pool-toys",
+     "name": "jouet de piscine",
+     "sub": "toys"
+    },
+    {
+     "slug": "car-seat",
+     "name": "siège auto pour enfant",
+     "sub": "baby-kids"
+    },
+    {
+     "slug": "barbie-games",
+     "name": "jeux Barbie",
+     "sub": "toys"
+    },
+    {
+     "slug": "baby-bouncer-swing",
+     "name": "transat pour bébé",
+     "sub": "baby-kids"
+    },
+    {
+     "slug": "toy-boats",
+     "name": "bateau jouet",
+     "sub": "toys"
+    },
+    {
+     "slug": "lightweight-strollers",
+     "name": "poussette légère",
+     "sub": "baby-kids"
+    }
+   ]
+  },
+  {
+   "group": "sports",
+   "items": [
+    {
+     "slug": "home-treadmill",
+     "name": "tapis de marche pour la maison",
+     "sub": "fitness-sports"
+    },
+    {
+     "slug": "american-football-shoes",
+     "name": "chaussures de football américain",
+     "sub": "fitness-sports"
+    },
+    {
+     "slug": "swimming-goggles",
+     "name": "lunettes de natation",
+     "sub": "fitness-sports"
+    },
+    {
+     "slug": "adjustable-dumbbell-set",
+     "name": "haltères réglables",
+     "sub": "fitness-sports"
+    },
+    {
+     "slug": "amazfit-helio-fitness-ring",
+     "name": "bague connectée Amazfit Helio",
+     "sub": "fitness-sports"
+    },
+    {
+     "slug": "speedo-swimming-goggles",
+     "name": "lunettes de natation Speedo",
+     "sub": "fitness-sports"
+    },
+    {
+     "slug": "swimming-ankle-bands",
+     "name": "brassards de natation pour chevilles",
+     "sub": "fitness-sports"
+    }
+   ]
+  },
+  {
+   "group": "garden",
+   "items": [
+    {
+     "slug": "pressure-washers",
+     "name": "nettoyeur haute pression",
+     "sub": "garden-outdoor"
+    },
+    {
+     "slug": "drill-sets",
+     "name": "coffret de forets",
+     "sub": "power-tools"
+    },
+    {
+     "slug": "camping-tents",
+     "name": "tente de camping",
+     "sub": "garden-outdoor"
+    },
+    {
+     "slug": "cordless-drills",
+     "name": "perceuse sans fil",
+     "sub": "power-tools"
+    },
+    {
+     "slug": "electric-lawn-mower",
+     "name": "tondeuse à gazon électrique",
+     "sub": "garden-outdoor"
+    },
+    {
+     "slug": "black-decker-drill",
+     "name": "perceuse BLACK+DECKER",
+     "sub": "power-tools"
+    },
+    {
+     "slug": "athletic-outdoor-shoes",
+     "name": "chaussure de sport outdoor",
+     "sub": "garden-outdoor"
+    }
+   ]
+  },
+  {
+   "group": "kitchen",
+   "items": [
+    {
+     "slug": "air-fryers",
+     "name": "friteuse à air chaud",
+     "sub": "kitchen-appliances"
+    },
+    {
+     "slug": "steam-mops",
+     "name": "balai vapeur",
+     "sub": "coffee-tea"
+    },
+    {
+     "slug": "toasters",
+     "name": "grille-pain",
+     "sub": "kitchen-appliances"
+    },
+    {
+     "slug": "lavazza-coffee",
+     "name": "café Lavazza",
+     "sub": "coffee-tea"
+    },
+    {
+     "slug": "immersion-blenders",
+     "name": "mixeur plongeant",
+     "sub": "kitchen-appliances"
+    },
+    {
+     "slug": "delonghi-coffee-machines",
+     "name": "machine à café De'Longhi",
+     "sub": "coffee-tea"
+    },
+    {
+     "slug": "food-processors",
+     "name": "robot culinaire",
+     "sub": "kitchen-appliances"
+    }
+   ]
+  },
+  {
+   "group": "appliances",
+   "items": [
+    {
+     "slug": "robot-vacuums",
+     "name": "aspirateur robot",
+     "sub": "vacuum-cleaners"
+    },
+    {
+     "slug": "ceiling-fans",
+     "name": "ventilateur de plafond",
+     "sub": "climate-control"
+    },
+    {
+     "slug": "steam-irons",
+     "name": "fer à repasser à vapeur",
+     "sub": "laundry"
+    },
+    {
+     "slug": "sewing-machines",
+     "name": "machine à coudre",
+     "sub": "large-appliances"
+    },
+    {
+     "slug": "vacuum-cleaners",
+     "name": "aspirateur",
+     "sub": "vacuum-cleaners"
+    },
+    {
+     "slug": "water-heaters",
+     "name": "chauffe-eau",
+     "sub": "climate-control"
+    },
+    {
+     "slug": "portable-washers",
+     "name": "machine à laver portable",
+     "sub": "laundry"
+    }
+   ]
+  },
+  {
+   "group": "tech",
+   "items": [
+    {
+     "slug": "oppo-phone",
+     "name": "téléphone OPPO",
+     "sub": "phones-accessories"
+    },
+    {
+     "slug": "gaming-tablet",
+     "name": "tablette gaming",
+     "sub": "tablets"
+    },
+    {
+     "slug": "smart-watches-for-ladies",
+     "name": "montre connectée pour femme",
+     "sub": "watches-wearables"
+    },
+    {
+     "slug": "home-laser-printer",
+     "name": "imprimante laser pour la maison",
+     "sub": "printers"
+    },
+    {
+     "slug": "computer-monitors",
+     "name": "écran d'ordinateur",
+     "sub": "monitors"
+    },
+    {
+     "slug": "portable-chargers",
+     "name": "batterie externe",
+     "sub": "computer-accessories"
+    },
+    {
+     "slug": "apple-2026-macbook-air",
+     "name": "Apple 2026 MacBook Air",
+     "sub": "laptops"
+    }
+   ]
+  },
+  {
+   "group": "tvaudio",
+   "items": [
+    {
+     "slug": "tv-box",
+     "name": "boîtier TV",
+     "sub": "tv-projectors"
+    },
+    {
+     "slug": "open-ear-headphones",
+     "name": "écouteurs ouverts",
+     "sub": "headphones-earbuds"
+    },
+    {
+     "slug": "soundbar-speakers",
+     "name": "barre de son",
+     "sub": "speakers-audio"
+    },
+    {
+     "slug": "projectors",
+     "name": "projecteur",
+     "sub": "tv-projectors"
+    },
+    {
+     "slug": "wireless-earbuds",
+     "name": "écouteurs sans fil",
+     "sub": "headphones-earbuds"
+    },
+    {
+     "slug": "record-players",
+     "name": "platine vinyle",
+     "sub": "speakers-audio"
+    },
+    {
+     "slug": "98-inch-smart-tv",
+     "name": "téléviseur intelligent 98 pouces",
+     "sub": "tv-projectors"
+    }
+   ]
+  },
+  {
+   "group": "beauty",
+   "items": [
+    {
+     "slug": "rasasi-hawas-perfume-for-men",
+     "name": "eau de parfum RASASI Hawas pour homme",
+     "sub": "perfumes-fragrances"
+    },
+    {
+     "slug": "face-moisturizers",
+     "name": "hydratant visage",
+     "sub": "skincare"
+    },
+    {
+     "slug": "hair-clippers",
+     "name": "tondeuse à cheveux",
+     "sub": "hair-care-styling"
+    },
+    {
+     "slug": "water-flosser",
+     "name": "hydropulseur",
+     "sub": "personal-care"
+    },
+    {
+     "slug": "foundation-makeup",
+     "name": "fond de teint",
+     "sub": "makeup"
+    },
+    {
+     "slug": "womens-perfume",
+     "name": "parfum pour femme",
+     "sub": "perfumes-fragrances"
+    },
+    {
+     "slug": "baby-cream-for-eczema",
+     "name": "crème pour bébé contre l'eczéma",
+     "sub": "skincare"
+    }
+   ]
+  },
+  {
+   "group": "hobbies",
+   "items": [
+    {
+     "slug": "doorbell-camera",
+     "name": "sonnette vidéo avec caméra",
+     "sub": "cameras-photography"
+    },
+    {
+     "slug": "gaming-chairs",
+     "name": "chaise gaming",
+     "sub": "gaming"
+    },
+    {
+     "slug": "acoustic-guitars",
+     "name": "guitare acoustique",
+     "sub": "musical-instruments"
+    },
+    {
+     "slug": "security-cameras",
+     "name": "caméra de surveillance intelligente",
+     "sub": "cameras-photography"
+    },
+    {
+     "slug": "nintendo-consoles",
+     "name": "console de jeux Nintendo",
+     "sub": "gaming"
+    },
+    {
+     "slug": "rain-drum",
+     "name": "tambour de pluie",
+     "sub": "musical-instruments"
+    },
+    {
+     "slug": "instant-cameras",
+     "name": "appareil photo instantané",
+     "sub": "cameras-photography"
+    }
+   ]
+  },
+  {
+   "group": "home",
+   "items": [
+    {
+     "slug": "table-tennis-tables",
+     "name": "table de tennis de table",
+     "sub": "furniture"
+    },
+    {
+     "slug": "shower-heads",
+     "name": "pommeau de douche",
+     "sub": "bathroom"
+    },
+    {
+     "slug": "metal-detectors",
+     "name": "détecteur de métaux",
+     "sub": "smart-home"
+    },
+    {
+     "slug": "100w-flood-light",
+     "name": "projecteur 100 W",
+     "sub": "lighting"
+    },
+    {
+     "slug": "toilets",
+     "name": "toilettes suspendues",
+     "sub": "bathroom"
+    },
+    {
+     "slug": "smart-home-gym",
+     "name": "salle de sport à domicile intelligente",
+     "sub": "smart-home"
+    },
+    {
+     "slug": "flood-lights",
+     "name": "projecteur LED",
+     "sub": "lighting"
+    }
+   ]
+  }
+ ],
+ "it": [
+  {
+   "group": "baby",
+   "items": [
+    {
+     "slug": "breast-pumps",
+     "name": "tiralatte elettrico",
+     "sub": "baby-kids"
+    },
+    {
+     "slug": "pool-toys",
+     "name": "giochi da piscina",
+     "sub": "toys"
+    },
+    {
+     "slug": "car-seat",
+     "name": "seggiolino auto",
+     "sub": "baby-kids"
+    },
+    {
+     "slug": "barbie-games",
+     "name": "giochi Barbie",
+     "sub": "toys"
+    },
+    {
+     "slug": "baby-bouncer-swing",
+     "name": "sdraietta per neonati",
+     "sub": "baby-kids"
+    },
+    {
+     "slug": "toy-boats",
+     "name": "barchetta giocattolo",
+     "sub": "toys"
+    },
+    {
+     "slug": "lightweight-strollers",
+     "name": "passeggino leggero",
+     "sub": "baby-kids"
+    }
+   ]
+  },
+  {
+   "group": "sports",
+   "items": [
+    {
+     "slug": "3-in-1-folding-treadmill",
+     "name": "tapis roulant pieghevole 3-in-1",
+     "sub": "fitness-sports"
+    },
+    {
+     "slug": "home-treadmill",
+     "name": "tapis roulant per casa",
+     "sub": "fitness-sports"
+    },
+    {
+     "slug": "walkingpad-treadmill",
+     "name": "tapis roulant WALKINGPAD",
+     "sub": "fitness-sports"
+    },
+    {
+     "slug": "swimming-goggles",
+     "name": "occhialini da nuoto",
+     "sub": "fitness-sports"
+    },
+    {
+     "slug": "adjustable-dumbbell-set",
+     "name": "manubri regolabili",
+     "sub": "fitness-sports"
+    },
+    {
+     "slug": "speedo-swimming-goggles",
+     "name": "occhialini da nuoto Speedo",
+     "sub": "fitness-sports"
+    },
+    {
+     "slug": "theragun-mini-massage-gun",
+     "name": "mini pistola massaggiante Theragun",
+     "sub": "fitness-sports"
+    }
+   ]
+  },
+  {
+   "group": "garden",
+   "items": [
+    {
+     "slug": "pressure-washers",
+     "name": "idropulitrice",
+     "sub": "garden-outdoor"
+    },
+    {
+     "slug": "drill-sets",
+     "name": "set di trapani",
+     "sub": "power-tools"
+    },
+    {
+     "slug": "camping-tents",
+     "name": "tenda da campeggio",
+     "sub": "garden-outdoor"
+    },
+    {
+     "slug": "cordless-drills",
+     "name": "trapano avvitatore a batteria",
+     "sub": "power-tools"
+    },
+    {
+     "slug": "electric-lawn-mower",
+     "name": "tagliaerba elettrico",
+     "sub": "garden-outdoor"
+    },
+    {
+     "slug": "black-decker-drill",
+     "name": "trapano BLACK+DECKER",
+     "sub": "power-tools"
+    },
+    {
+     "slug": "athletic-outdoor-shoes",
+     "name": "scarpa sportiva da esterno",
+     "sub": "garden-outdoor"
+    }
+   ]
+  },
+  {
+   "group": "kitchen",
+   "items": [
+    {
+     "slug": "air-fryers",
+     "name": "friggitrice ad aria",
+     "sub": "kitchen-appliances"
+    },
+    {
+     "slug": "steam-mops",
+     "name": "lavapavimenti a vapore",
+     "sub": "coffee-tea"
+    },
+    {
+     "slug": "toasters",
+     "name": "tostapane",
+     "sub": "kitchen-appliances"
+    },
+    {
+     "slug": "lavazza-coffee",
+     "name": "caffè Lavazza",
+     "sub": "coffee-tea"
+    },
+    {
+     "slug": "immersion-blenders",
+     "name": "frullatore a immersione",
+     "sub": "kitchen-appliances"
+    },
+    {
+     "slug": "delonghi-coffee-machines",
+     "name": "macchina da caffè De'Longhi",
+     "sub": "coffee-tea"
+    },
+    {
+     "slug": "food-processors",
+     "name": "robot da cucina",
+     "sub": "kitchen-appliances"
+    }
+   ]
+  },
+  {
+   "group": "appliances",
+   "items": [
+    {
+     "slug": "robot-vacuums",
+     "name": "robot aspirapolvere",
+     "sub": "vacuum-cleaners"
+    },
+    {
+     "slug": "ceiling-fans",
+     "name": "ventilatore da soffitto",
+     "sub": "climate-control"
+    },
+    {
+     "slug": "steam-irons",
+     "name": "ferro da stiro a vapore",
+     "sub": "laundry"
+    },
+    {
+     "slug": "sewing-machines",
+     "name": "macchina da cucire",
+     "sub": "large-appliances"
+    },
+    {
+     "slug": "dyson-vacuum",
+     "name": "aspirapolvere Dyson",
+     "sub": "vacuum-cleaners"
+    },
+    {
+     "slug": "water-heaters",
+     "name": "scaldabagno",
+     "sub": "climate-control"
+    },
+    {
+     "slug": "portable-washers",
+     "name": "lavatrice portatile",
+     "sub": "laundry"
+    }
+   ]
+  },
+  {
+   "group": "tech",
+   "items": [
+    {
+     "slug": "oppo-phone",
+     "name": "smartphone OPPO",
+     "sub": "phones-accessories"
+    },
+    {
+     "slug": "gaming-tablet",
+     "name": "tablet da gaming",
+     "sub": "tablets"
+    },
+    {
+     "slug": "smart-watches-for-ladies",
+     "name": "smartwatch da donna",
+     "sub": "watches-wearables"
+    },
+    {
+     "slug": "home-laser-printer",
+     "name": "stampante laser per casa",
+     "sub": "printers"
+    },
+    {
+     "slug": "computer-monitors",
+     "name": "monitor per computer",
+     "sub": "monitors"
+    },
+    {
+     "slug": "portable-chargers",
+     "name": "power bank portatile",
+     "sub": "computer-accessories"
+    },
+    {
+     "slug": "apple-2026-macbook-air",
+     "name": "caricatore per Apple MacBook Air 2026",
+     "sub": "laptops"
+    }
+   ]
+  },
+  {
+   "group": "tvaudio",
+   "items": [
+    {
+     "slug": "tv-box",
+     "name": "box TV",
+     "sub": "tv-projectors"
+    },
+    {
+     "slug": "open-ear-headphones",
+     "name": "cuffie a orecchio aperto",
+     "sub": "headphones-earbuds"
+    },
+    {
+     "slug": "soundbar-speakers",
+     "name": "soundbar con altoparlanti",
+     "sub": "speakers-audio"
+    },
+    {
+     "slug": "projectors",
+     "name": "proiettore",
+     "sub": "tv-projectors"
+    },
+    {
+     "slug": "wireless-earbuds",
+     "name": "auricolari wireless",
+     "sub": "headphones-earbuds"
+    },
+    {
+     "slug": "record-players",
+     "name": "giradischi",
+     "sub": "speakers-audio"
+    },
+    {
+     "slug": "98-inch-smart-tv",
+     "name": "Smart TV da 98 pollici",
+     "sub": "tv-projectors"
+    }
+   ]
+  },
+  {
+   "group": "beauty",
+   "items": [
+    {
+     "slug": "rasasi-hawas-perfume-for-men",
+     "name": "profumo da uomo Rasasi Hawas",
+     "sub": "perfumes-fragrances"
+    },
+    {
+     "slug": "face-moisturizers",
+     "name": "crema idratante per il viso",
+     "sub": "skincare"
+    },
+    {
+     "slug": "hair-clippers",
+     "name": "regolacapelli",
+     "sub": "hair-care-styling"
+    },
+    {
+     "slug": "water-flosser",
+     "name": "idropulsore dentale portatile",
+     "sub": "personal-care"
+    },
+    {
+     "slug": "foundation-makeup",
+     "name": "fondotinta",
+     "sub": "makeup"
+    },
+    {
+     "slug": "strong-women's-perfume",
+     "name": "profumo intenso da donna",
+     "sub": "perfumes-fragrances"
+    },
+    {
+     "slug": "baby-cream-for-eczema",
+     "name": "crema per bambini contro l'eczema",
+     "sub": "skincare"
+    }
+   ]
+  },
+  {
+   "group": "hobbies",
+   "items": [
+    {
+     "slug": "doorbell-camera",
+     "name": "videocitofono con telecamera",
+     "sub": "cameras-photography"
+    },
+    {
+     "slug": "gaming-chairs",
+     "name": "sedia da gaming",
+     "sub": "gaming"
+    },
+    {
+     "slug": "acoustic-guitars",
+     "name": "chitarra acustica",
+     "sub": "musical-instruments"
+    },
+    {
+     "slug": "security-cameras",
+     "name": "telecamera di sorveglianza",
+     "sub": "cameras-photography"
+    },
+    {
+     "slug": "handheld-gaming-console",
+     "name": "console portatile",
+     "sub": "gaming"
+    },
+    {
+     "slug": "rain-drum",
+     "name": "tamburo della pioggia",
+     "sub": "musical-instruments"
+    },
+    {
+     "slug": "instant-cameras",
+     "name": "fotocamera istantanea",
+     "sub": "cameras-photography"
+    }
+   ]
+  },
+  {
+   "group": "home",
+   "items": [
+    {
+     "slug": "table-tennis-tables",
+     "name": "tavolo da ping pong",
+     "sub": "furniture"
+    },
+    {
+     "slug": "laser-radar-detector",
+     "name": "rilevatore laser radar",
+     "sub": "smart-home"
+    },
+    {
+     "slug": "shower-heads",
+     "name": "soffione doccia",
+     "sub": "bathroom"
+    },
+    {
+     "slug": "100w-flood-light",
+     "name": "faro LED da 100 W",
+     "sub": "lighting"
+    },
+    {
+     "slug": "inflatable-beds",
+     "name": "materasso gonfiabile",
+     "sub": "furniture"
+    },
+    {
+     "slug": "metal-detectors",
+     "name": "metal detector",
+     "sub": "smart-home"
+    },
+    {
+     "slug": "toilets",
+     "name": "WC sospeso",
+     "sub": "bathroom"
+    }
+   ]
+  }
+ ],
+ "nl": [
+  {
+   "group": "baby",
+   "items": [
+    {
+     "slug": "breast-pumps",
+     "name": "borstkolf",
+     "sub": "baby-kids"
+    },
+    {
+     "slug": "car-seat",
+     "name": "autostoeltje",
+     "sub": "baby-kids"
+    },
+    {
+     "slug": "baby-bouncer-swing",
+     "name": "babyschommel",
+     "sub": "baby-kids"
+    },
+    {
+     "slug": "lightweight-strollers",
+     "name": "lichtgewicht buggy",
+     "sub": "baby-kids"
+    },
+    {
+     "slug": "travel-friendly-baby-stroller",
+     "name": "reisbuggy",
+     "sub": "baby-kids"
+    },
+    {
+     "slug": "baby-dolls",
+     "name": "babypop",
+     "sub": "baby-kids"
+    },
+    {
+     "slug": "cybex-stroller",
+     "name": "Cybex kinderwagen",
+     "sub": "baby-kids"
+    }
+   ]
+  },
+  {
+   "group": "sports",
+   "items": [
+    {
+     "slug": "swimming-goggles",
+     "name": "zwembril",
+     "sub": "fitness-sports"
+    },
+    {
+     "slug": "adjustable-dumbbell-set",
+     "name": "verstelbare dumbbells",
+     "sub": "fitness-sports"
+    },
+    {
+     "slug": "theragun-mini-massage-gun",
+     "name": "Theragun mini massagepistool",
+     "sub": "fitness-sports"
+    },
+    {
+     "slug": "silent-basketball",
+     "name": "geluidloze basketbal",
+     "sub": "fitness-sports"
+    },
+    {
+     "slug": "yoga-mat",
+     "name": "yogamat",
+     "sub": "fitness-sports"
+    },
+    {
+     "slug": "ping-pong-paddles",
+     "name": "tafeltennisbatjes",
+     "sub": "fitness-sports"
+    },
+    {
+     "slug": "12-speeds-massage-gun",
+     "name": "massagepistool 12 snelheden",
+     "sub": "fitness-sports"
+    }
+   ]
+  },
+  {
+   "group": "garden",
+   "items": [
+    {
+     "slug": "pressure-washers",
+     "name": "hogedrukreiniger",
+     "sub": "garden-outdoor"
+    },
+    {
+     "slug": "cordless-drills",
+     "name": "accuboormachine",
+     "sub": "power-tools"
+    },
+    {
+     "slug": "camping-rice-cooker",
+     "name": "rijstkoker camping",
+     "sub": "garden-outdoor"
+    },
+    {
+     "slug": "drill-presses",
+     "name": "kolomboormachine",
+     "sub": "power-tools"
+    },
+    {
+     "slug": "indoor-outdoor-thermometers",
+     "name": "binnen- en buitenthermometer",
+     "sub": "garden-outdoor"
+    },
+    {
+     "slug": "18v-cordless-drills",
+     "name": "accuboormachine 18V",
+     "sub": "power-tools"
+    }
+   ]
+  },
+  {
+   "group": "kitchen",
+   "items": [
+    {
+     "slug": "air-fryers",
+     "name": "airfryer",
+     "sub": "kitchen-appliances"
+    },
+    {
+     "slug": "steam-mops",
+     "name": "stoommop",
+     "sub": "coffee-tea"
+    },
+    {
+     "slug": "toasters",
+     "name": "broodrooster",
+     "sub": "kitchen-appliances"
+    },
+    {
+     "slug": "lavazza-coffee",
+     "name": "Lavazza koffiebonen",
+     "sub": "coffee-tea"
+    },
+    {
+     "slug": "immersion-blenders",
+     "name": "staafmixer",
+     "sub": "kitchen-appliances"
+    },
+    {
+     "slug": "delonghi-coffee-machines",
+     "name": "DeLonghi koffiemachine",
+     "sub": "coffee-tea"
+    },
+    {
+     "slug": "food-processors",
+     "name": "foodprocessor",
+     "sub": "kitchen-appliances"
+    }
+   ]
+  },
+  {
+   "group": "appliances",
+   "items": [
+    {
+     "slug": "robot-vacuums",
+     "name": "robotstofzuiger",
+     "sub": "vacuum-cleaners"
+    },
+    {
+     "slug": "ceiling-fans",
+     "name": "plafondventilator",
+     "sub": "climate-control"
+    },
+    {
+     "slug": "steam-irons",
+     "name": "stoomstrijkijzer",
+     "sub": "laundry"
+    },
+    {
+     "slug": "sewing-machines",
+     "name": "naaimachine",
+     "sub": "large-appliances"
+    },
+    {
+     "slug": "vacuum-cleaners",
+     "name": "stofzuiger",
+     "sub": "vacuum-cleaners"
+    },
+    {
+     "slug": "water-heaters",
+     "name": "waterkoker",
+     "sub": "climate-control"
+    },
+    {
+     "slug": "portable-washers",
+     "name": "mini wasmachine",
+     "sub": "laundry"
+    }
+   ]
+  },
+  {
+   "group": "tech",
+   "items": [
+    {
+     "slug": "gaming-tablet",
+     "name": "gaming tablet",
+     "sub": "tablets"
+    },
+    {
+     "slug": "nokia-phone",
+     "name": "Nokia telefoon",
+     "sub": "phones-accessories"
+    },
+    {
+     "slug": "smart-watches",
+     "name": "smartwatch",
+     "sub": "watches-wearables"
+    },
+    {
+     "slug": "multi-color-3d-printer",
+     "name": "3D printer meerkleurig",
+     "sub": "printers"
+    },
+    {
+     "slug": "computer-monitors",
+     "name": "monitor",
+     "sub": "monitors"
+    },
+    {
+     "slug": "portable-chargers",
+     "name": "powerbank",
+     "sub": "computer-accessories"
+    },
+    {
+     "slug": "asus-tuf-gaming-laptop",
+     "name": "ASUS TUF gaming laptop",
+     "sub": "laptops"
+    }
+   ]
+  },
+  {
+   "group": "tvaudio",
+   "items": [
+    {
+     "slug": "open-ear-headphones",
+     "name": "open oor koptelefoon",
+     "sub": "headphones-earbuds"
+    },
+    {
+     "slug": "projectors",
+     "name": "beamer",
+     "sub": "tv-projectors"
+    },
+    {
+     "slug": "soundbar-speakers",
+     "name": "soundbar",
+     "sub": "speakers-audio"
+    },
+    {
+     "slug": "wireless-earbuds",
+     "name": "draadloze oordopjes",
+     "sub": "headphones-earbuds"
+    },
+    {
+     "slug": "android-streaming-device",
+     "name": "Android streamingstick",
+     "sub": "tv-projectors"
+    },
+    {
+     "slug": "record-players",
+     "name": "platenspeler",
+     "sub": "speakers-audio"
+    },
+    {
+     "slug": "earbuds",
+     "name": "earbuds",
+     "sub": "headphones-earbuds"
+    }
+   ]
+  },
+  {
+   "group": "beauty",
+   "items": [
+    {
+     "slug": "rasasi-hawas-perfume-for-men",
+     "name": "Rasasi hawas parfum heren",
+     "sub": "perfumes-fragrances"
+    },
+    {
+     "slug": "face-moisturizers",
+     "name": "gezichtscrème",
+     "sub": "skincare"
+    },
+    {
+     "slug": "hair-clippers",
+     "name": "tondeuse",
+     "sub": "hair-care-styling"
+    },
+    {
+     "slug": "water-flosser",
+     "name": "waterflosser",
+     "sub": "personal-care"
+    },
+    {
+     "slug": "mascara",
+     "name": "mascara",
+     "sub": "makeup"
+    },
+    {
+     "slug": "perfumes-for-men",
+     "name": "herenparfum",
+     "sub": "perfumes-fragrances"
+    },
+    {
+     "slug": "eye-cream-for-dark-circles",
+     "name": "oogcrème donkere kringen",
+     "sub": "skincare"
+    }
+   ]
+  },
+  {
+   "group": "hobbies",
+   "items": [
+    {
+     "slug": "doorbell-camera",
+     "name": "deurbel met camera",
+     "sub": "cameras-photography"
+    },
+    {
+     "slug": "gaming-chairs",
+     "name": "gamestoel",
+     "sub": "gaming"
+    },
+    {
+     "slug": "acoustic-guitars",
+     "name": "akoestische gitaar",
+     "sub": "musical-instruments"
+    },
+    {
+     "slug": "instant-cameras",
+     "name": "instantcamera",
+     "sub": "cameras-photography"
+    },
+    {
+     "slug": "gaming-headset",
+     "name": "gamingheadset",
+     "sub": "gaming"
+    },
+    {
+     "slug": "rain-drum",
+     "name": "regendrum",
+     "sub": "musical-instruments"
+    },
+    {
+     "slug": "hidden-camera-detector",
+     "name": "camera detector",
+     "sub": "cameras-photography"
+    }
+   ]
+  },
+  {
+   "group": "home",
+   "items": [
+    {
+     "slug": "laser-radar-detector",
+     "name": "laser radardetector",
+     "sub": "smart-home"
+    },
+    {
+     "slug": "massage-chair",
+     "name": "massagestoel",
+     "sub": "furniture"
+    },
+    {
+     "slug": "shower-heads",
+     "name": "douchekop",
+     "sub": "bathroom"
+    },
+    {
+     "slug": "100w-flood-light",
+     "name": "100W schijnwerper",
+     "sub": "lighting"
+    },
+    {
+     "slug": "metal-detectors",
+     "name": "metaaldetector",
+     "sub": "smart-home"
+    },
+    {
+     "slug": "inflatable-beds",
+     "name": "luchtbed",
+     "sub": "furniture"
+    },
+    {
+     "slug": "showerhead-filters",
+     "name": "douchekop filter",
+     "sub": "bathroom"
+    }
+   ]
+  }
+ ],
+ "pl": [
+  {
+   "group": "baby",
+   "items": [
+    {
+     "slug": "breast-pumps",
+     "name": "laktator",
+     "sub": "baby-kids"
+    },
+    {
+     "slug": "pool-toys",
+     "name": "zabawka do basenu",
+     "sub": "toys"
+    },
+    {
+     "slug": "car-seat",
+     "name": "fotelik samochodowy",
+     "sub": "baby-kids"
+    },
+    {
+     "slug": "barbie-games",
+     "name": "gra Barbie",
+     "sub": "toys"
+    },
+    {
+     "slug": "baby-bouncer-swing",
+     "name": "bujaczek huśtawka dla niemowląt",
+     "sub": "baby-kids"
+    },
+    {
+     "slug": "toy-boats",
+     "name": "łódka do zabawy",
+     "sub": "toys"
+    },
+    {
+     "slug": "lightweight-strollers",
+     "name": "lekki wózek spacerowy",
+     "sub": "baby-kids"
+    }
+   ]
+  },
+  {
+   "group": "sports",
+   "items": [
+    {
+     "slug": "american-football-shoes",
+     "name": "buty do futbolu amerykańskiego",
+     "sub": "fitness-sports"
+    },
+    {
+     "slug": "swimming-goggles",
+     "name": "okulary pływackie",
+     "sub": "fitness-sports"
+    },
+    {
+     "slug": "adjustable-dumbbell-set",
+     "name": "zestaw hantli regulowanych",
+     "sub": "fitness-sports"
+    },
+    {
+     "slug": "speedo-swimming-goggles",
+     "name": "okulary pływackie Speedo",
+     "sub": "fitness-sports"
+    },
+    {
+     "slug": "theragun-mini-massage-gun",
+     "name": "pistolet do masażu Theragun Mini",
+     "sub": "fitness-sports"
+    },
+    {
+     "slug": "massage-gun",
+     "name": "pistolet do masażu",
+     "sub": "fitness-sports"
+    },
+    {
+     "slug": "yoga-mat",
+     "name": "mata do jogi",
+     "sub": "fitness-sports"
+    }
+   ]
+  },
+  {
+   "group": "garden",
+   "items": [
+    {
+     "slug": "pressure-washers",
+     "name": "myjka ciśnieniowa",
+     "sub": "garden-outdoor"
+    },
+    {
+     "slug": "drill-sets",
+     "name": "zestaw wierteł",
+     "sub": "power-tools"
+    },
+    {
+     "slug": "camping-tents",
+     "name": "namiot kempingowy",
+     "sub": "garden-outdoor"
+    },
+    {
+     "slug": "cordless-drills",
+     "name": "wiertarka akumulatorowa",
+     "sub": "power-tools"
+    },
+    {
+     "slug": "electric-lawn-mower",
+     "name": "kosiarka elektryczna",
+     "sub": "garden-outdoor"
+    },
+    {
+     "slug": "black-decker-drill",
+     "name": "wiertarka BLACK+DECKER",
+     "sub": "power-tools"
+    },
+    {
+     "slug": "brake-caliper-tool-sets",
+     "name": "zestaw do cofania tłoczków hamulcowych",
+     "sub": "power-tools"
+    }
+   ]
+  },
+  {
+   "group": "kitchen",
+   "items": [
+    {
+     "slug": "air-fryers",
+     "name": "frytkownica beztłuszczowa",
+     "sub": "kitchen-appliances"
+    },
+    {
+     "slug": "steam-mops",
+     "name": "mop parowy",
+     "sub": "coffee-tea"
+    },
+    {
+     "slug": "toasters",
+     "name": "toster",
+     "sub": "kitchen-appliances"
+    },
+    {
+     "slug": "lavazza-coffee",
+     "name": "kawa Lavazza",
+     "sub": "coffee-tea"
+    },
+    {
+     "slug": "immersion-blenders",
+     "name": "blender ręczny",
+     "sub": "kitchen-appliances"
+    },
+    {
+     "slug": "delonghi-coffee-machines",
+     "name": "ekspres do kawy De'Longhi",
+     "sub": "coffee-tea"
+    },
+    {
+     "slug": "food-processors",
+     "name": "robot kuchenny",
+     "sub": "kitchen-appliances"
+    }
+   ]
+  },
+  {
+   "group": "appliances",
+   "items": [
+    {
+     "slug": "robot-vacuums",
+     "name": "robot odkurzający",
+     "sub": "vacuum-cleaners"
+    },
+    {
+     "slug": "ceiling-fans",
+     "name": "wentylator sufitowy",
+     "sub": "climate-control"
+    },
+    {
+     "slug": "steam-irons",
+     "name": "żelazko parowe",
+     "sub": "laundry"
+    },
+    {
+     "slug": "vacuum-cleaners",
+     "name": "odkurzacz",
+     "sub": "vacuum-cleaners"
+    },
+    {
+     "slug": "sewing-machines",
+     "name": "maszyna do szycia",
+     "sub": "large-appliances"
+    },
+    {
+     "slug": "water-heaters",
+     "name": "podgrzewacz wody",
+     "sub": "climate-control"
+    },
+    {
+     "slug": "portable-washers",
+     "name": "pralka przenośna",
+     "sub": "laundry"
+    }
+   ]
+  },
+  {
+   "group": "tech",
+   "items": [
+    {
+     "slug": "gaming-tablet",
+     "name": "tablet gamingowy",
+     "sub": "tablets"
+    },
+    {
+     "slug": "nokia-phone",
+     "name": "telefon Nokia",
+     "sub": "phones-accessories"
+    },
+    {
+     "slug": "garmin-smartwatch",
+     "name": "smartwatch Garmin",
+     "sub": "watches-wearables"
+    },
+    {
+     "slug": "baby-monitor",
+     "name": "elektroniczna niania",
+     "sub": "monitors"
+    },
+    {
+     "slug": "portable-chargers",
+     "name": "powerbank",
+     "sub": "computer-accessories"
+    },
+    {
+     "slug": "laptop-docking-station",
+     "name": "stacja dokująca do laptopa",
+     "sub": "laptops"
+    },
+    {
+     "slug": "desktop-book-stands",
+     "name": "podstawka pod książkę na biurko",
+     "sub": "desktops"
+    }
+   ]
+  },
+  {
+   "group": "tvaudio",
+   "items": [
+    {
+     "slug": "projectors",
+     "name": "projektor",
+     "sub": "tv-projectors"
+    },
+    {
+     "slug": "soundbar-speakers",
+     "name": "soundbar",
+     "sub": "speakers-audio"
+    },
+    {
+     "slug": "wireless-earbuds",
+     "name": "bezprzewodowe słuchawki douszne",
+     "sub": "headphones-earbuds"
+    },
+    {
+     "slug": "record-players",
+     "name": "gramofon",
+     "sub": "speakers-audio"
+    },
+    {
+     "slug": "soundcore-earbuds",
+     "name": "słuchawki douszne soundcore",
+     "sub": "headphones-earbuds"
+    },
+    {
+     "slug": "home-theater-speakers",
+     "name": "głośniki do kina domowego",
+     "sub": "speakers-audio"
+    },
+    {
+     "slug": "earbuds-for-calls",
+     "name": "słuchawki douszne do rozmów",
+     "sub": "headphones-earbuds"
+    }
+   ]
+  },
+  {
+   "group": "beauty",
+   "items": [
+    {
+     "slug": "face-moisturizers",
+     "name": "krem nawilżający do twarzy",
+     "sub": "skincare"
+    },
+    {
+     "slug": "hair-clippers",
+     "name": "maszynka do strzyżenia włosów",
+     "sub": "hair-care-styling"
+    },
+    {
+     "slug": "water-flosser",
+     "name": "irygator do zębów",
+     "sub": "personal-care"
+    },
+    {
+     "slug": "mascara",
+     "name": "tusz do rzęs",
+     "sub": "makeup"
+    },
+    {
+     "slug": "philips-shaver",
+     "name": "golarka Philips",
+     "sub": "personal-care"
+    },
+    {
+     "slug": "mascara-non-smudge",
+     "name": "tusz do rzęs nierozmazujący się",
+     "sub": "makeup"
+    },
+    {
+     "slug": "waterpik",
+     "name": "irygator Waterpik",
+     "sub": "personal-care"
+    }
+   ]
+  },
+  {
+   "group": "hobbies",
+   "items": [
+    {
+     "slug": "gaming-chairs",
+     "name": "fotel gamingowy",
+     "sub": "gaming"
+    },
+    {
+     "slug": "acoustic-guitars",
+     "name": "gitara akustyczna",
+     "sub": "musical-instruments"
+    },
+    {
+     "slug": "security-cameras",
+     "name": "kamera do monitoringu",
+     "sub": "cameras-photography"
+    },
+    {
+     "slug": "gaming-headset",
+     "name": "słuchawki gamingowe",
+     "sub": "gaming"
+    },
+    {
+     "slug": "rain-drum",
+     "name": "bęben deszczowy",
+     "sub": "musical-instruments"
+    },
+    {
+     "slug": "instant-cameras",
+     "name": "aparat natychmiastowy",
+     "sub": "cameras-photography"
+    },
+    {
+     "slug": "gaming-mice",
+     "name": "mysz gamingowa",
+     "sub": "gaming"
+    }
+   ]
+  },
+  {
+   "group": "home",
+   "items": [
+    {
+     "slug": "table-tennis-tables",
+     "name": "stół do tenisa stołowego",
+     "sub": "furniture"
+    },
+    {
+     "slug": "shower-heads",
+     "name": "słuchawka prysznicowa",
+     "sub": "bathroom"
+    },
+    {
+     "slug": "metal-detectors",
+     "name": "wykrywacz metali",
+     "sub": "smart-home"
+    },
+    {
+     "slug": "100w-flood-light",
+     "name": "naświetlacz 100 W",
+     "sub": "lighting"
+    },
+    {
+     "slug": "inflatable-beds",
+     "name": "materac dmuchany",
+     "sub": "furniture"
+    },
+    {
+     "slug": "showerhead-filters",
+     "name": "filtr prysznicowy",
+     "sub": "bathroom"
+    },
+    {
+     "slug": "multi-point-smart-locks",
+     "name": "inteligentny zamek wielopunktowy",
+     "sub": "smart-home"
+    }
+   ]
+  }
+ ],
+ "sv": [
+  {
+   "group": "baby",
+   "items": [
+    {
+     "slug": "breast-pumps",
+     "name": "bröstpump",
+     "sub": "baby-kids"
+    },
+    {
+     "slug": "pool-toys",
+     "name": "poolleksaker",
+     "sub": "toys"
+    },
+    {
+     "slug": "car-seat",
+     "name": "bilbarnstol",
+     "sub": "baby-kids"
+    },
+    {
+     "slug": "barbie-games",
+     "name": "Barbie spel",
+     "sub": "toys"
+    },
+    {
+     "slug": "baby-bouncer-swing",
+     "name": "babygunga",
+     "sub": "baby-kids"
+    },
+    {
+     "slug": "toy-boats",
+     "name": "leksaksbåt",
+     "sub": "toys"
+    },
+    {
+     "slug": "lightweight-strollers",
+     "name": "lätt sittvagn",
+     "sub": "baby-kids"
+    }
+   ]
+  },
+  {
+   "group": "sports",
+   "items": [
+    {
+     "slug": "american-football-shoes",
+     "name": "fotbollsskor",
+     "sub": "fitness-sports"
+    },
+    {
+     "slug": "swimming-goggles",
+     "name": "simglasögon",
+     "sub": "fitness-sports"
+    },
+    {
+     "slug": "adjustable-dumbbell-set",
+     "name": "justerbara hantlar",
+     "sub": "fitness-sports"
+    },
+    {
+     "slug": "theragun-mini-massage-gun",
+     "name": "Theragun mini massagepistol",
+     "sub": "fitness-sports"
+    },
+    {
+     "slug": "silent-basketball",
+     "name": "tyst basketboll",
+     "sub": "fitness-sports"
+    },
+    {
+     "slug": "yoga-mat",
+     "name": "yogamatta",
+     "sub": "fitness-sports"
+    },
+    {
+     "slug": "aquatic-fitness-equipment",
+     "name": "vattengymnastikutrustning",
+     "sub": "fitness-sports"
+    }
+   ]
+  },
+  {
+   "group": "garden",
+   "items": [
+    {
+     "slug": "pressure-washers",
+     "name": "högtryckstvätt",
+     "sub": "garden-outdoor"
+    },
+    {
+     "slug": "drill-sets",
+     "name": "borrset",
+     "sub": "power-tools"
+    },
+    {
+     "slug": "camping-tents",
+     "name": "campingtält",
+     "sub": "garden-outdoor"
+    },
+    {
+     "slug": "cordless-drills",
+     "name": "batteridrill",
+     "sub": "power-tools"
+    },
+    {
+     "slug": "electric-lawn-mower",
+     "name": "elgräsklippare",
+     "sub": "garden-outdoor"
+    },
+    {
+     "slug": "cordless-screwdrivers",
+     "name": "sladdlös skruvmejsel",
+     "sub": "power-tools"
+    },
+    {
+     "slug": "camping-rice-cooker",
+     "name": "campingriskokare",
+     "sub": "garden-outdoor"
+    }
+   ]
+  },
+  {
+   "group": "kitchen",
+   "items": [
+    {
+     "slug": "air-fryers",
+     "name": "luftfritös",
+     "sub": "kitchen-appliances"
+    },
+    {
+     "slug": "steam-mops",
+     "name": "ångmopp",
+     "sub": "coffee-tea"
+    },
+    {
+     "slug": "toasters",
+     "name": "brödrost",
+     "sub": "kitchen-appliances"
+    },
+    {
+     "slug": "delonghi-coffee-machines",
+     "name": "DeLonghi kaffemaskin",
+     "sub": "coffee-tea"
+    },
+    {
+     "slug": "immersion-blenders",
+     "name": "stavmixer",
+     "sub": "kitchen-appliances"
+    },
+    {
+     "slug": "steamers",
+     "name": "klädångare",
+     "sub": "coffee-tea"
+    },
+    {
+     "slug": "food-processors",
+     "name": "matberedare",
+     "sub": "kitchen-appliances"
+    }
+   ]
+  },
+  {
+   "group": "appliances",
+   "items": [
+    {
+     "slug": "robot-vacuums",
+     "name": "robotdammsugare",
+     "sub": "vacuum-cleaners"
+    },
+    {
+     "slug": "ceiling-fans",
+     "name": "takfläkt",
+     "sub": "climate-control"
+    },
+    {
+     "slug": "steam-irons",
+     "name": "ångstrykjärn",
+     "sub": "laundry"
+    },
+    {
+     "slug": "sewing-machines",
+     "name": "symaskiner",
+     "sub": "large-appliances"
+    },
+    {
+     "slug": "vacuum-cleaners",
+     "name": "dammsugare",
+     "sub": "vacuum-cleaners"
+    },
+    {
+     "slug": "water-heaters",
+     "name": "vattenvärmare",
+     "sub": "climate-control"
+    },
+    {
+     "slug": "portable-washers",
+     "name": "bärbar tvättmaskin",
+     "sub": "laundry"
+    }
+   ]
+  },
+  {
+   "group": "tech",
+   "items": [
+    {
+     "slug": "gaming-tablet",
+     "name": "gamingsurfplatta",
+     "sub": "tablets"
+    },
+    {
+     "slug": "nokia-phone",
+     "name": "Nokia mobiltelefon",
+     "sub": "phones-accessories"
+    },
+    {
+     "slug": "multi-color-3d-printer",
+     "name": "3D-skrivare flerfärg",
+     "sub": "printers"
+    },
+    {
+     "slug": "fitness-watches",
+     "name": "fitnessklocka",
+     "sub": "watches-wearables"
+    },
+    {
+     "slug": "computer-monitors",
+     "name": "datorskärm",
+     "sub": "monitors"
+    },
+    {
+     "slug": "portable-chargers",
+     "name": "powerbank",
+     "sub": "computer-accessories"
+    },
+    {
+     "slug": "laptop-docking-station",
+     "name": "dockningsstation för laptop",
+     "sub": "laptops"
+    }
+   ]
+  },
+  {
+   "group": "tvaudio",
+   "items": [
+    {
+     "slug": "open-ear-headphones",
+     "name": "open ear hörlurar",
+     "sub": "headphones-earbuds"
+    },
+    {
+     "slug": "projectors",
+     "name": "projektor",
+     "sub": "tv-projectors"
+    },
+    {
+     "slug": "soundbar-speakers",
+     "name": "soundbar",
+     "sub": "speakers-audio"
+    },
+    {
+     "slug": "earbuds",
+     "name": "hörlurar in-ear",
+     "sub": "headphones-earbuds"
+    },
+    {
+     "slug": "record-players",
+     "name": "skivspelare",
+     "sub": "speakers-audio"
+    },
+    {
+     "slug": "soundcore-earbuds",
+     "name": "Soundcore öronsnäckor",
+     "sub": "headphones-earbuds"
+    },
+    {
+     "slug": "video-projector",
+     "name": "videoprojektor",
+     "sub": "tv-projectors"
+    }
+   ]
+  },
+  {
+   "group": "beauty",
+   "items": [
+    {
+     "slug": "face-moisturizers",
+     "name": "fuktkräm ansikte",
+     "sub": "skincare"
+    },
+    {
+     "slug": "hair-clippers",
+     "name": "hårklippare",
+     "sub": "hair-care-styling"
+    },
+    {
+     "slug": "dental-water-jet",
+     "name": "munduscher",
+     "sub": "personal-care"
+    },
+    {
+     "slug": "foundation-makeup",
+     "name": "foundation",
+     "sub": "makeup"
+    },
+    {
+     "slug": "womens-perfume",
+     "name": "damparfym",
+     "sub": "perfumes-fragrances"
+    },
+    {
+     "slug": "baby-cream-for-eczema",
+     "name": "babykräm mot eksem",
+     "sub": "skincare"
+    },
+    {
+     "slug": "2-in-1-shampoo-conditioner",
+     "name": "2 i 1 schampo och balsam",
+     "sub": "hair-care-styling"
+    }
+   ]
+  },
+  {
+   "group": "hobbies",
+   "items": [
+    {
+     "slug": "doorbell-camera",
+     "name": "videodörrklocka",
+     "sub": "cameras-photography"
+    },
+    {
+     "slug": "gaming-chairs",
+     "name": "gamingstol",
+     "sub": "gaming"
+    },
+    {
+     "slug": "acoustic-guitars",
+     "name": "akustisk gitarr",
+     "sub": "musical-instruments"
+    },
+    {
+     "slug": "security-cameras",
+     "name": "övervakningskamera",
+     "sub": "cameras-photography"
+    },
+    {
+     "slug": "gaming-headset",
+     "name": "gaming headset",
+     "sub": "gaming"
+    },
+    {
+     "slug": "rain-drum",
+     "name": "regndrum",
+     "sub": "musical-instruments"
+    },
+    {
+     "slug": "instant-cameras",
+     "name": "instantkamera",
+     "sub": "cameras-photography"
+    }
+   ]
+  },
+  {
+   "group": "home",
+   "items": [
+    {
+     "slug": "shower-heads",
+     "name": "duschhuvud",
+     "sub": "bathroom"
+    },
+    {
+     "slug": "metal-detectors",
+     "name": "metalldetektor",
+     "sub": "smart-home"
+    },
+    {
+     "slug": "100w-flood-light",
+     "name": "strålkastare 100 W",
+     "sub": "lighting"
+    },
+    {
+     "slug": "inflatable-beds",
+     "name": "luftmadrass",
+     "sub": "furniture"
+    },
+    {
+     "slug": "showerhead-filters",
+     "name": "duschfilter",
+     "sub": "bathroom"
+    },
+    {
+     "slug": "multi-point-smart-locks",
+     "name": "smart dörrlås",
+     "sub": "smart-home"
+    },
+    {
+     "slug": "flood-lights",
+     "name": "LED-strålkastare",
+     "sub": "lighting"
+    }
+   ]
+  }
+ ]
+}
