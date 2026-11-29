@@ -297,7 +297,13 @@ export function middleware(request: NextRequest) {
   const seg = path.split('/')[1];
   if (LOCALIZED_PREFIXES.includes(seg)) {
     const isLocalizedBestPage = new RegExp(`^/${seg}/best/[^/]+/?$`).test(path);
-    if (!isLocalizedBestPage) {
+    // 2026-11-29 (HOME 2, owner "show them in google"): the localized HOMEPAGE itself (exactly
+    // /<locale>) is now a real native page (strip, guides, quote, language links), so it is
+    // indexable: no edge header here, the home's own robots meta (index, follow + self-canonical
+    // + hreflang, app/[locale]/page.tsx generateMetadata) is authoritative. Category, about,
+    // contact … in the localized tree stay noindex,nofollow as before.
+    const isLocalizedHome = path === `/${seg}` || path === `/${seg}/`;
+    if (!isLocalizedBestPage && !isLocalizedHome) {
       response.headers.set('X-Robots-Tag', 'noindex, nofollow');
     }
   }

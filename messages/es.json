@@ -158,6 +158,13 @@
     "products10": "10 productos"
   },
   "Home": {
+    "stripLabel": "Próximamente",
+    "stripPause": "Pausar o reanudar la franja",
+    "quoteLabel": "Frase del día",
+    "otherLanguagesTitle": "Explora en otros idiomas",
+    "videoTitle": "Mira cómo funciona",
+    "videoLength": "2 min",
+    "videoSoon": "Vídeo próximamente",
     "heroTitle": "Encuentra el producto <hl>ganador</hl> para ti",
     "heroSub": "Comparación de productos inteligente y objetiva. Nosotros investigamos; tú eliges lo mejor.",
     "popularSearchesLabel": "Búsquedas populares:",

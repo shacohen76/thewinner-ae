@@ -201,6 +201,11 @@ export async function structuralEntries(): Promise<SitemapEntry[]> {
     { url: `${base}/terms`, changefreq: 'yearly', priority: 0.3 },
     { url: `${base}/blog`, changefreq: 'weekly', priority: 0.8 },
   ];
+  // 2026-11-29 (HOME 2): the localized HOMEPAGES are indexable now (middleware + home metadata),
+  // so list each routed one (ar, ja always; pt / EU only when their flag routes them).
+  for (const loc of ['ar', 'ja', ...(BR_PT_ENABLED ? ['pt'] : []), ...EU_NATIVE_CODES]) {
+    out.push({ url: `${base}/${loc}`, changefreq: 'daily', priority: 0.9 });
+  }
   for (const slug of Object.keys(MAIN_CATEGORIES)) out.push({ url: `${base}/category/${slug}`, changefreq: 'weekly', priority: 0.8 });
   for (const slug of Object.keys(SUBCATEGORY_NAMES)) out.push({ url: `${base}/category/${slug}`, changefreq: 'weekly', priority: 0.7 });
 

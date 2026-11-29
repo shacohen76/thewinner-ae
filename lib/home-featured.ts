@@ -55,15 +55,17 @@ export interface BlogPick {
   slug: string;
   /** The real post title (good anchor text; verified Amazon-free + price-free). */
   title: string;
+  /** HOME 2 2026-11-29: the post's author_id (content/blog/authors.json) for the card byline. */
+  authorId?: string;
 }
 
 // 6 evergreen, broadly-useful guides that map to our strongest categories.
 // Titles copied verbatim from content/blog/posts.json (kept in sync by hand).
 export const HOME_TOP_POSTS: BlogPick[] = [
-  { slug: 'how-to-compare-products', title: 'How to Compare Products Like a Pro Before You Buy' },
-  { slug: 'guide-to-buying-a-laptop', title: 'A Guide to Buying Your Next Laptop — What to Look For in 2026' },
-  { slug: 'how-to-pick-wireless-earbuds', title: 'How to Pick the Perfect Wireless Earbuds for Every Budget' },
-  { slug: 'guide-to-air-fryers', title: 'A Guide to Air Fryers — Size, Wattage, and What Nobody Tells You' },
-  { slug: 'how-to-choose-vacuum-cleaner', title: 'How to Choose the Right Vacuum Cleaner for Your Home' },
-  { slug: 'guide-to-smart-tvs', title: 'A Guide to Smart TVs — Screen Size, Resolution, and What Actually Matters' },
+  { slug: 'how-to-compare-products', authorId: 'dina-karam', title: 'How to Compare Products Like a Pro Before You Buy' },
+  { slug: 'guide-to-buying-a-laptop', authorId: 'omar-hassan', title: 'A Guide to Buying Your Next Laptop — What to Look For in 2026' },
+  { slug: 'how-to-pick-wireless-earbuds', authorId: 'tariq-sayed', title: 'How to Pick the Perfect Wireless Earbuds for Every Budget' },
+  { slug: 'guide-to-air-fryers', authorId: 'lina-mikhail', title: 'A Guide to Air Fryers — Size, Wattage, and What Nobody Tells You' },
+  { slug: 'how-to-choose-vacuum-cleaner', authorId: 'lina-mikhail', title: 'How to Choose the Right Vacuum Cleaner for Your Home' },
+  { slug: 'guide-to-smart-tvs', authorId: 'omar-hassan', title: 'A Guide to Smart TVs — Screen Size, Resolution, and What Actually Matters' },
 ];
