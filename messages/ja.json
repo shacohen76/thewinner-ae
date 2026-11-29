@@ -158,6 +158,9 @@
     "products10": "製品10選"
   },
   "Home": {
+    "stripLabel": "開催予定",
+    "stripPause": "表示の一時停止・再生",
+    "quoteLabel": "今日のことば",
     "heroTitle": "あなたにぴったりの<hl>ベスト</hl>製品を見つけよう",
     "heroSub": "スマートで客観的な製品比較。リサーチは私たちが、選ぶのはあなた。",
     "popularSearchesLabel": "人気の検索:",

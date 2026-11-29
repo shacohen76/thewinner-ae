@@ -162,6 +162,9 @@
     "products10": "10 produtos"
   },
   "Home": {
+    "stripLabel": "Em breve",
+    "stripPause": "Pausar ou reproduzir a faixa",
+    "quoteLabel": "Frase do dia",
     "heroTitle": "Encontre o Produto <hl>Vencedor</hl> para Você",
     "heroSub": "Comparação de produtos inteligente e objetiva. Nós fazemos a pesquisa — você escolhe o melhor.",
     "popularSearchesLabel": "Buscas populares:",

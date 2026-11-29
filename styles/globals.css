@@ -55,3 +55,25 @@ body {
   overflow-x: auto !important;
   -webkit-overflow-scrolling: touch;
 }
+
+/* HOME 2 2026-11-29: homepage events strip (components/HomeEventsStrip.tsx). CSS-only ticker:
+   pauses on hover, keyboard focus, or the ❚❚ toggle; still + swipeable with reduced motion. */
+.home-strip-track { display: flex; width: max-content; animation: home-strip-scroll linear infinite; }
+[dir='rtl'] .home-strip-track { animation-name: home-strip-scroll-rtl; }
+.home-strip-list { display: flex; align-items: center; min-width: 100vw; flex-shrink: 0; padding-inline-start: 1rem; }
+@keyframes home-strip-scroll { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+@keyframes home-strip-scroll-rtl { from { transform: translateX(0); } to { transform: translateX(50%); } }
+.home-strip:hover .home-strip-track,
+.home-strip:focus-within .home-strip-track,
+.home-strip-toggle:checked ~ .home-strip-viewport .home-strip-track { animation-play-state: paused; }
+.home-strip .pz-play { display: none; }
+.home-strip-toggle:checked ~ .home-strip-pz .pz-pause { display: none; }
+.home-strip-toggle:checked ~ .home-strip-pz .pz-play { display: inline; }
+.home-strip-toggle:focus-visible ~ .home-strip-pz { outline: 2px solid #fde047; outline-offset: -2px; }
+@media (prefers-reduced-motion: reduce) {
+  .home-strip-track { animation: none; }
+  .home-strip-list[aria-hidden='true'] { display: none; }
+  .home-strip-list { min-width: 0; }
+  .home-strip-viewport { overflow-x: auto; }
+  .home-strip-pz { display: none; }
+}

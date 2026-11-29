@@ -158,6 +158,9 @@
     "products10": "10 Produkte"
   },
   "Home": {
+    "stripLabel": "Demnächst",
+    "stripPause": "Laufband anhalten oder abspielen",
+    "quoteLabel": "Zitat des Tages",
     "heroTitle": "Finden Sie Ihren persönlichen <hl>Gewinner</hl>",
     "heroSub": "Intelligente und objektive Produktvergleiche. Wir recherchieren, Sie wählen das Beste.",
     "popularSearchesLabel": "Beliebte Suchen:",

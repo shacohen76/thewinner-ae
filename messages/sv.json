@@ -158,6 +158,9 @@
     "products10": "10 produkter"
   },
   "Home": {
+    "stripLabel": "Kommande",
+    "stripPause": "Pausa eller spela upp remsan",
+    "quoteLabel": "Dagens citat",
     "heroTitle": "Hitta den <hl>vinnande</hl> produkten för dig",
     "heroSub": "Smarta och objektiva produktjämförelser. Vi gör researchen, du väljer det bästa.",
     "popularSearchesLabel": "Populära sökningar:",

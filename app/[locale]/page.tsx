@@ -20,6 +20,14 @@ import { CONFIG, getCurrentYear } from '@/lib/utils';
 import HomeTopBest from '@/components/HomeTopBest';
 import HomeFromBlog from '@/components/HomeFromBlog';
 import { getTopBest, HOME_TOP_POSTS } from '@/lib/home-featured';
+// 2026-11-29 (HOME 2): events strip (Supabase rows, read once a day) + quote of the day (static).
+import HomeEventsStrip from '@/components/HomeEventsStrip';
+import HomeQuoteOfDay from '@/components/HomeQuoteOfDay';
+
+// 2026-11-29 (HOME 2): the home is now ISR, regenerated at most once a day per locale (was
+// built only at deploy). That one regeneration is the ONLY time the strip rows are read:
+// <= 11 locales x 2 sites = 22 small reads + 22 ISR writes a day, 0 DB calls per visitor.
+export const revalidate = 86400;
 
 // Categories data — 8 main groups
 const categories = [
@@ -83,6 +91,9 @@ export default function HomePage({ params }: { params: { locale: string } }) {
 
   return (
     <>
+      {/* HOME 2: big-events strip (hidden when the locale has no live line). */}
+      <HomeEventsStrip locale={params.locale} />
+
       {/* Hero Section with Smart Search */}
       <section className="bg-gradient-to-r from-blue-600 via-blue-700 to-indigo-800 text-white py-16 md:py-24">
         <div className="max-w-4xl mx-auto px-4 text-center">
@@ -111,6 +122,9 @@ export default function HomePage({ params }: { params: { locale: string } }) {
           </div>
         </div>
       </section>
+
+      {/* HOME 2: quote of the day (static package, rotates daily). */}
+      <HomeQuoteOfDay locale={params.locale} />
 
       {/* Categories Grid */}
       <section className="py-16 bg-white">

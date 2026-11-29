@@ -7,6 +7,38 @@
 
 import { Link } from '@/i18n/navigation';
 import type { BlogPick } from '@/lib/home-featured';
+// HOME 2 2026-11-29 (owner): show the post's writer on the card. Same author file as the blog;
+// photo when the author has one, else initials (like the blog pages). Static, 0 DB.
+import authorsData from '@/content/blog/authors.json';
+
+interface Author { id: string; name: string; role?: string; avatar?: string }
+const AUTHORS = new Map<string, Author>(
+  ((authorsData as { authors: Author[] }).authors || []).map((a) => [a.id, a]),
+);
+// Only photos that exist under public/ (blog author files under /blog/authors are not in the repo).
+const HAS_PHOTO = (src?: string) => !!src && src.startsWith('/team/');
+
+function Byline({ authorId }: { authorId?: string }) {
+  const a = authorId ? AUTHORS.get(authorId) : undefined;
+  if (!a) return null;
+  const initials = a.name.split(' ').map((n) => n[0]).join('').slice(0, 2);
+  return (
+    <span className="flex items-center gap-2 mb-3">
+      {HAS_PHOTO(a.avatar) ? (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src={a.avatar} alt="" width={32} height={32} loading="lazy" className="w-8 h-8 rounded-full object-cover" />
+      ) : (
+        <span aria-hidden="true" className="w-8 h-8 rounded-full bg-gradient-to-br from-blue-500 to-indigo-600 text-white text-xs font-bold flex items-center justify-center">
+          {initials}
+        </span>
+      )}
+      <span className="text-sm leading-tight">
+        <span className="block font-semibold text-gray-700">{a.name}</span>
+        {a.role && <span className="block text-xs text-gray-400">{a.role}</span>}
+      </span>
+    </span>
+  );
+}
 
 interface Props {
   title: string;
@@ -33,6 +65,7 @@ export default function HomeFromBlog({ title, sub, cta, posts }: Props) {
               href={`/blog/${p.slug}`}
               className="block bg-white rounded-2xl shadow-md hover:shadow-xl transition-shadow p-6 group"
             >
+              <Byline authorId={p.authorId} />
               <h3 className="font-bold text-lg text-gray-800 mb-3 leading-snug group-hover:text-blue-600 transition-colors">
                 {p.title}
               </h3>

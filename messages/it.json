@@ -158,6 +158,9 @@
     "products10": "10 prodotti"
   },
   "Home": {
+    "stripLabel": "In arrivo",
+    "stripPause": "Metti in pausa o riprendi la striscia",
+    "quoteLabel": "Citazione del giorno",
     "heroTitle": "Trova il prodotto <hl>vincente</hl> per te",
     "heroSub": "Un confronto tra prodotti intelligente e obiettivo. Noi facciamo le ricerche, tu scegli il meglio.",
     "popularSearchesLabel": "Ricerche popolari:",
