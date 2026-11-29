@@ -25,6 +25,7 @@ import { getTopBest, HOME_TOP_POSTS } from '@/lib/home-featured';
 import HomeEventsStrip from '@/components/HomeEventsStrip';
 import HomeQuoteOfDay from '@/components/HomeQuoteOfDay';
 import HomeLanguageLinks from '@/components/HomeLanguageLinks';
+import HomeVideoSlot from '@/components/HomeVideoSlot';
 
 // 2026-11-29 (HOME 2): the home is now ISR, regenerated at most once a day per locale (was
 // built only at deploy). That one regeneration is the ONLY time the strip rows are read:
@@ -163,6 +164,10 @@ export default function HomePage({ params }: { params: { locale: string } }) {
           </div>
         </div>
       </section>
+
+      {/* HOME 2 2026-11-29 (owner): video spot under the hero search — placeholder until VID 1's
+          clip exists. VID 1 makes the video only; HOME 2 puts the player in this same spot. */}
+      <HomeVideoSlot locale={params.locale} />
 
       {/* HOME 2: quote of the day (static package, rotates daily). */}
       <HomeQuoteOfDay locale={params.locale} />
