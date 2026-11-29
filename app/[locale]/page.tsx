@@ -14,7 +14,6 @@ import SearchBox from '@/components/SearchBox';
 // 2026-09-29 (owner): homepage gets the same internal-link navs as the /best pages.
 import RelatedPages from '@/components/RelatedPages';
 import RelatedPagesPt from '@/components/RelatedPagesPt';
-import LocaleLinks from '@/components/LocaleLinks';
 import { CONFIG, getCurrentYear } from '@/lib/utils';
 // 2026-11-28 (homepage magazine): extra crawlable link sections (top guides / blog / videos).
 import HomeTopBest from '@/components/HomeTopBest';
@@ -23,6 +22,7 @@ import { getTopBest, HOME_TOP_POSTS } from '@/lib/home-featured';
 // 2026-11-29 (HOME 2): events strip (Supabase rows, read once a day) + quote of the day (static).
 import HomeEventsStrip from '@/components/HomeEventsStrip';
 import HomeQuoteOfDay from '@/components/HomeQuoteOfDay';
+import HomeLanguageLinks from '@/components/HomeLanguageLinks';
 
 // 2026-11-29 (HOME 2): the home is now ISR, regenerated at most once a day per locale (was
 // built only at deploy). That one regeneration is the ONLY time the strip rows are read:
@@ -265,7 +265,9 @@ export default function HomePage({ params }: { params: { locale: string } }) {
       {/* 2026-09-29: "More top picks" (own language) + 3 links per other language —
           same navs as the /best pages, seeded 'home' (deterministic, ISR-safe). */}
       {isPt ? <RelatedPagesPt currentSlug="home" /> : <RelatedPages currentSlug="home" />}
-      <LocaleLinks locale={params.locale} seedKey="home" />
+      {/* HOME 2 2026-11-29 (owner): 12 popular, category-mixed links for EVERY other routed
+          language (was 3 per language via LocaleLinks; /best pages keep LocaleLinks). */}
+      <HomeLanguageLinks locale={params.locale} />
     </>
   );
 }
