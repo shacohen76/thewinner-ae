@@ -158,6 +158,13 @@
     "products10": "10 products"
   },
   "Home": {
+    "stripLabel": "Coming up",
+    "stripPause": "Pause or play the strip",
+    "quoteLabel": "Quote of the day",
+    "otherLanguagesTitle": "Explore in other languages",
+    "videoTitle": "See how it works",
+    "videoLength": "2 min",
+    "videoSoon": "Video coming soon",
     "heroTitle": "Find The <hl>Winning</hl> Product For You",
     "heroSub": "Smart and objective product comparison. We do the research — you pick the best.",
     "popularSearchesLabel": "Popular searches:",

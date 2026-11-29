@@ -8,18 +8,29 @@
 import { Link } from '@/i18n/navigation';
 import { setRequestLocale, getTranslations } from 'next-intl/server';
 import type { Metadata } from 'next';
+import { routing } from '@/i18n/routing';
+import { EU_NATIVE_LOCALES } from '@/lib/native-locales';
 import { PT_POPULAR_SEARCHES, PT_POPULAR_COMPARISONS } from '@/lib/pt-featured';
 import { useTranslations } from 'next-intl';
 import SearchBox from '@/components/SearchBox';
 // 2026-09-29 (owner): homepage gets the same internal-link navs as the /best pages.
 import RelatedPages from '@/components/RelatedPages';
 import RelatedPagesPt from '@/components/RelatedPagesPt';
-import LocaleLinks from '@/components/LocaleLinks';
 import { CONFIG, getCurrentYear } from '@/lib/utils';
 // 2026-11-28 (homepage magazine): extra crawlable link sections (top guides / blog / videos).
 import HomeTopBest from '@/components/HomeTopBest';
 import HomeFromBlog from '@/components/HomeFromBlog';
 import { getTopBest, HOME_TOP_POSTS } from '@/lib/home-featured';
+// 2026-11-29 (HOME 2): events strip (Supabase rows, read once a day) + quote of the day (static).
+import HomeEventsStrip from '@/components/HomeEventsStrip';
+import HomeQuoteOfDay from '@/components/HomeQuoteOfDay';
+import HomeLanguageLinks from '@/components/HomeLanguageLinks';
+import HomeVideoSlot from '@/components/HomeVideoSlot';
+
+// 2026-11-29 (HOME 2): the home is now ISR, regenerated at most once a day per locale (was
+// built only at deploy). That one regeneration is the ONLY time the strip rows are read:
+// <= 11 locales x 2 sites = 22 small reads + 22 ISR writes a day, 0 DB calls per visitor.
+export const revalidate = 86400;
 
 // Categories data — 8 main groups
 const categories = [
@@ -54,13 +65,52 @@ const popularSearches = [
 
 // 2026-09-26 (BR 1): /pt home gets its own Portuguese <title>/description (the layout's
 // static metadata is English). Other locales return {} → layout default, unchanged.
+// 2026-11-29 (HOME 2, owner "show them in google … elegantly"): every home gets reciprocal
+// hreflang alternates for all routed homes + x-default. Localized homes additionally get a
+// SELF canonical (the layout default canonical is '/', which pointed every /<locale> home at
+// the EN home), explicit index/follow (middleware no longer noindexes exactly /<locale>), and a
+// native <title>/description built from the already-native hero strings (Home.heroTitle /
+// Home.heroSub) — no new copy. /pt keeps its own Meta.homeTitle/homeDesc.
+const HOME_HREFLANG: Record<string, string> = {
+  en: 'en', ar: 'ar', ja: 'ja', pt: 'pt-BR',
+  ...Object.fromEntries(EU_NATIVE_LOCALES.map((l) => [l.code, l.htmlLang])),
+};
+
+function homeAlternates(): Record<string, string> {
+  const langs: Record<string, string> = {};
+  for (const loc of routing.locales as readonly string[]) {
+    const tag = HOME_HREFLANG[loc];
+    if (tag) langs[tag] = loc === routing.defaultLocale ? '/' : `/${loc}`;
+  }
+  langs['x-default'] = '/';
+  return langs;
+}
+
 export async function generateMetadata({ params }: { params: { locale: string } }): Promise<Metadata> {
-  if (params.locale !== 'pt') return {};
-  const t = await getTranslations({ locale: 'pt', namespace: 'Meta' });
+  const locale = params.locale;
+  const languages = homeAlternates();
+  if (locale === routing.defaultLocale) {
+    return { alternates: { canonical: '/', languages } };
+  }
+  const self = `/${locale}`;
+  let title: string;
+  let description: string;
+  if (locale === 'pt') {
+    const tm = await getTranslations({ locale: 'pt', namespace: 'Meta' });
+    title = tm('homeTitle');
+    description = tm('homeDesc');
+  } else {
+    const th = await getTranslations({ locale, namespace: 'Home' });
+    const headline = th.raw('heroTitle').toString().replace(/<\/?hl>/g, '').trim();
+    title = `The Winners — ${headline}`;
+    description = th('heroSub');
+  }
   return {
-    title: { absolute: t('homeTitle') },
-    description: t('homeDesc'),
-    openGraph: { title: t('homeTitle'), description: t('homeDesc'), locale: 'pt_BR' },
+    title: { absolute: title },
+    description,
+    alternates: { canonical: self, languages },
+    robots: { index: true, follow: true },
+    openGraph: { title, description, url: self },
   };
 }
 
@@ -83,6 +133,9 @@ export default function HomePage({ params }: { params: { locale: string } }) {
 
   return (
     <>
+      {/* HOME 2: big-events strip (hidden when the locale has no live line). */}
+      <HomeEventsStrip locale={params.locale} />
+
       {/* Hero Section with Smart Search */}
       <section className="bg-gradient-to-r from-blue-600 via-blue-700 to-indigo-800 text-white py-16 md:py-24">
         <div className="max-w-4xl mx-auto px-4 text-center">
@@ -111,6 +164,13 @@ export default function HomePage({ params }: { params: { locale: string } }) {
           </div>
         </div>
       </section>
+
+      {/* HOME 2 2026-11-29 (owner): video spot under the hero search — placeholder until VID 1's
+          clip exists. VID 1 makes the video only; HOME 2 puts the player in this same spot. */}
+      <HomeVideoSlot locale={params.locale} />
+
+      {/* HOME 2: quote of the day (static package, rotates daily). */}
+      <HomeQuoteOfDay locale={params.locale} />
 
       {/* Categories Grid */}
       <section className="py-16 bg-white">
@@ -251,7 +311,9 @@ export default function HomePage({ params }: { params: { locale: string } }) {
       {/* 2026-09-29: "More top picks" (own language) + 3 links per other language —
           same navs as the /best pages, seeded 'home' (deterministic, ISR-safe). */}
       {isPt ? <RelatedPagesPt currentSlug="home" /> : <RelatedPages currentSlug="home" />}
-      <LocaleLinks locale={params.locale} seedKey="home" />
+      {/* HOME 2 2026-11-29 (owner): 12 popular, category-mixed links for EVERY other routed
+          language (was 3 per language via LocaleLinks; /best pages keep LocaleLinks). */}
+      <HomeLanguageLinks locale={params.locale} />
     </>
   );
 }
