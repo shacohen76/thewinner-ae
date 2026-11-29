@@ -8,6 +8,8 @@
 import { Link } from '@/i18n/navigation';
 import { setRequestLocale, getTranslations } from 'next-intl/server';
 import type { Metadata } from 'next';
+import { routing } from '@/i18n/routing';
+import { EU_NATIVE_LOCALES } from '@/lib/native-locales';
 import { PT_POPULAR_SEARCHES, PT_POPULAR_COMPARISONS } from '@/lib/pt-featured';
 import { useTranslations } from 'next-intl';
 import SearchBox from '@/components/SearchBox';
@@ -62,13 +64,52 @@ const popularSearches = [
 
 // 2026-09-26 (BR 1): /pt home gets its own Portuguese <title>/description (the layout's
 // static metadata is English). Other locales return {} → layout default, unchanged.
+// 2026-11-29 (HOME 2, owner "show them in google … elegantly"): every home gets reciprocal
+// hreflang alternates for all routed homes + x-default. Localized homes additionally get a
+// SELF canonical (the layout default canonical is '/', which pointed every /<locale> home at
+// the EN home), explicit index/follow (middleware no longer noindexes exactly /<locale>), and a
+// native <title>/description built from the already-native hero strings (Home.heroTitle /
+// Home.heroSub) — no new copy. /pt keeps its own Meta.homeTitle/homeDesc.
+const HOME_HREFLANG: Record<string, string> = {
+  en: 'en', ar: 'ar', ja: 'ja', pt: 'pt-BR',
+  ...Object.fromEntries(EU_NATIVE_LOCALES.map((l) => [l.code, l.htmlLang])),
+};
+
+function homeAlternates(): Record<string, string> {
+  const langs: Record<string, string> = {};
+  for (const loc of routing.locales as readonly string[]) {
+    const tag = HOME_HREFLANG[loc];
+    if (tag) langs[tag] = loc === routing.defaultLocale ? '/' : `/${loc}`;
+  }
+  langs['x-default'] = '/';
+  return langs;
+}
+
 export async function generateMetadata({ params }: { params: { locale: string } }): Promise<Metadata> {
-  if (params.locale !== 'pt') return {};
-  const t = await getTranslations({ locale: 'pt', namespace: 'Meta' });
+  const locale = params.locale;
+  const languages = homeAlternates();
+  if (locale === routing.defaultLocale) {
+    return { alternates: { canonical: '/', languages } };
+  }
+  const self = `/${locale}`;
+  let title: string;
+  let description: string;
+  if (locale === 'pt') {
+    const tm = await getTranslations({ locale: 'pt', namespace: 'Meta' });
+    title = tm('homeTitle');
+    description = tm('homeDesc');
+  } else {
+    const th = await getTranslations({ locale, namespace: 'Home' });
+    const headline = th.raw('heroTitle').toString().replace(/<\/?hl>/g, '').trim();
+    title = `The Winners — ${headline}`;
+    description = th('heroSub');
+  }
   return {
-    title: { absolute: t('homeTitle') },
-    description: t('homeDesc'),
-    openGraph: { title: t('homeTitle'), description: t('homeDesc'), locale: 'pt_BR' },
+    title: { absolute: title },
+    description,
+    alternates: { canonical: self, languages },
+    robots: { index: true, follow: true },
+    openGraph: { title, description, url: self },
   };
 }
 

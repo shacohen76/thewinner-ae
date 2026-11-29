@@ -36,6 +36,16 @@ const CAT: Record<string, string> = {
   'vacuum-cleaners': 'vacuum', 'xiaomi-vacuum-cleaner': 'vacuum',
 };
 
+// Product floor (Manager 6.10, 2026-11-29): a homepage pick needs >= 5 products in the locale's
+// main market (en/ar→ae, ja→jp, pt→br, de, es, fr, it, nl, pl, sv→se). Measured read-only
+// 2026-11-29 over ALL snapshot candidates (keyword_products.marketplace); these were below 5 and
+// are skipped, so the round-robin takes the next ranked pick (different category). Re-measure
+// when the snapshot is regenerated.
+const BELOW_FLOOR: Record<string, string[]> = {
+  pl: ['2-in-1-shampoo-conditioner', 'rasasi-hawas-perfume-for-men', 'xiaomi-watches'], // 3 each
+  it: ['nothing-phone'], // 4
+};
+
 // Native language name, direction and a short native anchor (no fake geo, no grammar traps:
 // "<Noun>: top 10" style for the EU languages, like their page headlines).
 const META: Record<string, { label: string; dir: 'ltr' | 'rtl'; anchor: (n: string) => string }> = {
@@ -101,7 +111,7 @@ export default async function HomeLanguageLinks({ locale }: { locale: string }) 
               <div key={loc} lang={loc} dir={m.dir} className="bg-white rounded-2xl border border-gray-100 p-5 shadow-sm">
                 <div className="text-sm font-bold text-gray-800 mb-3">{m.label}</div>
                 <ul className="space-y-1.5 text-sm">
-                  {mixByCategory(data[loc], PER_LANG).map((it) => (
+                  {mixByCategory(data[loc].filter((it) => !(BELOW_FLOOR[loc] || []).includes(it.slug)), PER_LANG).map((it) => (
                     <li key={it.slug}>
                       <a href={`${prefix}/best/${it.slug}`} hrefLang={loc} className="text-blue-600 hover:text-blue-800 hover:underline">
                         {m.anchor(it.name)}
