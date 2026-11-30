@@ -51,8 +51,10 @@ CREATE POLICY home_strip_items_anon_read_active ON public.home_strip_items
   FOR SELECT TO anon, authenticated USING (active);
 
 -- Seed: ${src.rows.length} lines (en/ar/ja + pt/de/es/fr/it/nl/pl/sv). Only when the table is empty.
+-- Explicit ::date casts: VALUES literals resolve to text, and text → date is not an implicit
+-- assignment cast in INSERT … SELECT (applied this way in the 2026-11-30 11:27 window).
 INSERT INTO public.home_strip_items (locale, emoji, text, href, start_date, end_date, tz, sort_order, note)
-SELECT * FROM (VALUES
+SELECT locale, emoji, text, href, start_date::date, end_date::date, tz, sort_order, note FROM (VALUES
 ${values}
 ) AS v(locale, emoji, text, href, start_date, end_date, tz, sort_order, note)
 WHERE NOT EXISTS (SELECT 1 FROM public.home_strip_items);

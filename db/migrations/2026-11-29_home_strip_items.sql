@@ -39,8 +39,10 @@ CREATE POLICY home_strip_items_anon_read_active ON public.home_strip_items
   FOR SELECT TO anon, authenticated USING (active);
 
 -- Seed: 103 lines (en/ar/ja + pt/de/es/fr/it/nl/pl/sv). Only when the table is empty.
+-- Explicit ::date casts: VALUES literals resolve to text, and text → date is not an implicit
+-- assignment cast in INSERT … SELECT (applied this way in the 2026-11-30 11:27 window).
 INSERT INTO public.home_strip_items (locale, emoji, text, href, start_date, end_date, tz, sort_order, note)
-SELECT * FROM (VALUES
+SELECT locale, emoji, text, href, start_date::date, end_date::date, tz, sort_order, note FROM (VALUES
   ('en', '🛍️', 'Black Friday & Cyber Monday: compare the top laptops before you buy', '/best/laptops', '2026-11-20', '2026-12-01', 'America/New_York', 10, NULL),
   ('en', '🎄', 'Christmas gift ideas: the top smartwatches for everyone on your list', '/best/smart-watches', '2026-11-27', '2026-12-24', 'America/New_York', 20, NULL),
   ('en', '🎧', 'Holiday gifts they''ll love: the best wireless earbuds', '/best/earbuds', '2026-12-02', '2026-12-24', 'America/New_York', 30, NULL),
