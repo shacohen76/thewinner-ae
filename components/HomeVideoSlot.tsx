@@ -22,7 +22,7 @@ export default async function HomeVideoSlot({ locale }: { locale: string }) {
           {/* Lifestyle cover photo (public/home/video.jpg, Unsplash License — public/home/CREDITS.md) under a
               blue wash; the play arrow is NOT mirrored in RTL (media-control convention). */}
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={VIDEO_COVER} alt={`${t('videoTitle')} · ${SITE}`} title={`${t('videoTitle')} · ${SITE}`} width={1200} height={675} className="absolute inset-0 w-full h-full object-cover" />
+          <img src={VIDEO_COVER} fetchPriority="high" decoding="async" alt={`${t('videoTitle')} · ${SITE}`} title={`${t('videoTitle')} · ${SITE}`} width={800} height={450} className="absolute inset-0 w-full h-full object-cover" />
           <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-indigo-950/70 via-blue-900/30 to-transparent" />
           <div aria-hidden="true" className="hidden sm:block absolute top-8 end-10 text-5xl md:text-6xl opacity-90">🏆</div>
 

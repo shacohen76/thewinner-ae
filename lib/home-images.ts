@@ -22,7 +22,8 @@ export const THEME_IMAGE: Record<string, { src: string; href: string }> = {
   home:       { src: '/home/thewinners-home-buying-guides.jpg',       href: '/category/furniture' },
 };
 
-export const VIDEO_COVER = '/home/thewinners-how-it-works.jpg';
+// 800x450 WebP q40 = 74 KB (Manager 6.10: the only above-the-fold image, <= 80 KB, fetchpriority high).
+export const VIDEO_COVER = '/home/thewinners-how-it-works.webp';
 
 /** Fallback photo for a blog card whose post has no main image yet: pick by topic words in the slug. */
 export function blogFallbackImage(slug: string): string {
