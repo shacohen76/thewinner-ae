@@ -21,12 +21,14 @@ export default async function HomeVideoSlot({ locale }: { locale: string }) {
         <Link href="/about" title={`${t('videoTitle')} · ${SITE}`} className="relative block aspect-video rounded-3xl overflow-hidden shadow-xl bg-gradient-to-br from-indigo-500 via-blue-600 to-cyan-500">
           {/* Lifestyle cover photo (public/home/video.jpg, Unsplash License — public/home/CREDITS.md) under a
               blue wash; the play arrow is NOT mirrored in RTL (media-control convention). */}
+          {/* Owner image rule (confirmed 2026-11-30): file NAME + ALT + TITLE + CAPTION (<figcaption>) + link. */}
+          <figure className="absolute inset-0 m-0">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={VIDEO_COVER} fetchPriority="high" decoding="async" alt={`${t('videoTitle')} · ${SITE}`} title={`${t('videoTitle')} · ${SITE}`} width={800} height={450} className="absolute inset-0 w-full h-full object-cover" />
           <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-indigo-950/70 via-blue-900/30 to-transparent" />
           <div aria-hidden="true" className="hidden sm:block absolute top-8 end-10 text-5xl md:text-6xl opacity-90">🏆</div>
 
-          <div className="absolute inset-0 flex flex-col items-center justify-center text-center text-white px-6">
+          <figcaption className="absolute inset-0 flex flex-col items-center justify-center text-center text-white px-6">
             <div aria-hidden="true" className="w-16 h-16 md:w-24 md:h-24 rounded-full bg-white/95 shadow-2xl flex items-center justify-center mb-3 md:mb-5">
               <svg className="w-8 h-8 md:w-11 md:h-11 text-blue-600 ml-1" viewBox="0 0 24 24" fill="currentColor">
                 <path d="M8 5v14l11-7z" />
@@ -37,7 +39,8 @@ export default async function HomeVideoSlot({ locale }: { locale: string }) {
               <span className="bg-white/20 rounded-full px-3 py-1 font-semibold">⏱ {t('videoLength')}</span>
               <span className="bg-yellow-300 text-gray-900 rounded-full px-3 py-1 font-bold">{t('videoSoon')}</span>
             </div>
-          </div>
+          </figcaption>
+          </figure>
         </Link>
       </div>
     </section>
