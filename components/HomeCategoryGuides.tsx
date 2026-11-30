@@ -42,7 +42,7 @@ export default async function HomeCategoryGuides({ locale }: { locale: string })
   const anchor = (LANG_META[locale] || LANG_META.en).anchor;
 
   return (
-    <section className="relative py-20 bg-gradient-to-b from-slate-50 to-white overflow-hidden">
+    <section className="relative py-20 bg-gradient-to-b from-slate-50 to-white overflow-hidden [content-visibility:auto] [contain-intrinsic-size:auto_2400px]">
       {/* slanted colour break above the section */}
       <div aria-hidden="true" className="absolute top-0 inset-x-0 h-16 bg-gradient-to-r from-yellow-300 via-pink-400 to-indigo-500 [clip-path:polygon(0_0,100%_0,100%_35%,0_100%)]" />
       <div className="relative max-w-6xl mx-auto px-4">

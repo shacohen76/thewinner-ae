@@ -89,7 +89,7 @@ export default async function HomeLanguageLinks({ locale }: { locale: string }) 
   const t = await getTranslations({ locale, namespace: 'Home' });
 
   return (
-    <nav aria-label={t('otherLanguagesTitle')} className="py-14 bg-gray-50 border-t border-gray-100">
+    <nav aria-label={t('otherLanguagesTitle')} className="py-14 bg-gray-50 border-t border-gray-100 [content-visibility:auto] [contain-intrinsic-size:auto_1600px]">
       <div className="max-w-6xl mx-auto px-4">
         <h2 className="text-2xl md:text-3xl font-bold text-gray-800 text-center mb-8">
           <span aria-hidden="true">🌍 </span>{t('otherLanguagesTitle')}

@@ -20,7 +20,7 @@ export default function HomeTopBest({ title, sub, items }: Props) {
   return (
     // HOME 2 2026-11-29 (owner: "less boring, not-symmetric sections"): off-centre layout — a
     // sticky title column on one side, numbered guide tiles on the other, on a tinted band.
-    <section className="py-20 bg-gradient-to-br from-blue-50 via-white to-yellow-50">
+    <section className="py-20 bg-gradient-to-br from-blue-50 via-white to-yellow-50 [content-visibility:auto] [contain-intrinsic-size:auto_900px]">
       <div className="max-w-6xl mx-auto px-4 lg:grid lg:grid-cols-[1fr_2fr] lg:gap-12">
         <div className="mb-8 lg:mb-0 lg:sticky lg:top-24 self-start">
           <span aria-hidden="true" className="block text-7xl md:text-8xl font-black text-blue-600/15 leading-none -mb-6">#1</span>
