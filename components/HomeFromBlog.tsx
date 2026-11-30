@@ -10,6 +10,27 @@ import type { BlogPick } from '@/lib/home-featured';
 // HOME 2 2026-11-29 (owner): show the post's writer on the card. Same author file as the blog;
 // photo when the author has one, else initials (like the blog pages). Static, 0 DB.
 import authorsData from '@/content/blog/authors.json';
+import fileMeta from '@/content/blog/posts.json';
+import { supabase } from '@/lib/supabase';
+import { blogFallbackImage, SITE } from '@/lib/home-images';
+
+// HOME 2 2026-11-30 (owner): each card shows the post's MAIN image automatically: file post meta
+// hero_image_url (if the blog lane adds it) → DB blog_posts.hero_image_url (published, en) → a matching
+// lifestyle photo (lib/home-images). The DB read runs only when the ISR home regenerates (≤ once a
+// day, EN home only, 1 small query); a read error just means fallback photos. 0 DB per visitor.
+async function mainImages(slugs: string[]): Promise<Record<string, string>> {
+  const out: Record<string, string> = {};
+  const meta = (Array.isArray(fileMeta) ? fileMeta : (fileMeta as { posts?: unknown[] }).posts || []) as { slug: string; hero_image_url?: string }[];
+  for (const m of meta) if (slugs.includes(m.slug) && m.hero_image_url) out[m.slug] = m.hero_image_url;
+  const missing = slugs.filter((s) => !out[s]);
+  if (missing.length) {
+    try {
+      const { data } = await supabase.from('blog_posts').select('slug, hero_image_url').eq('status', 'published').eq('locale', 'en').in('slug', missing);
+      for (const r of (data || []) as { slug: string; hero_image_url: string | null }[]) if (r.hero_image_url) out[r.slug] = r.hero_image_url;
+    } catch { /* fallback photos */ }
+  }
+  return out;
+}
 
 interface Author { id: string; name: string; role?: string; avatar?: string }
 const AUTHORS = new Map<string, Author>(
@@ -47,8 +68,9 @@ interface Props {
   posts: BlogPick[];
 }
 
-export default function HomeFromBlog({ title, sub, cta, posts }: Props) {
+export default async function HomeFromBlog({ title, sub, cta, posts }: Props) {
   if (!posts || posts.length === 0) return null;
+  const images = await mainImages(posts.map((p) => p.slug));
 
   return (
     <section className="py-16 bg-gray-50">
@@ -63,8 +85,11 @@ export default function HomeFromBlog({ title, sub, cta, posts }: Props) {
             <Link
               key={p.slug}
               href={`/blog/${p.slug}`}
-              className="block bg-white rounded-2xl shadow-md hover:shadow-xl transition-shadow p-6 group"
+              className="block bg-white rounded-2xl shadow-md hover:shadow-xl transition-shadow overflow-hidden group"
             >
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={images[p.slug] || blogFallbackImage(p.slug)} alt={`${p.title} · ${SITE}`} title={`${p.title} · ${SITE}`} width={800} height={400} loading="lazy" className="w-full h-40 object-cover group-hover:scale-105 transition-transform duration-500" />
+              <div className="p-6">
               <Byline authorId={p.authorId} />
               <h3 className="font-bold text-lg text-gray-800 mb-3 leading-snug group-hover:text-blue-600 transition-colors">
                 {p.title}
@@ -75,6 +100,7 @@ export default function HomeFromBlog({ title, sub, cta, posts }: Props) {
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
                 </svg>
               </span>
+              </div>
             </Link>
           ))}
         </div>

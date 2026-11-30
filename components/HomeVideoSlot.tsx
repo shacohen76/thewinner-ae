@@ -10,17 +10,19 @@
 // ============================================
 
 import { getTranslations } from 'next-intl/server';
+import { Link } from '@/i18n/navigation';
+import { VIDEO_COVER, SITE } from '@/lib/home-images';
 
 export default async function HomeVideoSlot({ locale }: { locale: string }) {
   const t = await getTranslations({ locale, namespace: 'Home' });
   return (
     <section className="bg-white pt-10 pb-4" aria-label={t('videoTitle')}>
       <div className="max-w-4xl mx-auto px-4">
-        <div className="relative aspect-video rounded-3xl overflow-hidden shadow-xl bg-gradient-to-br from-indigo-500 via-blue-600 to-cyan-500">
+        <Link href="/about" title={`${t('videoTitle')} · ${SITE}`} className="relative block aspect-video rounded-3xl overflow-hidden shadow-xl bg-gradient-to-br from-indigo-500 via-blue-600 to-cyan-500">
           {/* Lifestyle cover photo (public/home/video.jpg, Unsplash License — public/home/CREDITS.md) under a
               blue wash; the play arrow is NOT mirrored in RTL (media-control convention). */}
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/home/video.jpg" alt="" width={1200} height={675} className="absolute inset-0 w-full h-full object-cover" />
+          <img src={VIDEO_COVER} alt={`${t('videoTitle')} · ${SITE}`} title={`${t('videoTitle')} · ${SITE}`} width={1200} height={675} className="absolute inset-0 w-full h-full object-cover" />
           <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-indigo-950/70 via-blue-900/30 to-transparent" />
           <div aria-hidden="true" className="hidden sm:block absolute top-8 end-10 text-5xl md:text-6xl opacity-90">🏆</div>
 
@@ -36,7 +38,7 @@ export default async function HomeVideoSlot({ locale }: { locale: string }) {
               <span className="bg-yellow-300 text-gray-900 rounded-full px-3 py-1 font-bold">{t('videoSoon')}</span>
             </div>
           </div>
-        </div>
+        </Link>
       </div>
     </section>
   );

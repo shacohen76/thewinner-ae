@@ -12,6 +12,7 @@ import { Link } from '@/i18n/navigation';
 import { getTranslations } from 'next-intl/server';
 import data from '@/lib/home-categories.generated.json';
 import { LANG_META } from '@/lib/home-anchors';
+import { THEME_IMAGE, SITE } from '@/lib/home-images';
 
 type Item = { slug: string; name: string; sub: string };
 type Group = { group: string; items: Item[] };
@@ -58,18 +59,19 @@ export default async function HomeCategoryGuides({ locale }: { locale: string })
             const th = THEME[g.group];
             return (
               <article key={g.group} className={`break-inside-avoid mb-6 rounded-3xl ${th.tint} shadow-sm ring-1 ring-black/5 overflow-hidden ${gi % 3 === 1 ? 'lg:mt-8' : ''}`}>
-                {/* Lifestyle photo header (public/home/<theme>.jpg, Unsplash License — see public/home/CREDITS.md)
-                    with the theme colour washed over it so the title stays readable. */}
-                <div className="relative h-36 overflow-hidden">
+                {/* Lifestyle photo header (lib/home-images, Unsplash License — public/home/CREDITS.md). Owner rule:
+                    SEO file name, native alt + title naming The Winners + the topic, and the photo LINKS to the
+                    theme's category page. Dark bottom fade keeps the title readable. */}
+                <Link href={THEME_IMAGE[g.group].href} className="relative block h-36 overflow-hidden" title={`${t(`themes.${g.group}`)} · ${t('categoryGuidesTitle')} · ${SITE}`}>
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={`/home/${g.group}.jpg`} alt="" width={800} height={400} loading="lazy" className="absolute inset-0 w-full h-full object-cover" />
+                  <img src={THEME_IMAGE[g.group].src} alt={`${t(`themes.${g.group}`)} · ${t('categoryGuidesTitle')} · ${SITE}`} title={`${t(`themes.${g.group}`)} · ${SITE}`} width={800} height={400} loading="lazy" className="absolute inset-0 w-full h-full object-cover" />
                   <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-black/65 via-black/15 to-transparent" />
                   <div aria-hidden="true" className={`absolute bottom-0 inset-x-0 h-1.5 bg-gradient-to-r ${th.band}`} />
                   <div className="absolute bottom-0 inset-x-0 px-5 pb-3 flex items-center gap-3 text-white">
                     <span className="text-3xl drop-shadow" aria-hidden="true">{th.icon}</span>
                     <h3 className="text-xl font-extrabold drop-shadow">{t(`themes.${g.group}`)}</h3>
                   </div>
-                </div>
+                </Link>
                 <ul className="px-5 pt-4 pb-2 space-y-2">
                   {g.items.map((it) => (
                     <li key={it.slug}>

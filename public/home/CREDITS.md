@@ -7,14 +7,14 @@ Downloaded at web size via images.unsplash.com (cards 800×400, video cover 1200
 
 | File | Used for | Unsplash photo |
 |---|---|---|
-| baby.jpg | Baby & Kids | https://unsplash.com/photos/RWgE9_lKj_Y |
-| sports.jpg | Sports & Fitness | https://unsplash.com/photos/GAGed6WJoOY |
-| garden.jpg | Garden, Outdoor & Tools | https://unsplash.com/photos/YrSJjmHyh7c |
-| kitchen.jpg | Kitchen & Coffee | https://unsplash.com/photos/bG5rhvRH0JM |
-| appliances.jpg | Home Appliances | https://unsplash.com/photos/eP1ZaY1cWJw |
-| tech.jpg | Phones & Computers | https://unsplash.com/photos/LCcFI_26diA |
-| tvaudio.jpg | TV & Audio | https://unsplash.com/photos/5-10s_Tpx84 |
-| beauty.jpg | Beauty & Personal Care | https://unsplash.com/photos/FJuO9YRnYcQ |
-| hobbies.jpg | Gaming, Cameras & Music | https://unsplash.com/photos/-KfgGXSxciE |
-| home.jpg | Home & Living | https://unsplash.com/photos/KL_xnnjbRgs |
-| video.jpg | "See how it works" video cover | https://unsplash.com/photos/y1u8bcBPnIU |
+| thewinners-baby-buying-guides.jpg | Baby & Kids | https://unsplash.com/photos/RWgE9_lKj_Y |
+| thewinners-sports-buying-guides.jpg | Sports & Fitness | https://unsplash.com/photos/GAGed6WJoOY |
+| thewinners-garden-buying-guides.jpg | Garden, Outdoor & Tools | https://unsplash.com/photos/YrSJjmHyh7c |
+| thewinners-kitchen-buying-guides.jpg | Kitchen & Coffee | https://unsplash.com/photos/bG5rhvRH0JM |
+| thewinners-appliances-buying-guides.jpg | Home Appliances | https://unsplash.com/photos/eP1ZaY1cWJw |
+| thewinners-tech-buying-guides.jpg | Phones & Computers | https://unsplash.com/photos/LCcFI_26diA |
+| thewinners-tvaudio-buying-guides.jpg | TV & Audio | https://unsplash.com/photos/5-10s_Tpx84 |
+| thewinners-beauty-buying-guides.jpg | Beauty & Personal Care | https://unsplash.com/photos/FJuO9YRnYcQ |
+| thewinners-hobbies-buying-guides.jpg | Gaming, Cameras & Music | https://unsplash.com/photos/-KfgGXSxciE |
+| thewinners-home-buying-guides.jpg | Home & Living | https://unsplash.com/photos/KL_xnnjbRgs |
+| thewinners-how-it-works.jpg | "See how it works" video cover | https://unsplash.com/photos/y1u8bcBPnIU |
