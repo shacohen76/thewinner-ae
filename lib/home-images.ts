@@ -22,8 +22,10 @@ export const THEME_IMAGE: Record<string, { src: string; href: string }> = {
   home:       { src: '/home/thewinners-home-buying-guides.jpg',       href: '/category/furniture' },
 };
 
-// 800x450 WebP q40 = 74 KB (Manager 6.10: the only above-the-fold image, <= 80 KB, fetchpriority high).
-export const VIDEO_COVER = '/home/thewinners-how-it-works.webp';
+// 800x450 JPEG q42 = 79 KB (Manager 6.10: the only above-the-fold image, <= 80 KB, fetchpriority high).
+// JPEG, not WebP: middleware.ts's matcher passes .png/.jpg/.svg/.ico through but NOT .webp — a .webp
+// path gets rewritten by next-intl and 404s (measured on the #160 preview). No .webp without fixing that.
+export const VIDEO_COVER = '/home/thewinners-how-it-works.jpg';
 
 /** Fallback photo for a blog card whose post has no main image yet: pick by topic words in the slug. */
 export function blogFallbackImage(slug: string): string {

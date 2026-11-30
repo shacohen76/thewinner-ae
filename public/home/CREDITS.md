@@ -17,4 +17,4 @@ Downloaded at web size via images.unsplash.com (cards 800×400, video cover 1200
 | thewinners-beauty-buying-guides.jpg | Beauty & Personal Care | https://unsplash.com/photos/FJuO9YRnYcQ |
 | thewinners-hobbies-buying-guides.jpg | Gaming, Cameras & Music | https://unsplash.com/photos/-KfgGXSxciE |
 | thewinners-home-buying-guides.jpg | Home & Living | https://unsplash.com/photos/KL_xnnjbRgs |
-| thewinners-how-it-works.webp (800×450, q40) | "See how it works" video cover | https://unsplash.com/photos/y1u8bcBPnIU |
+| thewinners-how-it-works.jpg (800×450, q42, 79 KB) | "See how it works" video cover | https://unsplash.com/photos/y1u8bcBPnIU |
