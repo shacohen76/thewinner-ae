@@ -82,14 +82,16 @@ export default async function HomeCategoryGuides({ locale }: { locale: string })
                     </li>
                   ))}
                 </ul>
-                <div className="px-5 pb-4 pt-2 flex items-center gap-2 border-t border-black/5">
+                {/* Writer avatar: 96px copy (public/team/thumbs, ~3 KB; the About page keeps the originals).
+                    Owner image rule: site-named file, alt + title name the writer + role + The Winners, linked. */}
+                <Link href="/about" className="px-5 pb-4 pt-2 flex items-center gap-2 border-t border-black/5 hover:bg-white/60" title={`${WRITER_NAME[th.writer]} · ${ta(`team.${th.writer}.role`)} · ${SITE}`}>
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={`/team/${th.writer}.jpg`} alt="" width={32} height={32} loading="lazy" className="w-8 h-8 rounded-full object-cover ring-2 ring-white shadow" />
+                  <img src={`/team/thumbs/thewinners-writer-${th.writer}.jpg`} alt={`${WRITER_NAME[th.writer]} · ${ta(`team.${th.writer}.role`)} · ${SITE}`} title={`${WRITER_NAME[th.writer]} · ${SITE}`} width={32} height={32} loading="lazy" className="w-8 h-8 rounded-full object-cover ring-2 ring-white shadow" />
                   <span className="text-xs text-gray-500 leading-tight">
                     {t('pickedBy')} <span className="font-bold text-gray-700">{WRITER_NAME[th.writer]}</span>
                     <span className="block">{ta(`team.${th.writer}.role`)}</span>
                   </span>
-                </div>
+                </Link>
               </article>
             );
           })}
