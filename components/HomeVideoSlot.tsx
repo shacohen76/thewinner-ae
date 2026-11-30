@@ -17,11 +17,12 @@ export default async function HomeVideoSlot({ locale }: { locale: string }) {
     <section className="bg-white pt-10 pb-4" aria-label={t('videoTitle')}>
       <div className="max-w-4xl mx-auto px-4">
         <div className="relative aspect-video rounded-3xl overflow-hidden shadow-xl bg-gradient-to-br from-indigo-500 via-blue-600 to-cyan-500">
-          {/* soft shapes for a lively cover; the play arrow is NOT mirrored in RTL (media-control convention) */}
-          <div aria-hidden="true" className="absolute -top-16 -start-16 w-64 h-64 rounded-full bg-white/10" />
-          <div aria-hidden="true" className="absolute -bottom-20 -end-10 w-80 h-80 rounded-full bg-yellow-300/20" />
+          {/* Lifestyle cover photo (public/home/video.jpg, Unsplash License — public/home/CREDITS.md) under a
+              blue wash; the play arrow is NOT mirrored in RTL (media-control convention). */}
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/home/video.jpg" alt="" width={1200} height={675} className="absolute inset-0 w-full h-full object-cover" />
+          <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-indigo-950/70 via-blue-900/30 to-transparent" />
           <div aria-hidden="true" className="hidden sm:block absolute top-8 end-10 text-5xl md:text-6xl opacity-90">🏆</div>
-          <div aria-hidden="true" className="hidden sm:block absolute bottom-10 start-10 text-4xl md:text-5xl opacity-80">🛍️</div>
 
           <div className="absolute inset-0 flex flex-col items-center justify-center text-center text-white px-6">
             <div aria-hidden="true" className="w-16 h-16 md:w-24 md:h-24 rounded-full bg-white/95 shadow-2xl flex items-center justify-center mb-3 md:mb-5">
