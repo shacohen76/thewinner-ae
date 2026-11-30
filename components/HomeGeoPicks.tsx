@@ -59,9 +59,9 @@ export default async function HomeGeoPicks({ locale }: { locale: string }) {
   const t = await getTranslations({ locale, namespace: 'Home' });
 
   return (
-    <nav aria-label={t('geoPicksTitle')} className="relative bg-indigo-950 text-white py-14 overflow-hidden">
-      <div aria-hidden="true" className="absolute -top-24 -end-24 w-96 h-96 rounded-full bg-pink-500/20 blur-3xl" />
-      <div aria-hidden="true" className="absolute -bottom-24 -start-24 w-96 h-96 rounded-full bg-cyan-400/20 blur-3xl" />
+    <nav aria-label={t('geoPicksTitle')} className="relative bg-indigo-950 text-white py-14 overflow-hidden [content-visibility:auto] [contain-intrinsic-size:auto_1200px]">
+      {/* soft glows as plain radial gradients (2026-11-30: blur-3xl filters caused a ~1 s scroll hitch, measured) */}
+      <div aria-hidden="true" className="absolute inset-0 bg-[radial-gradient(circle_at_100%_0%,rgba(236,72,153,0.22),transparent_40%),radial-gradient(circle_at_0%_100%,rgba(34,211,238,0.2),transparent_40%)]" />
       <div className="relative max-w-6xl mx-auto px-4">
         <h2 className="text-2xl md:text-4xl font-extrabold mb-8">
           <span aria-hidden="true">🌍 </span>{t('geoPicksTitle')}
