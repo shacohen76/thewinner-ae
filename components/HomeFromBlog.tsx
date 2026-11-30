@@ -87,9 +87,12 @@ export default async function HomeFromBlog({ title, sub, cta, posts }: Props) {
               href={`/blog/${p.slug}`}
               className="block bg-white rounded-2xl shadow-md hover:shadow-xl transition-shadow overflow-hidden group"
             >
+              {/* Owner image rule (confirmed 2026-11-30): file NAME + ALT + TITLE + CAPTION (<figcaption> = the
+                  card text with the post title) + link (the whole card links to the post). */}
+              <figure className="m-0">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={images[p.slug] || blogFallbackImage(p.slug)} alt={`${p.title} · ${SITE}`} title={`${p.title} · ${SITE}`} width={800} height={400} loading="lazy" className="w-full h-40 object-cover group-hover:scale-105 transition-transform duration-500" />
-              <div className="p-6">
+              <figcaption className="p-6">
               <Byline authorId={p.authorId} />
               <h3 className="font-bold text-lg text-gray-800 mb-3 leading-snug group-hover:text-blue-600 transition-colors">
                 {p.title}
@@ -100,7 +103,8 @@ export default async function HomeFromBlog({ title, sub, cta, posts }: Props) {
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
                 </svg>
               </span>
-              </div>
+              </figcaption>
+              </figure>
             </Link>
           ))}
         </div>
