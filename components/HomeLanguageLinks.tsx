@@ -13,6 +13,7 @@
 import { getTranslations } from 'next-intl/server';
 import { routing } from '@/i18n/routing';
 import featured from '@/lib/home-featured.generated.json';
+import { BELOW_FLOOR } from '@/lib/home-anchors';
 
 const PER_LANG = 12;
 
@@ -34,16 +35,6 @@ const CAT: Record<string, string> = {
   'xiaomi-watches': 'wearables', 'amazfit-watches': 'wearables', 'smart-watches': 'wearables',
   'face-moisturizers': 'skincare', 'portable-speakers': 'speakers', televisions: 'tv',
   'vacuum-cleaners': 'vacuum', 'xiaomi-vacuum-cleaner': 'vacuum',
-};
-
-// Product floor (Manager 6.10, 2026-11-29): a homepage pick needs >= 5 products in the locale's
-// main market (en/ar→ae, ja→jp, pt→br, de, es, fr, it, nl, pl, sv→se). Measured read-only
-// 2026-11-29 over ALL snapshot candidates (keyword_products.marketplace); these were below 5 and
-// are skipped, so the round-robin takes the next ranked pick (different category). Re-measure
-// when the snapshot is regenerated.
-const BELOW_FLOOR: Record<string, string[]> = {
-  pl: ['2-in-1-shampoo-conditioner', 'rasasi-hawas-perfume-for-men', 'xiaomi-watches'], // 3 each
-  it: ['nothing-phone'], // 4
 };
 
 // Native language name, direction and a short native anchor (no fake geo, no grammar traps:

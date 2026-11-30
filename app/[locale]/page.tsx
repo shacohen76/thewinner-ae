@@ -14,8 +14,6 @@ import { PT_POPULAR_SEARCHES, PT_POPULAR_COMPARISONS } from '@/lib/pt-featured';
 import { useTranslations } from 'next-intl';
 import SearchBox from '@/components/SearchBox';
 // 2026-09-29 (owner): homepage gets the same internal-link navs as the /best pages.
-import RelatedPages from '@/components/RelatedPages';
-import RelatedPagesPt from '@/components/RelatedPagesPt';
 import { CONFIG, getCurrentYear } from '@/lib/utils';
 // 2026-11-28 (homepage magazine): extra crawlable link sections (top guides / blog / videos).
 import HomeTopBest from '@/components/HomeTopBest';
@@ -26,6 +24,8 @@ import HomeEventsStrip from '@/components/HomeEventsStrip';
 import HomeQuoteOfDay from '@/components/HomeQuoteOfDay';
 import HomeLanguageLinks from '@/components/HomeLanguageLinks';
 import HomeVideoSlot from '@/components/HomeVideoSlot';
+import HomeCategoryGuides from '@/components/HomeCategoryGuides';
+import HomeGeoPicks from '@/components/HomeGeoPicks';
 
 // 2026-11-29 (HOME 2): the home is now ISR, regenerated at most once a day per locale (was
 // built only at deploy). That one regeneration is the ONLY time the strip rows are read:
@@ -72,7 +72,7 @@ const popularSearches = [
 // native <title>/description built from the already-native hero strings (Home.heroTitle /
 // Home.heroSub) — no new copy. /pt keeps its own Meta.homeTitle/homeDesc.
 const HOME_HREFLANG: Record<string, string> = {
-  en: 'en', ar: 'ar', ja: 'ja', pt: 'pt-BR',
+  en: 'en-AE', ar: 'ar', ja: 'ja', pt: 'pt-BR', // en-AE = same English code as /best (lib/seo-alternates.ts)
   ...Object.fromEntries(EU_NATIVE_LOCALES.map((l) => [l.code, l.htmlLang])),
 };
 
@@ -253,6 +253,9 @@ export default function HomePage({ params }: { params: { locale: string } }) {
         <HomeTopBest title={t('topBestTitle')} sub={t('topBestSub')} items={topBest} />
       )}
 
+      {/* HOME 2 2026-11-29 (owner): buying guides by shopping theme (baby, sports, garden …), 7 each. */}
+      <HomeCategoryGuides locale={params.locale} />
+
       {/* From Our Blog — English home only (the blog is served in English today). */}
       {params.locale === 'en' && (
         <HomeFromBlog
@@ -266,16 +269,16 @@ export default function HomePage({ params }: { params: { locale: string } }) {
       {/* Videos ("Watch & Learn") section is owned by the VID 1 lane and added once
           lib/videos + the on-site video pages exist (no videos recorded yet). */}
 
-      {/* Why Choose Us */}
-      <section className="py-16 bg-white">
+      {/* Why Choose Us — HOME 2 2026-11-29: bold yellow band with a slanted top (colour break). */}
+      <section className="relative py-20 bg-yellow-300 [clip-path:polygon(0_6%,100%_0,100%_100%,0_100%)]">
         <div className="max-w-6xl mx-auto px-4">
           <div className="text-center mb-12">
-            <h2 className="text-3xl md:text-4xl font-bold text-gray-800 mb-4">{t('whyChooseUs')}</h2>
-            <p className="text-gray-500 text-lg">{t('whyChooseUsSub')}</p>
+            <h2 className="text-3xl md:text-5xl font-extrabold text-gray-900 mb-4">{t('whyChooseUs')}</h2>
+            <p className="text-gray-800 text-lg">{t('whyChooseUsSub')}</p>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-            <div className="text-center p-6">
+            <div className="text-center p-6 bg-white rounded-3xl shadow-lg odd:-rotate-1 even:rotate-1 hover:rotate-0 transition-transform">
               <div className="w-16 h-16 bg-blue-100 rounded-2xl flex items-center justify-center mx-auto mb-5">
                 <span className="text-3xl">🔍</span>
               </div>
@@ -285,7 +288,7 @@ export default function HomePage({ params }: { params: { locale: string } }) {
               </p>
             </div>
 
-            <div className="text-center p-6">
+            <div className="text-center p-6 bg-white rounded-3xl shadow-lg odd:-rotate-1 even:rotate-1 hover:rotate-0 transition-transform">
               <div className="w-16 h-16 bg-green-100 rounded-2xl flex items-center justify-center mx-auto mb-5">
                 <span className="text-3xl">⚖️</span>
               </div>
@@ -295,7 +298,7 @@ export default function HomePage({ params }: { params: { locale: string } }) {
               </p>
             </div>
 
-            <div className="text-center p-6">
+            <div className="text-center p-6 bg-white rounded-3xl shadow-lg odd:-rotate-1 even:rotate-1 hover:rotate-0 transition-transform">
               <div className="w-16 h-16 bg-purple-100 rounded-2xl flex items-center justify-center mx-auto mb-5">
                 <span className="text-3xl">💰</span>
               </div>
@@ -310,7 +313,9 @@ export default function HomePage({ params }: { params: { locale: string } }) {
 
       {/* 2026-09-29: "More top picks" (own language) + 3 links per other language —
           same navs as the /best pages, seeded 'home' (deterministic, ISR-safe). */}
-      {isPt ? <RelatedPagesPt currentSlug="home" /> : <RelatedPages currentSlug="home" />}
+      {/* HOME 2 2026-11-29 (owner): homepages show HomeGeoPicks (country named in each language, link
+          to that language folder) instead of the English-only RelatedPages; /best pages keep it. */}
+      <HomeGeoPicks locale={params.locale} />
       {/* HOME 2 2026-11-29 (owner): 12 popular, category-mixed links for EVERY other routed
           language (was 3 per language via LocaleLinks; /best pages keep LocaleLinks). */}
       <HomeLanguageLinks locale={params.locale} />
