@@ -718,6 +718,10 @@ const SUB = 'text-[13px] font-bold text-[#c3cbe0]';
 const CARD = 'bg-[#121a2e] border border-[#24304d] rounded-xl p-3 flex flex-col gap-2 min-w-0';
 const CENTS: [number, string][] = [[-0.05, '−0.05'], [-0.01, '−0.01'], [0.01, '+0.01'], [0.05, '+0.05']];
 const PTS: [number, string][] = [[-0.05, '−5'], [-0.01, '−1'], [0.01, '+1'], [0.05, '+5']];
+// owner 12-15: a bigger step on budget (±25), tCPA (±0.25) and tROAS (±25 pts). Same limits as before (pulse_settings).
+const CENTS6: [number, string][] = [[-0.25, '−0.25'], [-0.05, '−0.05'], [-0.01, '−0.01'], [0.01, '+0.01'], [0.05, '+0.05'], [0.25, '+0.25']];
+const PTS6: [number, string][] = [[-0.25, '−25'], [-0.05, '−5'], [-0.01, '−1'], [0.01, '+1'], [0.05, '+5'], [0.25, '+25']];
+const BUDGET6: [number, string][] = [[-25, '−25'], [-5, '−5'], [-1, '−1'], [1, '+1'], [5, '+5'], [25, '+25']];
 const r2 = (v: number) => Math.round(v * 100) / 100;
 const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
 const dCls = (d: number) => (d > 0 ? 'text-emerald-400' : d < 0 ? 'text-red-400' : 'text-[#94a0bd]');
@@ -972,7 +976,7 @@ function Detail({ x, p, per, R, P, orders, dt, setDt, steps, setStep, sel, setSe
       <div key="t" className={CARD}>
         <span className={SUB}>{isR ? 'tROAS' : `tCPA · ${ac}`} · <span className="text-violet-300">shared</span></span>
         {s.target_value == null ? <span className="text-[13px] text-[#94a0bd]">No target set.</span> :
-          <Stepper steps={isR ? PTS : CENTS} cls={dCls(tdv)}
+          <Stepper steps={isR ? PTS6 : CENTS6} cls={dCls(tdv)}
             value={tdv === 0 ? '±0' : isR ? (tdv > 0 ? '+' : '−') + Math.round(Math.abs(tdv) * 100) + ' pts' : (tdv > 0 ? '+' : '−') + cur2(ac, Math.abs(tdv))}
             small={isR ? `${roasTxt(t0)} → ${roasTxt(t0 + tdv)}` : `${cur2(ac, t0)} → ${cur2(ac, t0 + tdv)}`}
             onStep={d => set(tk, isR ? clamp(tdv + d, Math.max(minR - t0, -ptsLim), ptsLim) : clamp(tdv + d, Math.max(minB - t0, -pctLim * t0), pctLim * t0))}
@@ -1007,7 +1011,7 @@ function Detail({ x, p, per, R, P, orders, dt, setDt, steps, setStep, sel, setSe
       <div key="b" className={CARD}>
         <span className={SUB}>Daily budget · {ac}</span>
         {c.budget_shared ? <span className="text-[13px] text-[#94a0bd]">Shared budget: change it in Google Ads.</span> :
-          <Stepper steps={[[-5, '−5'], [-1, '−1'], [1, '+1'], [5, '+5']]} value={bd === 0 ? '±0' : (bd > 0 ? '+' : '') + money(ac, bd)}
+          <Stepper steps={BUDGET6} value={bd === 0 ? '±0' : (bd > 0 ? '+' : '') + money(ac, bd)}
             small={`${money(ac, b)} → ${money(ac, b + bd)}`} cls={dCls(bd)}
             onStep={d => set(bk, clamp(bd + d, S('budget_min_amount', 1) - b, (S('budget_max_factor', 3) - 1) * b))}
             apply={bd ? `Apply budget ${money(ac, b)} → ${money(ac, b + bd)}` : null}
@@ -1018,13 +1022,13 @@ function Detail({ x, p, per, R, P, orders, dt, setDt, steps, setStep, sel, setSe
       <div key="o" className={CARD}>
         {isC && c.bid_target != null ? <>
           <span className={SUB}>Bid target · tCPA · {ac}</span>
-          <Stepper steps={CENTS} value={tdv === 0 ? '±0' : (tdv > 0 ? '+' : '−') + cur2(ac, Math.abs(tdv))} small={`${cur2(ac, t0)} → ${cur2(ac, t0 + tdv)}`} cls={dCls(tdv)}
+          <Stepper steps={CENTS6} value={tdv === 0 ? '±0' : (tdv > 0 ? '+' : '−') + cur2(ac, Math.abs(tdv))} small={`${cur2(ac, t0)} → ${cur2(ac, t0 + tdv)}`} cls={dCls(tdv)}
             onStep={d => set(tk, clamp(tdv + d, Math.max(minB - t0, -pctLim * t0), pctLim * t0))}
             apply={tdv ? `Apply tCPA ${cur2(ac, t0)} → ${cur2(ac, t0 + tdv)}` : null}
             onApply={() => onAsk({ x, kind: 'campaign_target', from: t0, to: r2(t0 + tdv), targetId: c.campaign_id, name: c.name ?? '', unit: 'money', title: 'tCPA (bid target)', key: `${mk}:${tk}`, g })} />
         </> : isR && c.bid_target != null ? <>
           <span className={SUB}>Bid target · tROAS</span>
-          <Stepper steps={PTS} value={tdv === 0 ? '±0' : (tdv > 0 ? '+' : '−') + Math.round(Math.abs(tdv) * 100) + ' pts'} small={`${roasTxt(t0)} → ${roasTxt(t0 + tdv)}`} cls={dCls(tdv)}
+          <Stepper steps={PTS6} value={tdv === 0 ? '±0' : (tdv > 0 ? '+' : '−') + Math.round(Math.abs(tdv) * 100) + ' pts'} small={`${roasTxt(t0)} → ${roasTxt(t0 + tdv)}`} cls={dCls(tdv)}
             onStep={d => set(tk, clamp(tdv + d, Math.max(minR - t0, -ptsLim), ptsLim))}
             apply={tdv ? `Apply tROAS ${roasTxt(t0)} → ${roasTxt(t0 + tdv)}` : null}
             onApply={() => onAsk({ x, kind: 'campaign_target', from: t0, to: r2(t0 + tdv), targetId: c.campaign_id, name: c.name ?? '', unit: 'roas', title: 'tROAS (bid target)', key: `${mk}:${tk}`, g })} />
