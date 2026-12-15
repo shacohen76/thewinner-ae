@@ -1,0 +1,1038 @@
+{
+  "_about": "HOME 2 2026-11-29. Events strip lines (one per row). SOURCE of the seed rows for Supabase table public.home_strip_items (scripts/gen-home-strip-seed-sql.mjs) AND the fallback the home uses only if that table cannot be read. Live edits go in Supabase, not here. Rules: no prices, no currency, no %, no Amazon / Prime / Prime Day; href = our own page. Dates are inclusive, in the row's tz. Non-English lines: native check pending. Moon-sighting rows (Ramadan, Eids) are approximate: confirm each year. Events follow the Google Ads promotion-asset occasion list (support.google.com/google-ads/answer/7367521), keeping only the big buying moments per language.",
+  "rows": [
+    {
+      "locale": "en",
+      "emoji": "🛍️",
+      "text": "Black Friday & Cyber Monday: compare the top laptops before you buy",
+      "href": "/best/laptops",
+      "start_date": "2026-11-20",
+      "end_date": "2026-12-01",
+      "tz": "America/New_York",
+      "sort_order": 10
+    },
+    {
+      "locale": "en",
+      "emoji": "🎄",
+      "text": "Christmas gift ideas: the top smartwatches for everyone on your list",
+      "href": "/best/smart-watches",
+      "start_date": "2026-11-27",
+      "end_date": "2026-12-24",
+      "tz": "America/New_York",
+      "sort_order": 20
+    },
+    {
+      "locale": "en",
+      "emoji": "🎧",
+      "text": "Holiday gifts they'll love: the best wireless earbuds",
+      "href": "/best/earbuds",
+      "start_date": "2026-12-02",
+      "end_date": "2026-12-24",
+      "tz": "America/New_York",
+      "sort_order": 30
+    },
+    {
+      "locale": "en",
+      "emoji": "🎆",
+      "text": "New Year, healthy start: the top air fryers compared",
+      "href": "/best/air-fryers",
+      "start_date": "2026-12-26",
+      "end_date": "2027-01-10",
+      "tz": "America/New_York",
+      "sort_order": 10
+    },
+    {
+      "locale": "en",
+      "emoji": "💝",
+      "text": "Valentine's Day: capture the moment with an instant camera",
+      "href": "/best/instant-cameras",
+      "start_date": "2027-02-01",
+      "end_date": "2027-02-14",
+      "tz": "America/New_York",
+      "sort_order": 10
+    },
+    {
+      "locale": "en",
+      "emoji": "💐",
+      "text": "Mother's Day (UK): face moisturizers she'll love",
+      "href": "/best/face-moisturizers",
+      "start_date": "2027-02-25",
+      "end_date": "2027-03-07",
+      "tz": "Europe/London",
+      "sort_order": 10
+    },
+    {
+      "locale": "en",
+      "emoji": "🐣",
+      "text": "Easter spring clean: the top vacuum cleaners",
+      "href": "/best/vacuum-cleaners",
+      "start_date": "2027-03-15",
+      "end_date": "2027-03-28",
+      "tz": "America/New_York",
+      "sort_order": 20
+    },
+    {
+      "locale": "en",
+      "emoji": "💐",
+      "text": "Mother's Day: face moisturizers she'll love",
+      "href": "/best/face-moisturizers",
+      "start_date": "2027-04-26",
+      "end_date": "2027-05-09",
+      "tz": "America/New_York",
+      "sort_order": 10
+    },
+    {
+      "locale": "en",
+      "emoji": "👔",
+      "text": "Father's Day gift ideas: the top smartwatches",
+      "href": "/best/smart-watches",
+      "start_date": "2027-06-07",
+      "end_date": "2027-06-20",
+      "tz": "America/New_York",
+      "sort_order": 10
+    },
+    {
+      "locale": "en",
+      "emoji": "☀️",
+      "text": "Summer ready: the top tower fans to keep cool",
+      "href": "/best/tower-fan",
+      "start_date": "2027-06-21",
+      "end_date": "2027-07-31",
+      "tz": "America/New_York",
+      "sort_order": 10
+    },
+    {
+      "locale": "en",
+      "emoji": "🎒",
+      "text": "Back to School: the top laptops for students",
+      "href": "/best/laptops",
+      "start_date": "2027-08-01",
+      "end_date": "2027-09-10",
+      "tz": "America/New_York",
+      "sort_order": 10
+    },
+    {
+      "locale": "en",
+      "emoji": "🎃",
+      "text": "Halloween: capture the costumes with an instant camera",
+      "href": "/best/instant-cameras",
+      "start_date": "2027-10-15",
+      "end_date": "2027-10-31",
+      "tz": "America/New_York",
+      "sort_order": 10
+    },
+    {
+      "locale": "en",
+      "emoji": "🛍️",
+      "text": "Black Friday & Cyber Monday: compare the top laptops before you buy",
+      "href": "/best/laptops",
+      "start_date": "2027-11-19",
+      "end_date": "2027-11-30",
+      "tz": "America/New_York",
+      "sort_order": 10
+    },
+    {
+      "locale": "ar",
+      "emoji": "🛍️",
+      "text": "الجمعة السوداء: قارن أفضل أجهزة اللابتوب قبل الشراء",
+      "href": "/best/laptops",
+      "start_date": "2026-11-20",
+      "end_date": "2026-12-01",
+      "tz": "Asia/Dubai",
+      "sort_order": 10
+    },
+    {
+      "locale": "ar",
+      "emoji": "🇦🇪",
+      "text": "عيد الاتحاد: وثّق لحظات العائلة بكاميرا فورية",
+      "href": "/best/instant-cameras",
+      "start_date": "2026-11-28",
+      "end_date": "2026-12-03",
+      "tz": "Asia/Dubai",
+      "sort_order": 20
+    },
+    {
+      "locale": "ar",
+      "emoji": "🎁",
+      "text": "هدايا نهاية العام: أفضل الساعات الذكية لكل من تحب",
+      "href": "/best/smart-watches",
+      "start_date": "2026-12-02",
+      "end_date": "2026-12-31",
+      "tz": "Asia/Dubai",
+      "sort_order": 30
+    },
+    {
+      "locale": "ar",
+      "emoji": "🌙",
+      "text": "رمضان كريم: أفضل القلايات الهوائية لمطبخك",
+      "href": "/best/air-fryers",
+      "start_date": "2027-01-30",
+      "end_date": "2027-03-08",
+      "tz": "Asia/Riyadh",
+      "sort_order": 10,
+      "note": "≈ moon sighting: confirm dates"
+    },
+    {
+      "locale": "ar",
+      "emoji": "🇸🇦",
+      "text": "يوم التأسيس: أفضل ماكينات القهوة لجلسات العائلة",
+      "href": "/best/coffee-machines",
+      "start_date": "2027-02-15",
+      "end_date": "2027-02-22",
+      "tz": "Asia/Riyadh",
+      "sort_order": 20
+    },
+    {
+      "locale": "ar",
+      "emoji": "🎉",
+      "text": "عيد الفطر: أفكار هدايا العيد مع أفضل سماعات الأذن",
+      "href": "/best/earbuds",
+      "start_date": "2027-03-09",
+      "end_date": "2027-03-13",
+      "tz": "Asia/Riyadh",
+      "sort_order": 10,
+      "note": "≈ moon sighting: confirm dates"
+    },
+    {
+      "locale": "ar",
+      "emoji": "💐",
+      "text": "عيد الأم: هدايا العناية مع أفضل مرطبات الوجه",
+      "href": "/best/face-moisturizers",
+      "start_date": "2027-03-14",
+      "end_date": "2027-03-21",
+      "tz": "Asia/Dubai",
+      "sort_order": 20
+    },
+    {
+      "locale": "ar",
+      "emoji": "🐑",
+      "text": "عيد الأضحى: استعد للضيافة مع أفضل ماكينات القهوة",
+      "href": "/best/coffee-machines",
+      "start_date": "2027-05-10",
+      "end_date": "2027-05-19",
+      "tz": "Asia/Riyadh",
+      "sort_order": 10,
+      "note": "≈ moon sighting: confirm dates"
+    },
+    {
+      "locale": "ar",
+      "emoji": "☀️",
+      "text": "استعد للصيف: أفضل الكاميرات الفورية لرحلاتك",
+      "href": "/best/instant-cameras",
+      "start_date": "2027-06-01",
+      "end_date": "2027-07-31",
+      "tz": "Asia/Dubai",
+      "sort_order": 20
+    },
+    {
+      "locale": "ar",
+      "emoji": "🎒",
+      "text": "العودة إلى المدارس: أفضل أجهزة اللابتوب للطلاب",
+      "href": "/best/laptops",
+      "start_date": "2027-08-10",
+      "end_date": "2027-09-05",
+      "tz": "Asia/Dubai",
+      "sort_order": 10
+    },
+    {
+      "locale": "ar",
+      "emoji": "🇸🇦",
+      "text": "اليوم الوطني السعودي: أفضل أجهزة التلفزيون لسهرات العائلة",
+      "href": "/best/televisions",
+      "start_date": "2027-09-16",
+      "end_date": "2027-09-23",
+      "tz": "Asia/Riyadh",
+      "sort_order": 20
+    },
+    {
+      "locale": "ar",
+      "emoji": "🛍️",
+      "text": "الجمعة السوداء: قارن أفضل أجهزة اللابتوب قبل الشراء",
+      "href": "/best/laptops",
+      "start_date": "2027-11-19",
+      "end_date": "2027-11-30",
+      "tz": "Asia/Dubai",
+      "sort_order": 10
+    },
+    {
+      "locale": "ja",
+      "emoji": "🛍️",
+      "text": "ブラックフライデー：人気のイヤホンを比べてから選ぼう",
+      "href": "/best/earbuds",
+      "start_date": "2026-11-20",
+      "end_date": "2026-12-01",
+      "tz": "Asia/Tokyo",
+      "sort_order": 10
+    },
+    {
+      "locale": "ja",
+      "emoji": "🎄",
+      "text": "クリスマスギフト特集：人気のスマートウォッチ",
+      "href": "/best/smart-watches",
+      "start_date": "2026-11-27",
+      "end_date": "2026-12-25",
+      "tz": "Asia/Tokyo",
+      "sort_order": 20
+    },
+    {
+      "locale": "ja",
+      "emoji": "🎍",
+      "text": "年末年始の大掃除に：人気の掃除機ガイド",
+      "href": "/best/vacuum-cleaners",
+      "start_date": "2026-12-20",
+      "end_date": "2027-01-05",
+      "tz": "Asia/Tokyo",
+      "sort_order": 30
+    },
+    {
+      "locale": "ja",
+      "emoji": "🍫",
+      "text": "バレンタイン・ホワイトデーのギフトに：コーヒーメーカー",
+      "href": "/best/coffee-machines",
+      "start_date": "2027-02-01",
+      "end_date": "2027-03-14",
+      "tz": "Asia/Tokyo",
+      "sort_order": 10
+    },
+    {
+      "locale": "ja",
+      "emoji": "🌸",
+      "text": "新生活応援：おすすめの電気ケトル",
+      "href": "/best/kettles",
+      "start_date": "2027-03-01",
+      "end_date": "2027-04-15",
+      "tz": "Asia/Tokyo",
+      "sort_order": 20
+    },
+    {
+      "locale": "ja",
+      "emoji": "🎏",
+      "text": "ゴールデンウィークのお出かけに：ポータブルスピーカー",
+      "href": "/best/portable-speakers",
+      "start_date": "2027-04-24",
+      "end_date": "2027-05-05",
+      "tz": "Asia/Tokyo",
+      "sort_order": 10
+    },
+    {
+      "locale": "ja",
+      "emoji": "💐",
+      "text": "母の日のプレゼントに：電動歯ブラシ",
+      "href": "/best/electric-toothbrush",
+      "start_date": "2027-04-28",
+      "end_date": "2027-05-09",
+      "tz": "Asia/Tokyo",
+      "sort_order": 20
+    },
+    {
+      "locale": "ja",
+      "emoji": "👔",
+      "text": "父の日のプレゼントに：スマートウォッチ",
+      "href": "/best/smart-watches",
+      "start_date": "2027-06-07",
+      "end_date": "2027-06-20",
+      "tz": "Asia/Tokyo",
+      "sort_order": 10
+    },
+    {
+      "locale": "ja",
+      "emoji": "🎐",
+      "text": "夏休み・お盆のお出かけに：人気のパワーバンク",
+      "href": "/best/power-bank",
+      "start_date": "2027-07-20",
+      "end_date": "2027-08-16",
+      "tz": "Asia/Tokyo",
+      "sort_order": 10
+    },
+    {
+      "locale": "ja",
+      "emoji": "🛍️",
+      "text": "ブラックフライデー：人気のイヤホンを比べてから選ぼう",
+      "href": "/best/earbuds",
+      "start_date": "2027-11-19",
+      "end_date": "2027-11-30",
+      "tz": "Asia/Tokyo",
+      "sort_order": 10
+    },
+    {
+      "locale": "en",
+      "emoji": "🎁",
+      "text": "Boxing Day: the top wireless earbuds compared",
+      "href": "/best/earbuds",
+      "start_date": "2026-12-26",
+      "end_date": "2026-12-31",
+      "tz": "Europe/London",
+      "sort_order": 20
+    },
+    {
+      "locale": "ja",
+      "emoji": "🎁",
+      "text": "お歳暮・年末のギフトに：人気のコーヒーメーカー",
+      "href": "/best/coffee-machines",
+      "start_date": "2026-12-01",
+      "end_date": "2026-12-25",
+      "tz": "Asia/Tokyo",
+      "sort_order": 30
+    },
+    {
+      "locale": "pt",
+      "emoji": "🛍️",
+      "text": "Black Friday: compare os melhores notebooks antes de comprar",
+      "href": "/best/laptops",
+      "start_date": "2026-11-20",
+      "end_date": "2026-12-01",
+      "tz": "America/Sao_Paulo",
+      "sort_order": 10
+    },
+    {
+      "locale": "pt",
+      "emoji": "🎄",
+      "text": "Presentes de Natal: os melhores smartwatches",
+      "href": "/best/smart-watches",
+      "start_date": "2026-11-27",
+      "end_date": "2026-12-24",
+      "tz": "America/Sao_Paulo",
+      "sort_order": 20
+    },
+    {
+      "locale": "pt",
+      "emoji": "🎒",
+      "text": "Volta às aulas: os melhores notebooks para estudar",
+      "href": "/best/laptops",
+      "start_date": "2027-01-15",
+      "end_date": "2027-02-20",
+      "tz": "America/Sao_Paulo",
+      "sort_order": 10
+    },
+    {
+      "locale": "pt",
+      "emoji": "🎉",
+      "text": "Carnaval: fones de ouvido sem fio para curtir a folia",
+      "href": "/best/earbuds",
+      "start_date": "2027-01-25",
+      "end_date": "2027-02-09",
+      "tz": "America/Sao_Paulo",
+      "sort_order": 20
+    },
+    {
+      "locale": "pt",
+      "emoji": "💐",
+      "text": "Dia das Mães: hidratantes faciais que ela vai amar",
+      "href": "/best/face-moisturizers",
+      "start_date": "2027-04-26",
+      "end_date": "2027-05-09",
+      "tz": "America/Sao_Paulo",
+      "sort_order": 10
+    },
+    {
+      "locale": "pt",
+      "emoji": "💝",
+      "text": "Dia dos Namorados: fones de ouvido sem fio para presentear",
+      "href": "/best/earbuds",
+      "start_date": "2027-05-29",
+      "end_date": "2027-06-12",
+      "tz": "America/Sao_Paulo",
+      "sort_order": 10
+    },
+    {
+      "locale": "pt",
+      "emoji": "👔",
+      "text": "Dia dos Pais: os melhores smartwatches",
+      "href": "/best/smart-watches",
+      "start_date": "2027-07-26",
+      "end_date": "2027-08-08",
+      "tz": "America/Sao_Paulo",
+      "sort_order": 10
+    },
+    {
+      "locale": "pt",
+      "emoji": "🛍️",
+      "text": "Black Friday: compare os melhores notebooks antes de comprar",
+      "href": "/best/laptops",
+      "start_date": "2027-11-19",
+      "end_date": "2027-11-30",
+      "tz": "America/Sao_Paulo",
+      "sort_order": 10
+    },
+    {
+      "locale": "de",
+      "emoji": "🛍️",
+      "text": "Black Friday: die besten In-Ear-Kopfhörer vor dem Kauf vergleichen",
+      "href": "/best/earbuds",
+      "start_date": "2026-11-20",
+      "end_date": "2026-12-01",
+      "tz": "Europe/Berlin",
+      "sort_order": 10
+    },
+    {
+      "locale": "de",
+      "emoji": "🎅",
+      "text": "Nikolaus: kleine Geschenke mit der Sofortbildkamera",
+      "href": "/best/instant-cameras",
+      "start_date": "2026-11-27",
+      "end_date": "2026-12-06",
+      "tz": "Europe/Berlin",
+      "sort_order": 15
+    },
+    {
+      "locale": "de",
+      "emoji": "🎄",
+      "text": "Weihnachtsgeschenke: die besten Smartwatches",
+      "href": "/best/smart-watches",
+      "start_date": "2026-11-27",
+      "end_date": "2026-12-24",
+      "tz": "Europe/Berlin",
+      "sort_order": 20
+    },
+    {
+      "locale": "de",
+      "emoji": "💝",
+      "text": "Valentinstag: besondere Momente mit einer Sofortbildkamera festhalten",
+      "href": "/best/instant-cameras",
+      "start_date": "2027-02-01",
+      "end_date": "2027-02-14",
+      "tz": "Europe/Berlin",
+      "sort_order": 10
+    },
+    {
+      "locale": "de",
+      "emoji": "🐣",
+      "text": "Frühjahrsputz zu Ostern: die besten Staubsauger",
+      "href": "/best/vacuum-cleaners",
+      "start_date": "2027-03-15",
+      "end_date": "2027-03-28",
+      "tz": "Europe/Berlin",
+      "sort_order": 10
+    },
+    {
+      "locale": "de",
+      "emoji": "👔",
+      "text": "Vatertag: die besten Smartwatches",
+      "href": "/best/smart-watches",
+      "start_date": "2027-04-22",
+      "end_date": "2027-05-06",
+      "tz": "Europe/Berlin",
+      "sort_order": 10
+    },
+    {
+      "locale": "de",
+      "emoji": "💐",
+      "text": "Muttertag: Gesichtscremes, die sie lieben wird",
+      "href": "/best/face-moisturizers",
+      "start_date": "2027-04-26",
+      "end_date": "2027-05-09",
+      "tz": "Europe/Berlin",
+      "sort_order": 20
+    },
+    {
+      "locale": "de",
+      "emoji": "🛍️",
+      "text": "Black Friday: die besten In-Ear-Kopfhörer vor dem Kauf vergleichen",
+      "href": "/best/earbuds",
+      "start_date": "2027-11-19",
+      "end_date": "2027-11-30",
+      "tz": "Europe/Berlin",
+      "sort_order": 10
+    },
+    {
+      "locale": "es",
+      "emoji": "🛍️",
+      "text": "Black Friday: compara los mejores auriculares inalámbricos antes de comprar",
+      "href": "/best/earbuds",
+      "start_date": "2026-11-20",
+      "end_date": "2026-12-01",
+      "tz": "Europe/Madrid",
+      "sort_order": 10
+    },
+    {
+      "locale": "es",
+      "emoji": "🎄",
+      "text": "Regalos de Navidad: los mejores smartwatches",
+      "href": "/best/smart-watches",
+      "start_date": "2026-11-27",
+      "end_date": "2026-12-24",
+      "tz": "Europe/Madrid",
+      "sort_order": 20
+    },
+    {
+      "locale": "es",
+      "emoji": "👑",
+      "text": "Reyes Magos: ideas de regalo con cámara instantánea",
+      "href": "/best/instant-cameras",
+      "start_date": "2026-12-26",
+      "end_date": "2027-01-06",
+      "tz": "Europe/Madrid",
+      "sort_order": 10
+    },
+    {
+      "locale": "es",
+      "emoji": "💝",
+      "text": "San Valentín: unos AirPods para regalar",
+      "href": "/best/airpods",
+      "start_date": "2027-02-01",
+      "end_date": "2027-02-14",
+      "tz": "Europe/Madrid",
+      "sort_order": 10
+    },
+    {
+      "locale": "es",
+      "emoji": "👔",
+      "text": "Día del Padre: los mejores smartwatches",
+      "href": "/best/smart-watches",
+      "start_date": "2027-03-05",
+      "end_date": "2027-03-19",
+      "tz": "Europe/Madrid",
+      "sort_order": 10
+    },
+    {
+      "locale": "es",
+      "emoji": "💐",
+      "text": "Día de la Madre: cremas hidratantes faciales que le encantarán",
+      "href": "/best/face-moisturizers",
+      "start_date": "2027-04-19",
+      "end_date": "2027-05-02",
+      "tz": "Europe/Madrid",
+      "sort_order": 10
+    },
+    {
+      "locale": "es",
+      "emoji": "🎒",
+      "text": "Vuelta al cole: las mejores baterías externas",
+      "href": "/best/power-bank",
+      "start_date": "2027-08-20",
+      "end_date": "2027-09-15",
+      "tz": "Europe/Madrid",
+      "sort_order": 10
+    },
+    {
+      "locale": "es",
+      "emoji": "🛍️",
+      "text": "Black Friday: compara los mejores auriculares inalámbricos antes de comprar",
+      "href": "/best/earbuds",
+      "start_date": "2027-11-19",
+      "end_date": "2027-11-30",
+      "tz": "Europe/Madrid",
+      "sort_order": 10
+    },
+    {
+      "locale": "fr",
+      "emoji": "🛍️",
+      "text": "Black Friday : comparez les meilleurs écouteurs avant d'acheter",
+      "href": "/best/earbuds",
+      "start_date": "2026-11-20",
+      "end_date": "2026-12-01",
+      "tz": "Europe/Paris",
+      "sort_order": 10
+    },
+    {
+      "locale": "fr",
+      "emoji": "🎄",
+      "text": "Idées cadeaux de Noël : les meilleures montres connectées",
+      "href": "/best/smart-watches",
+      "start_date": "2026-11-27",
+      "end_date": "2026-12-24",
+      "tz": "Europe/Paris",
+      "sort_order": 20
+    },
+    {
+      "locale": "fr",
+      "emoji": "💝",
+      "text": "Saint-Valentin : immortalisez vos moments avec un appareil photo instantané",
+      "href": "/best/instant-cameras",
+      "start_date": "2027-02-01",
+      "end_date": "2027-02-14",
+      "tz": "Europe/Paris",
+      "sort_order": 10
+    },
+    {
+      "locale": "fr",
+      "emoji": "💐",
+      "text": "Fête des mères : les meilleurs hydratants visage",
+      "href": "/best/face-moisturizers",
+      "start_date": "2027-05-17",
+      "end_date": "2027-05-30",
+      "tz": "Europe/Paris",
+      "sort_order": 10
+    },
+    {
+      "locale": "fr",
+      "emoji": "👔",
+      "text": "Fête des pères : les meilleures montres connectées",
+      "href": "/best/smart-watches",
+      "start_date": "2027-06-07",
+      "end_date": "2027-06-20",
+      "tz": "Europe/Paris",
+      "sort_order": 10
+    },
+    {
+      "locale": "fr",
+      "emoji": "🎒",
+      "text": "Rentrée : les meilleures tablettes Xiaomi",
+      "href": "/best/xiaomi-tablet",
+      "start_date": "2027-08-20",
+      "end_date": "2027-09-10",
+      "tz": "Europe/Paris",
+      "sort_order": 10
+    },
+    {
+      "locale": "fr",
+      "emoji": "🛍️",
+      "text": "Black Friday : comparez les meilleurs écouteurs avant d'acheter",
+      "href": "/best/earbuds",
+      "start_date": "2027-11-19",
+      "end_date": "2027-11-30",
+      "tz": "Europe/Paris",
+      "sort_order": 10
+    },
+    {
+      "locale": "it",
+      "emoji": "🛍️",
+      "text": "Black Friday: confronta i migliori auricolari prima di comprare",
+      "href": "/best/earbuds",
+      "start_date": "2026-11-20",
+      "end_date": "2026-12-01",
+      "tz": "Europe/Rome",
+      "sort_order": 10
+    },
+    {
+      "locale": "it",
+      "emoji": "🎄",
+      "text": "Idee regalo di Natale: i migliori smartwatch",
+      "href": "/best/smart-watches",
+      "start_date": "2026-11-27",
+      "end_date": "2026-12-24",
+      "tz": "Europe/Rome",
+      "sort_order": 20
+    },
+    {
+      "locale": "it",
+      "emoji": "🧹",
+      "text": "Befana: idee regalo con la fotocamera istantanea",
+      "href": "/best/instant-cameras",
+      "start_date": "2026-12-27",
+      "end_date": "2027-01-06",
+      "tz": "Europe/Rome",
+      "sort_order": 10
+    },
+    {
+      "locale": "it",
+      "emoji": "💝",
+      "text": "San Valentino: un profumo David Beckham da regalare",
+      "href": "/best/david-beckham-parfum",
+      "start_date": "2027-02-01",
+      "end_date": "2027-02-14",
+      "tz": "Europe/Rome",
+      "sort_order": 10
+    },
+    {
+      "locale": "it",
+      "emoji": "🌼",
+      "text": "Festa della donna: le migliori creme idratanti per il viso",
+      "href": "/best/face-moisturizers",
+      "start_date": "2027-03-01",
+      "end_date": "2027-03-08",
+      "tz": "Europe/Rome",
+      "sort_order": 10
+    },
+    {
+      "locale": "it",
+      "emoji": "👔",
+      "text": "Festa del papà: i migliori smartwatch",
+      "href": "/best/smart-watches",
+      "start_date": "2027-03-09",
+      "end_date": "2027-03-19",
+      "tz": "Europe/Rome",
+      "sort_order": 10
+    },
+    {
+      "locale": "it",
+      "emoji": "💐",
+      "text": "Festa della mamma: le migliori creme idratanti per il viso",
+      "href": "/best/face-moisturizers",
+      "start_date": "2027-04-26",
+      "end_date": "2027-05-09",
+      "tz": "Europe/Rome",
+      "sort_order": 10
+    },
+    {
+      "locale": "it",
+      "emoji": "🎒",
+      "text": "Ritorno a scuola: i migliori tablet Xiaomi",
+      "href": "/best/xiaomi-tablet",
+      "start_date": "2027-08-25",
+      "end_date": "2027-09-15",
+      "tz": "Europe/Rome",
+      "sort_order": 10
+    },
+    {
+      "locale": "it",
+      "emoji": "🛍️",
+      "text": "Black Friday: confronta i migliori auricolari prima di comprare",
+      "href": "/best/earbuds",
+      "start_date": "2027-11-19",
+      "end_date": "2027-11-30",
+      "tz": "Europe/Rome",
+      "sort_order": 10
+    },
+    {
+      "locale": "nl",
+      "emoji": "🛍️",
+      "text": "Black Friday: vergelijk de beste earbuds voordat je koopt",
+      "href": "/best/earbuds",
+      "start_date": "2026-11-20",
+      "end_date": "2026-12-01",
+      "tz": "Europe/Amsterdam",
+      "sort_order": 10
+    },
+    {
+      "locale": "nl",
+      "emoji": "🎁",
+      "text": "Sinterklaas: cadeau-ideeën met een instantcamera",
+      "href": "/best/instant-cameras",
+      "start_date": "2026-11-20",
+      "end_date": "2026-12-05",
+      "tz": "Europe/Amsterdam",
+      "sort_order": 20
+    },
+    {
+      "locale": "nl",
+      "emoji": "🎄",
+      "text": "Kerstcadeaus: de beste smartwatches",
+      "href": "/best/smart-watches",
+      "start_date": "2026-12-06",
+      "end_date": "2026-12-24",
+      "tz": "Europe/Amsterdam",
+      "sort_order": 10
+    },
+    {
+      "locale": "nl",
+      "emoji": "💝",
+      "text": "Valentijnsdag: AirPods als cadeau",
+      "href": "/best/airpods",
+      "start_date": "2027-02-01",
+      "end_date": "2027-02-14",
+      "tz": "Europe/Amsterdam",
+      "sort_order": 10
+    },
+    {
+      "locale": "nl",
+      "emoji": "👑",
+      "text": "Koningsdag: neem een powerbank mee voor de hele feestdag",
+      "href": "/best/power-bank",
+      "start_date": "2027-04-20",
+      "end_date": "2027-04-27",
+      "tz": "Europe/Amsterdam",
+      "sort_order": 10
+    },
+    {
+      "locale": "nl",
+      "emoji": "💐",
+      "text": "Moederdag: gezichtscrème die ze geweldig vindt",
+      "href": "/best/face-moisturizers",
+      "start_date": "2027-04-28",
+      "end_date": "2027-05-09",
+      "tz": "Europe/Amsterdam",
+      "sort_order": 10
+    },
+    {
+      "locale": "nl",
+      "emoji": "👔",
+      "text": "Vaderdag: de beste smartwatches",
+      "href": "/best/smart-watches",
+      "start_date": "2027-06-07",
+      "end_date": "2027-06-20",
+      "tz": "Europe/Amsterdam",
+      "sort_order": 10
+    },
+    {
+      "locale": "nl",
+      "emoji": "🛍️",
+      "text": "Black Friday: vergelijk de beste earbuds voordat je koopt",
+      "href": "/best/earbuds",
+      "start_date": "2027-11-19",
+      "end_date": "2027-11-30",
+      "tz": "Europe/Amsterdam",
+      "sort_order": 10
+    },
+    {
+      "locale": "pl",
+      "emoji": "🛍️",
+      "text": "Black Friday: porównaj najlepsze słuchawki douszne przed zakupem",
+      "href": "/best/earbuds",
+      "start_date": "2026-11-20",
+      "end_date": "2026-12-01",
+      "tz": "Europe/Warsaw",
+      "sort_order": 10
+    },
+    {
+      "locale": "pl",
+      "emoji": "🎅",
+      "text": "Mikołajki: prezent z aparatem natychmiastowym",
+      "href": "/best/instant-cameras",
+      "start_date": "2026-11-25",
+      "end_date": "2026-12-06",
+      "tz": "Europe/Warsaw",
+      "sort_order": 20
+    },
+    {
+      "locale": "pl",
+      "emoji": "🎄",
+      "text": "Prezenty na święta: najlepsze słuchawki douszne",
+      "href": "/best/earbuds",
+      "start_date": "2026-12-07",
+      "end_date": "2026-12-24",
+      "tz": "Europe/Warsaw",
+      "sort_order": 10
+    },
+    {
+      "locale": "pl",
+      "emoji": "💝",
+      "text": "Walentynki: słuchawki AirPods na prezent",
+      "href": "/best/airpods",
+      "start_date": "2027-02-01",
+      "end_date": "2027-02-14",
+      "tz": "Europe/Warsaw",
+      "sort_order": 10
+    },
+    {
+      "locale": "pl",
+      "emoji": "🌷",
+      "text": "Dzień Kobiet: aparat natychmiastowy na prezent",
+      "href": "/best/instant-cameras",
+      "start_date": "2027-03-01",
+      "end_date": "2027-03-08",
+      "tz": "Europe/Warsaw",
+      "sort_order": 10
+    },
+    {
+      "locale": "pl",
+      "emoji": "💐",
+      "text": "Dzień Matki: kawa Lavazza na wspólne chwile",
+      "href": "/best/lavazza-coffee",
+      "start_date": "2027-05-12",
+      "end_date": "2027-05-26",
+      "tz": "Europe/Warsaw",
+      "sort_order": 10
+    },
+    {
+      "locale": "pl",
+      "emoji": "👔",
+      "text": "Dzień Ojca: najlepsze frytkownice beztłuszczowe",
+      "href": "/best/air-fryers",
+      "start_date": "2027-06-10",
+      "end_date": "2027-06-23",
+      "tz": "Europe/Warsaw",
+      "sort_order": 10
+    },
+    {
+      "locale": "pl",
+      "emoji": "🎒",
+      "text": "Powrót do szkoły: najlepsze słuchawki douszne",
+      "href": "/best/earbuds",
+      "start_date": "2027-08-16",
+      "end_date": "2027-09-01",
+      "tz": "Europe/Warsaw",
+      "sort_order": 10
+    },
+    {
+      "locale": "pl",
+      "emoji": "🛍️",
+      "text": "Black Friday: porównaj najlepsze słuchawki douszne przed zakupem",
+      "href": "/best/earbuds",
+      "start_date": "2027-11-19",
+      "end_date": "2027-11-30",
+      "tz": "Europe/Warsaw",
+      "sort_order": 10
+    },
+    {
+      "locale": "sv",
+      "emoji": "🛍️",
+      "text": "Black Friday: jämför de bästa in-ear-hörlurarna innan du köper",
+      "href": "/best/earbuds",
+      "start_date": "2026-11-20",
+      "end_date": "2026-12-01",
+      "tz": "Europe/Stockholm",
+      "sort_order": 10
+    },
+    {
+      "locale": "sv",
+      "emoji": "🎄",
+      "text": "Julklappstips: de bästa kaffemaskinerna",
+      "href": "/best/coffee-machines",
+      "start_date": "2026-11-27",
+      "end_date": "2026-12-24",
+      "tz": "Europe/Stockholm",
+      "sort_order": 20
+    },
+    {
+      "locale": "sv",
+      "emoji": "💝",
+      "text": "Alla hjärtans dag: fånga stunden med en instantkamera",
+      "href": "/best/instant-cameras",
+      "start_date": "2027-02-01",
+      "end_date": "2027-02-14",
+      "tz": "Europe/Stockholm",
+      "sort_order": 10
+    },
+    {
+      "locale": "sv",
+      "emoji": "🐣",
+      "text": "Vårstädning till påsk: de bästa dammsugarna",
+      "href": "/best/vacuum-cleaners",
+      "start_date": "2027-03-15",
+      "end_date": "2027-03-28",
+      "tz": "Europe/Stockholm",
+      "sort_order": 10
+    },
+    {
+      "locale": "sv",
+      "emoji": "💐",
+      "text": "Mors dag: fuktkrämer hon kommer att älska",
+      "href": "/best/face-moisturizers",
+      "start_date": "2027-05-17",
+      "end_date": "2027-05-30",
+      "tz": "Europe/Stockholm",
+      "sort_order": 10
+    },
+    {
+      "locale": "sv",
+      "emoji": "🌼",
+      "text": "Midsommar: ta med en powerbank till festen",
+      "href": "/best/power-bank",
+      "start_date": "2027-06-14",
+      "end_date": "2027-06-25",
+      "tz": "Europe/Stockholm",
+      "sort_order": 10
+    },
+    {
+      "locale": "sv",
+      "emoji": "🎒",
+      "text": "Skolstart: de bästa AirPods-hörlurarna",
+      "href": "/best/airpods",
+      "start_date": "2027-08-10",
+      "end_date": "2027-08-25",
+      "tz": "Europe/Stockholm",
+      "sort_order": 10
+    },
+    {
+      "locale": "sv",
+      "emoji": "👔",
+      "text": "Fars dag: de bästa kaffemaskinerna",
+      "href": "/best/coffee-machines",
+      "start_date": "2027-11-01",
+      "end_date": "2027-11-14",
+      "tz": "Europe/Stockholm",
+      "sort_order": 10
+    },
+    {
+      "locale": "sv",
+      "emoji": "🛍️",
+      "text": "Black Friday: jämför de bästa in-ear-hörlurarna innan du köper",
+      "href": "/best/earbuds",
+      "start_date": "2027-11-19",
+      "end_date": "2027-11-30",
+      "tz": "Europe/Stockholm",
+      "sort_order": 10
+    }
+  ]
+}
