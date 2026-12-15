@@ -1072,7 +1072,7 @@ function Detail({ x, p, per, R, P, orders, dt, setDt, steps, setStep, sel, setSe
   const ctot = crows.reduce((a, r) => ({ cost: a.cost + r.cost, clicks: a.clicks + r.clicks, conv: a.conv + r.conv }), { cost: 0, clicks: 0, conv: 0 });
   // owner 12-15: every column must fit without sideways scrolling -> tight padding, headers wrap to 2 lines
   const ctd = 'px-1.5 py-2 text-center whitespace-nowrap border-t border-[#24304d]';
-  const cth = 'px-1.5 py-2 text-center align-middle whitespace-normal leading-tight text-[#94a0bd] text-[11px] uppercase tracking-wide font-bold bg-[#1a2440]';
+  const cth = 'px-1.5 py-2 text-center align-middle whitespace-normal leading-tight text-[#94a0bd] text-[12px] uppercase tracking-wide font-bold bg-[#1a2440]';
   const COLS = 12;
   const exactSum = coD ? crows.reduce((a, r) => a + (coOf(r.id)?.exact ?? 0), 0) : null;   // Exact values never overlap → may add
   const campCards = (
@@ -1102,11 +1102,11 @@ function Detail({ x, p, per, R, P, orders, dt, setDt, steps, setStep, sel, setSe
   );
   const campTable = (
     <div className="hidden lg:block bg-[#121a2e] border border-[#24304d] rounded-xl overflow-x-auto">
-      <table className="w-full text-[15px] border-separate border-spacing-0">
+      <table className="w-full text-[16px] border-separate border-spacing-0">
         <thead><tr>
           <th className={`${cth} !text-left rounded-tl-xl`}>Campaign · {PER_LABEL[per].toLowerCase()}</th><th className={cth}>Budget / day</th>
           <th className={`${cth} text-white`}>Spend ₪</th>
-          <th className={`${cth} cursor-help`} title={COTIP}>Amazon ₪ <span className="normal-case">exact – up to</span> ⓘ</th>
+          <th className={`${cth} cursor-help w-[96px]`} title={COTIP}>Amazon ₪ ⓘ<br /><span className="normal-case font-semibold text-[10px]">exact · up to</span></th>
           <th className={cth}>Clickouts</th><th className={cth}>Cost / clickout</th>
           <th className={cth}>Clicks</th><th className={cth}>Avg. CPC</th><th className={cth}>Clickout rate</th>
           <th className={cth}>Bidding</th><th className={cth}>Target</th><th className={`${cth} rounded-tr-xl`} />
