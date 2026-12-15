@@ -890,6 +890,27 @@ function Detail({ x, p, per, R, P, orders, dt, setDt, steps, setStep, sel, setSe
               <th style={thTop} className={`${th} ${B}`}>Amazon items</th><th style={thTop} className={`${th} rounded-tr-xl`}>Revenue {x.m.currency}</th>
             </tr></thead>
             <tbody>
+              {(() => {
+                const sI = x.hasAcct ? toIls(T('cost'), fxAcc) : null, eI = one || x.comm == null ? null : toIls(T('earn'), fxA), net = sI != null && eI != null ? eI - sI : null;
+                const f = 'bg-[#1a2440]';
+                return (
+                  <tr className="font-bold">
+                    <td className={`${td} ${f} text-left sticky left-0`}>Total</td>{isH && <td className={`${td} ${f}`} />}
+                    <td className={`${td} ${f} ${B} text-white`}>{x.hasAcct ? ils(sI) : '—'}</td>
+                    <td className={`${td} ${f} text-emerald-300`}>{eI == null ? '—' : '≈' + ils(eI)}</td>
+                    <td className={`${td} ${f} ${netCls(net)}`}>{ilsS(net)}</td>
+                    <td className={`${td} ${f} ${B}`}>{x.hasAcct ? n0(T('clicks')) : '—'}</td>
+                    <td className={`${td} ${f}`}>{x.hasAcct ? c2(ratio(T('cost'), T('clicks'))) : '—'}</td>
+                    <td className={`${td} ${f} ${B}`}>{one ? '—' : n0(T('vis'))}</td><td className={`${td} ${f}`}>{per === 'today' ? `${n0(x.normT)} by now` : '—'}</td>
+                    <td className={`${td} ${f}`}>{one ? '—' : n0(T('outs'))}</td><td className={`${td} ${f}`}>{!one && T('vis') ? pct(T('outs') / T('vis')) : '—'}</td>
+                    <td className={`${td} ${f}`}>{!one && T('cost') && T('outs') ? (T('cost') / T('outs')).toFixed(2) : '—'}</td>
+                    <td className={`${td} ${f} ${B}`}>{x.hasAcct ? n1(T('conv')) : '—'}</td>
+                    <td className={`${td} ${f}`}>{x.hasAcct ? pct(ratio(T('conv'), T('clicks'))) : '—'}</td>
+                    <td className={`${td} ${f}`}>{x.hasAcct ? c2(ratio(T('cost'), T('conv'))) : '—'}</td>
+                    <td className={`${td} ${f} ${B}`}>{one ? '—' : n0(T('items'))}</td><td className={`${td} ${f}`}>{one ? '—' : money(x.m.currency, T('rev'))}</td>
+                  </tr>
+                );
+              })()}
               {rows.map((r, ri) => {
                 const zb = ri % 2 ? 'bg-[#172140]' : 'bg-[#121a2e]';
                 const rate = r.vis ? (r.outs ?? 0) / r.vis : null;
@@ -917,27 +938,6 @@ function Detail({ x, p, per, R, P, orders, dt, setDt, steps, setStep, sel, setSe
                   </tr>
                 );
               })}
-              {(() => {
-                const sI = x.hasAcct ? toIls(T('cost'), fxAcc) : null, eI = one || x.comm == null ? null : toIls(T('earn'), fxA), net = sI != null && eI != null ? eI - sI : null;
-                const f = 'bg-[#1a2440]';
-                return (
-                  <tr className="font-bold">
-                    <td className={`${td} ${f} text-left sticky left-0`}>Total</td>{isH && <td className={`${td} ${f}`} />}
-                    <td className={`${td} ${f} ${B} text-white`}>{x.hasAcct ? ils(sI) : '—'}</td>
-                    <td className={`${td} ${f} text-emerald-300`}>{eI == null ? '—' : '≈' + ils(eI)}</td>
-                    <td className={`${td} ${f} ${netCls(net)}`}>{ilsS(net)}</td>
-                    <td className={`${td} ${f} ${B}`}>{x.hasAcct ? n0(T('clicks')) : '—'}</td>
-                    <td className={`${td} ${f}`}>{x.hasAcct ? c2(ratio(T('cost'), T('clicks'))) : '—'}</td>
-                    <td className={`${td} ${f} ${B}`}>{one ? '—' : n0(T('vis'))}</td><td className={`${td} ${f}`}>{per === 'today' ? `${n0(x.normT)} by now` : '—'}</td>
-                    <td className={`${td} ${f}`}>{one ? '—' : n0(T('outs'))}</td><td className={`${td} ${f}`}>{!one && T('vis') ? pct(T('outs') / T('vis')) : '—'}</td>
-                    <td className={`${td} ${f}`}>{!one && T('cost') && T('outs') ? (T('cost') / T('outs')).toFixed(2) : '—'}</td>
-                    <td className={`${td} ${f} ${B}`}>{x.hasAcct ? n1(T('conv')) : '—'}</td>
-                    <td className={`${td} ${f}`}>{x.hasAcct ? pct(ratio(T('conv'), T('clicks'))) : '—'}</td>
-                    <td className={`${td} ${f}`}>{x.hasAcct ? c2(ratio(T('cost'), T('conv'))) : '—'}</td>
-                    <td className={`${td} ${f} ${B}`}>{one ? '—' : n0(T('items'))}</td><td className={`${td} ${f}`}>{one ? '—' : money(x.m.currency, T('rev'))}</td>
-                  </tr>
-                );
-              })()}
             </tbody>
           </table>
         </div>
@@ -1115,6 +1115,14 @@ function Detail({ x, p, per, R, P, orders, dt, setDt, steps, setStep, sel, setSe
           <th className={cth}>Clicks</th><th className={cth}>Avg. CPC</th><th className={cth}>Clickout rate</th>
           <th className={cth}>Bidding</th><th className={cth}>Target</th><th className={`${cth} rounded-tr-xl`} />
         </tr></thead>
+        {!waitR && crows.length > 0 && <tbody><tr className="font-bold text-white bg-[#1a2440]">
+          <td className={ctd}>{acctLbl}</td><td className={ctd}>{money(ac, src.reduce((a, c) => a + num(c.budget_amount, 0), 0))}</td>
+          <td className={ctd}>{ils(toIls(ctot.cost, fxAcc))}</td>
+          <td className={ctd} title="Sum of Exact only. Up to values overlap and are never added.">{exactSum == null ? '…' : <>{ils(exactSum)} <small className="text-[12px] font-semibold text-[#94a0bd]">exact</small></>}</td>
+          <td className={ctd}>{n1(ctot.conv)}</td><td className={ctd}>{cur2(ac, ratio(ctot.cost, ctot.conv))}</td>
+          <td className={ctd}>{n0(ctot.clicks)}</td><td className={ctd}>{cur2(ac, ratio(ctot.cost, ctot.clicks))}</td><td className={ctd}>{pct(ratio(ctot.conv, ctot.clicks))}</td>
+          <td className={ctd} colSpan={3} />
+        </tr></tbody>}
         <tbody>
           {waitR && <tr><td colSpan={COLS} className={`${ctd} text-[#94a0bd]`}>Loading…</td></tr>}
           {!waitR && crows.map((r, ri) => {
@@ -1143,14 +1151,6 @@ function Detail({ x, p, per, R, P, orders, dt, setDt, steps, setStep, sel, setSe
           })}
           {!waitR && !crows.length && <tr><td colSpan={COLS} className={`${ctd} text-[#94a0bd]`}>Campaign list appears after the next job run.</td></tr>}
         </tbody>
-        {!waitR && crows.length > 0 && <tfoot><tr className="font-bold text-white bg-[#1a2440]">
-          <td className={ctd}>{acctLbl}</td><td className={ctd}>{money(ac, src.reduce((a, c) => a + num(c.budget_amount, 0), 0))}</td>
-          <td className={ctd}>{ils(toIls(ctot.cost, fxAcc))}</td>
-          <td className={ctd} title="Sum of Exact only. Up to values overlap and are never added.">{exactSum == null ? '…' : <>{ils(exactSum)} <small className="text-[12px] font-semibold text-[#94a0bd]">exact</small></>}</td>
-          <td className={ctd}>{n1(ctot.conv)}</td><td className={ctd}>{cur2(ac, ratio(ctot.cost, ctot.conv))}</td>
-          <td className={ctd}>{n0(ctot.clicks)}</td><td className={ctd}>{cur2(ac, ratio(ctot.cost, ctot.clicks))}</td><td className={ctd}>{pct(ratio(ctot.conv, ctot.clicks))}</td>
-          <td className={ctd} colSpan={3} />
-        </tr></tfoot>}
       </table>
     </div>
   );
