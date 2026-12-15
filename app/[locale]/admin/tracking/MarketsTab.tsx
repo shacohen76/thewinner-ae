@@ -47,7 +47,12 @@ interface Pulse {
   amazon_mtd?: { market: string; items: number | null; revenue: number | null; earnings: number | null; last_new_order: string | null }[];
   status?: Status[]; campaigns?: Camp[]; bid_strategies?: Strat[]; orders?: Order[]; alerts?: Alert[];
   campaign_daily?: CampDay[];   // job v1.4: last 3 days for all markets; the month for ?market=
+  // owner 11-28: the multi-geo Global account. Its campaigns sit in `campaigns` / `campaign_daily` under the market
+  // of their geo (customer_id = the Global account); seasonality is one adjustment per geo inside that account.
+  global_accounts?: GAcct[]; geo_seasonality?: GeoSeas[];
 }
+interface GAcct { customer_id: string; account_name: string | null; currency: string | null; time_zone: string | null }
+interface GeoSeas { customer_id: string; market: string; seasonality: number | null; account_seasonality: number | null; read_at: string | null }
 // job v1.4: Google Ads per campaign per account day; conv = the "Clickouts" conversion
 interface CampDay { customer_id: string; campaign_id: string; local_date: string; market: string; name: string | null;
   cost: number | null; clicks: number | null; conv: number | null }
@@ -56,6 +61,14 @@ interface CampDay { customer_id: string; campaign_id: string; local_date: string
 type Per = 'today' | 'yday' | '3' | '7' | '14' | '30' | 'month';
 const PERS: [Per, string][] = [['today', 'Today'], ['yday', 'Yesterday'], ['3', '3 days'], ['7', '7 days'], ['14', '14 days'], ['30', '30 days'], ['month', 'Month']];
 const PER_LABEL = Object.fromEntries(PERS) as Record<Per, string>;
+// MP2 12-15 (PS 17 method, owner OK 12-14): Amazon orders per campaign, ₪, from pulse_campaign_orders(d0, d1).
+// exact = the order's visitor pool held ONLY this campaign; upto = exact + every order it may have brought (overlaps: never add up).
+interface COCamp { campaign_id: string; campaign_market: string | null; campaign_name: string | null; exact: number; upto: number;
+  exact_items: number; upto_only_items: number; tag_markets: string[] }
+interface COMkt { market: string; total: number; exact: number; upto_only: number; nl_no_id: number; nl_unmatched: number;
+  nl_static: number; nl_unreconciled: number; not_linked: number }
+interface CampOrders { from: string; to: string; earliest: string; clamped: boolean; markets: COMkt[]; campaigns: COCamp[] }
+type COState = CampOrders | 'loading' | 'error';
 interface Range { generated_at: string; days_back: number; days: (Day & { market: string })[]; yesterday: Hour[]; campaign_daily: CampDay[] }
 const addDays = (d: string, n: number) => new Date(Date.parse(d + 'T00:00:00Z') + n * 864e5).toISOString().slice(0, 10);
 const perFrom = (today: string, per: Per) => per === 'today' ? today : per === 'yday' ? addDays(today, -1)
@@ -168,6 +181,19 @@ function derive(m: Mkt, P: Pulse) {
   const ss = (P.bid_strategies ?? []).filter(s => s.market === m.market && s.customer_id === m.customer_id);
   const newestS = ss.reduce((a, s) => Math.max(a, new Date(s.updated_at).getTime()), 0);
   const strategies = ss.filter(s => newestS - new Date(s.updated_at).getTime() < 90 * 60e3);
+  // owner 11-28: this market's campaigns in the Global account (fresh rows only, same rule as own campaigns)
+  const gIds = (P.global_accounts ?? []).map(a => a.customer_id).filter(id => id !== m.customer_id);
+  const gAcc = (P.global_accounts ?? []).find(a => gIds.includes(a.customer_id)) ?? null;
+  const gFx = gAcc ? fx(gAcc.currency ?? 'ILS') : null;
+  const gAll = (P.campaigns ?? []).filter(c => c.market === m.market && gIds.includes(c.customer_id));
+  const gNewest = gAll.reduce((a, c) => Math.max(a, new Date(c.updated_at).getTime()), 0);
+  const gCamps = gAll.filter(c => gNewest - new Date(c.updated_at).getTime() < 30 * 60e3);
+  const gSeas = (P.geo_seasonality ?? []).find(s => s.market === m.market && gIds.includes(s.customer_id)) ?? null;
+  const gToday = gAcc ? localNow(gAcc.time_zone ?? IL).date : null;
+  const gSpend = (P.campaign_daily ?? []).filter(c => gIds.includes(c.customer_id) && c.market === m.market && c.local_date === gToday)
+    .reduce((a, c) => a + num(c.cost, 0), 0);
+  const gSpendIls = gAcc && gFx != null ? gSpend * gFx : null;
+  const hasG = !!gAcc && (gCamps.length > 0 || gSpend > 0);
   const ahead = S('budget_ahead_pts', 0.2);
   const rank = used != null && used >= 1 ? 0.5 : used != null && normBy != null && used - normBy > ahead ? 2 : { stuck: 0, watch: 1, flowing: 3, waking: 4, asleep: 5 }[st];
   return {
@@ -186,6 +212,7 @@ function derive(m: Mkt, P: Pulse) {
     act: P.comm_actual.find(c => c.program === m.amazon_program)?.rate ?? null,
     mtd: P.amazon_mtd?.find(a => a.market === m.market) ?? null,
     judgeCo: S('watch_clickout', 0.2), stuckRatio: S('stuck_ratio', 0.5), stuckMin: S('stuck_min_normal', 2),
+    gIds, gAcc, gFx, gCamps, gSeas, gSpendIls, hasG,
   };
 }
 type D = ReturnType<typeof derive>;
@@ -256,27 +283,36 @@ function Chart({ x }: { x: D }) {
 interface PV { per: Per; from: string; to: string; ready: boolean; spend: number | null; spendIls: number | null; budgetIls: number | null;
   used: number | null; normBy: number | null; vis: number; outs: number; clicks: number | null; conv: number | null; items: number; rev: number;
   earnIls: number | null; netIls: number | null; cpc: number | null; cpoSite: number | null; cpoAds: number | null; crSite: number | null;
-  crAds: number | null; notIn: string | null; nDays: number }
+  crAds: number | null; notIn: string | null; nDays: number;
+  ownIls: number | null; gIls: number | null }   // owner 11-28: spendIls = own account + this geo's Global campaigns
 type RowSrc = Day & { market: string; local_hour?: number };
+const addG = (own: number | null, g: number | null) => (own == null && g == null ? null : (own ?? 0) + (g ?? 0));
 function pview(x: D, per: Per, R: Range | null): PV {
   const from = perFrom(x.L.date, per), to = perTo(x.L.date, per);
   const nDays = Math.round((Date.parse(to) - Date.parse(from)) / 864e5) + 1;
-  if (per === 'today') return { per, from, to, ready: true, spend: x.spend, spendIls: x.spendIls, budgetIls: x.budgetIls, used: x.used, normBy: x.normBy,
-    vis: x.vis, outs: x.outs, clicks: x.clicks, conv: x.conv, items: x.items, rev: x.rev, earnIls: x.earnIls,
-    netIls: x.hasAcct && x.earnIls != null && x.spendIls != null ? x.earnIls - x.spendIls : null,
-    cpc: x.cpc, cpoSite: x.cpoSite, cpoAds: x.cpoAds, crSite: x.crSite, crAds: x.crAds, notIn: x.amzNotIn, nDays };
+  if (per === 'today') {
+    const gIls = x.hasG ? x.gSpendIls : null, spendIls = addG(x.spendIls, gIls);
+    return { per, from, to, ready: true, spend: x.spend, spendIls, budgetIls: x.budgetIls, used: x.used, normBy: x.normBy,
+      vis: x.vis, outs: x.outs, clicks: x.clicks, conv: x.conv, items: x.items, rev: x.rev, earnIls: x.earnIls,
+      netIls: x.earnIls != null && spendIls != null ? x.earnIls - spendIls : null,
+      cpc: x.cpc, cpoSite: x.cpoSite, cpoAds: x.cpoAds, crSite: x.crSite, crAds: x.crAds, notIn: x.amzNotIn, nDays, ownIls: x.spendIls, gIls };
+  }
+  // Global campaigns: their account day (Global's clock) inside the market's from…to
+  const gRows = !R || !x.hasG ? [] : R.campaign_daily.filter(c => x.gIds.includes(c.customer_id) && c.market === x.m.market && c.local_date >= from && c.local_date <= to);
+  const gIls = !x.hasG || x.gFx == null ? null : gRows.reduce((a, c) => a + num(c.cost, 0), 0) * x.gFx;
   const rows: RowSrc[] = !R ? [] : per === 'yday' ? (R.yesterday as RowSrc[]).filter(r => r.market === x.m.market)
     : R.days.filter(r => r.market === x.m.market && r.local_date >= from && r.local_date <= to);
   const s = (k: keyof Day) => rows.reduce((a, r) => a + num((r as unknown as Json)[k], 0), 0);
   const earn = rows.reduce((a, r) => a + (r.amz_earnings != null ? num(r.amz_earnings, 0) : x.comm == null ? 0 : num(r.amz_revenue, 0) * x.comm), 0);
   const spend = x.hasAcct ? s('gads_cost') : null, clicks = x.hasAcct ? s('gads_clicks') : null, conv = x.hasAcct ? s('gads_conv') : null;
   const vis = s('visitors'), outs = s('clickouts');
-  const spendIls = spend == null || x.fxAcc == null ? null : spend * x.fxAcc;
+  const ownIls = spend == null || x.fxAcc == null ? null : spend * x.fxAcc;
+  const spendIls = addG(ownIls, gIls);
   const earnIls = x.fxA == null || x.comm == null ? null : earn * x.fxA;
   return { per, from, to, ready: !!R, spend, spendIls, budgetIls: null, used: null, normBy: null, vis, outs, clicks, conv,
-    items: s('amz_items'), rev: s('amz_revenue'), earnIls, netIls: x.hasAcct && earnIls != null && spendIls != null ? earnIls - spendIls : null,
+    items: s('amz_items'), rev: s('amz_revenue'), earnIls, netIls: earnIls != null && spendIls != null ? earnIls - spendIls : null,
     cpc: ratio(spend, clicks), cpoSite: ratio(spend, outs), cpoAds: ratio(spend, conv), crSite: ratio(outs, vis), crAds: ratio(conv, clicks),
-    notIn: x.tday?.date && x.tday.date < to ? to : null, nDays };
+    notIn: x.tday?.date && x.tday.date < to ? to : null, nDays, ownIls, gIls };
 }
 const ils = (v: number | null | undefined) => (v == null || !isFinite(v) ? '—' : (v < 0 ? '−' : '') + '₪' + n0(Math.abs(v)));
 const ilsS = (v: number | null | undefined) => (v == null || !isFinite(v) ? '—' : (v >= 0 ? '+' : '−') + '₪' + n0(Math.abs(v)));
@@ -285,7 +321,9 @@ const BOARD = 'lg:grid-cols-[minmax(150px,1.25fr)_112px_1.25fr_1.25fr_.85fr_1fr_
 
 // one confirm request. key = the stepper key to reset after a successful queue.
 interface Ask { x: D; kind: OrderKind; from: number; to: number; targetId?: string; name?: string; unit: 'pts' | 'money' | 'roas';
-  title: string; moves?: string[]; key: string }
+  title: string; moves?: string[]; key: string;
+  // owner 11-28: a change in the Global account (this geo's campaigns only); absent = the market's own account
+  g?: { cid: string; cur: string | null; camps: string[] } }
 
 export default function MarketsTab({ adminKey }: { adminKey: string }) {
   const [P, setP] = useState<Pulse | null>(null);
@@ -335,6 +373,19 @@ export default function MarketsTab({ adminKey }: { adminKey: string }) {
       if (!res.ok) { setRErr(`Past days not available yet (${res.status})`); return; }
       setR(await res.json()); setRErr('');
     } catch { setRErr('Past days: load failed'); }
+  }, [hdr]);
+  // per-campaign Amazon orders, one read per period (from|to); the route caches 15 min
+  const [CO, setCO] = useState<Record<string, COState>>({});
+  const coBusy = useRef(new Set<string>());
+  const needCo = useCallback((from: string, to: string) => {
+    const k = `${from}|${to}`;
+    if (coBusy.current.has(k)) return;
+    coBusy.current.add(k);
+    setCO(s => ({ ...s, [k]: 'loading' }));
+    fetch(`/api/admin/markets/campaign-orders?from=${from}&to=${to}`, { headers: hdr, cache: 'no-store' })
+      .then(r => (r.ok ? r.json() : Promise.reject(r.status)))
+      .then((j: CampOrders) => setCO(s => ({ ...s, [k]: j })))
+      .catch(() => { setCO(s => ({ ...s, [k]: 'error' })); coBusy.current.delete(k); });
   }, [hdr]);
   useEffect(() => { load(); }, [load]);
   useEffect(() => { if (per !== 'today' && !R) loadR(); }, [per, R, loadR]);
@@ -398,7 +449,8 @@ export default function MarketsTab({ adminKey }: { adminKey: string }) {
     try {
       const r = await fetch('/api/admin/markets/orders', {
         method: 'POST', headers: { ...hdr, 'content-type': 'application/json' },
-        body: JSON.stringify({ market: a.x.m.market, kind: a.kind, target_id: a.targetId ?? null, from_value: a.from, to_value: a.to }),
+        body: JSON.stringify({ market: a.x.m.market, kind: a.kind, target_id: a.targetId ?? null, from_value: a.from, to_value: a.to,
+          ...(a.g ? { customer_id: a.g.cid } : {}) }),
       });
       const j = await r.json();
       if (!r.ok) { say(`✗ ${a.x.m.market}: ${j.error ?? 'not queued'}`); return; }
@@ -491,8 +543,9 @@ export default function MarketsTab({ adminKey }: { adminKey: string }) {
                 className={`w-full text-left hover:bg-white/[.025] ${open ? 'bg-[#1a2440]' : ''}`}>
                 {/* phone: ONE line per market (owner 11-21) */}
                 <div className="lg:hidden grid grid-cols-[minmax(58px,.8fr)_1fr_1fr_1fr] gap-2 items-center px-3 py-2">
-                  <span className="flex items-center gap-1.5"><b className="w-2 h-2 rounded-full flex-none" style={{ background: ST_DOT[x.st] }} /><span className="text-[16px] font-extrabold text-white">{x.m.market}</span></span>
-                  <span className="text-[15px] font-bold text-white whitespace-nowrap">{x.hasAcct ? (waitR ? '…' : ils(p.spendIls)) : '—'}</span>
+                  {/* market code + its local clock under it (owner 11-29: phone showed no market time) */}
+                  <span className="flex items-center gap-1.5"><b className="w-2 h-2 rounded-full flex-none" style={{ background: ST_DOT[x.st] }} /><span className="flex flex-col leading-none"><span className="text-[16px] font-extrabold text-white">{x.m.market}</span><span className="text-[11px] font-semibold text-[#94a0bd] mt-0.5 tabular-nums" title={`${x.m.label} local time`}>{pad(x.L.h)}:{pad(x.L.m)}</span></span></span>
+                  <span className="text-[15px] font-bold text-white whitespace-nowrap">{x.hasAcct || x.hasG ? (waitR ? '…' : <>{ils(p.spendIls)}{p.gIls ? <small className="ml-1 text-[11px] font-semibold text-violet-300">G{n0(p.gIls)}</small> : null}</>) : '—'}</span>
                   <span className={`text-[15px] font-bold whitespace-nowrap ${x.commUnset || (amzWarn && p.notIn) ? 'text-amber-400' : 'text-emerald-400'}`}>{waitR ? '…' : x.commUnset ? '% missing' : p.earnIls == null ? '—' : '≈' + ils(p.earnIls)}</span>
                   <span className={`text-[15px] font-bold whitespace-nowrap ${netCls(p.netIls)}`}>{waitR ? '…' : ilsS(p.netIls)}</span>
                 </div>
@@ -513,10 +566,12 @@ export default function MarketsTab({ adminKey }: { adminKey: string }) {
                   <span className={`justify-self-start text-[13px] font-bold px-3 py-0.5 rounded-full whitespace-nowrap ${ST_CLS[x.st]}`}>{ST_LABEL[x.st]}</span>
                   {/* Spend: the money big, budget % small (owner 11-21) */}
                   <div className="flex flex-col gap-1 min-w-0">
-                    {!x.hasAcct ? <span className="text-[13px] text-[#94a0bd] border border-dashed border-[#33416a] rounded-lg px-2 py-0.5 self-start whitespace-nowrap">no own Google Ads account</span>
+                    {!x.hasAcct && !x.hasG ? <span className="text-[13px] text-[#94a0bd] border border-dashed border-[#33416a] rounded-lg px-2 py-0.5 self-start whitespace-nowrap">no own Google Ads account</span>
                       : waitR ? <span className={sub}>loading…</span> : <>
-                        <span className="text-[19px] font-extrabold text-white whitespace-nowrap leading-tight" title={ac !== 'ILS' ? `${money(ac, p.spend)} in the account currency` : undefined}>{ils(p.spendIls)}</span>
-                        {isToday ? <><span className={sub} title={`normal by now ${pct(x.normBy)} (the white mark on the bar)`}>{pct(x.used)} of {ils(x.budgetIls)} · norm {pct(x.normBy)}</span><Bar x={x} /></>
+                        <span className="text-[19px] font-extrabold text-white whitespace-nowrap leading-tight" title={ac !== 'ILS' ? `${money(ac, p.spend)} in the account currency` : undefined}>{ils(p.spendIls)}
+                          {p.gIls ? <small className="ml-1.5 text-[12px] font-semibold text-violet-300" title="of which: this geo's campaigns in the Global account">G {ils(p.gIls)}</small> : null}</span>
+                        {!x.hasAcct ? <span className={sub}>Global account only</span>
+                        : isToday ? <><span className={sub} title={`normal by now ${pct(x.normBy)} (the white mark on the bar)`}>{pct(x.used)} of {ils(x.budgetIls)} · norm {pct(x.normBy)}</span><Bar x={x} /></>
                           : <span className={sub}>{p.nDays > 1 ? `≈${ils((p.spendIls ?? 0) / p.nDays)} a day` : dm(p.from)}</span>}
                       </>}
                   </div>
@@ -552,7 +607,8 @@ export default function MarketsTab({ adminKey }: { adminKey: string }) {
               {open && <Detail x={x} p={p} per={per} R={R} P={P}
                 orders={orders.filter(o => o.market === x.m.market)} dt={V.dt === 'camps' ? 'camps' : 'today'} setDt={t => saveV({ ...V, dt: t })}
                 steps={steps} setStep={(k, v) => setSteps(s => ({ ...s, [k]: v }))}
-                sel={sel[x.m.market] ?? null} setSel={v => setSel(s => ({ ...s, [x.m.market]: v }))} onAsk={setAsk} S={S} />}
+                sel={sel[x.m.market] ?? null} setSel={v => setSel(s => ({ ...s, [x.m.market]: v }))} onAsk={setAsk} S={S}
+                co={CO[`${p.from}|${p.to}`]} needCo={needCo} />}
             </div>
           );
         })}
@@ -604,7 +660,7 @@ const fmtVal = (a: { unit: Ask['unit'] }, ac: string | null, v: number) =>
   a.unit === 'pts' ? sp((v - 1) * 100) : a.unit === 'roas' ? roasTxt(v) : cur2(ac, v);
 
 function Confirm({ a, onNo, onYes }: { a: Ask; onNo: () => void; onYes: () => void }) {
-  const ac = a.x.m.acct_currency;
+  const ac = a.g ? a.g.cur : a.x.m.acct_currency;
   useEffect(() => { const k = (e: KeyboardEvent) => { if (e.key === 'Escape') onNo(); }; document.addEventListener('keydown', k); return () => document.removeEventListener('keydown', k); }, [onNo]);
   const dd = 'm-0', dt = 'text-[#94a0bd]';
   const when = a.kind === 'budget' ? 'from now, today and the next days, until changed again'
@@ -617,11 +673,13 @@ function Confirm({ a, onNo, onYes }: { a: Ask; onNo: () => void; onYes: () => vo
           {a.kind === 'budget' ? money(ac, a.from) : fmtVal(a, ac, a.from)} <span className="text-xl text-[#94a0bd]">→</span> {a.kind === 'budget' ? money(ac, a.to) : fmtVal(a, ac, a.to)}
         </div>
         <dl className="m-0 grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-sm">
-          {a.kind === 'seasonality'
+          {a.kind === 'seasonality' && a.g
+            ? <><dt className={dt}>What</dt><dd className={dd}>the {a.x.m.market} seasonality in the Global account: it covers only its <b>{a.g.camps.length} {a.x.m.market} campaign{a.g.camps.length > 1 ? 's' : ''}</b> ({a.g.camps.join(' · ')}). Other geos are not touched.</dd></>
+            : a.kind === 'seasonality'
             ? <><dt className={dt}>What</dt><dd className={dd}>the account&apos;s one active seasonality adjustment; nothing is created or deleted</dd></>
             : a.moves ? <><dt className={dt}>Strategy</dt><dd className={dd}>{a.name}</dd><dt className={dt}>Moves</dt><dd className={dd}><b>{a.moves.length} campaign{a.moves.length > 1 ? 's' : ''}</b>: {a.moves.join(' · ')}</dd></>
             : <><dt className={dt}>Campaign</dt><dd className={dd}>{a.name} (only this one)</dd></>}
-          <dt className={dt}>Account</dt><dd className={dd}>{a.x.m.customer_id} · {a.x.m.label}</dd>
+          <dt className={dt}>Account</dt><dd className={dd}>{a.g ? `${a.g.cid} · Global account (${a.x.m.market} campaigns)` : `${a.x.m.customer_id} · ${a.x.m.label}`}</dd>
           <dt className={dt}>When</dt><dd className={dd}>{when}</dd>
           <dt className={dt}>Safety</dt><dd className={dd}>stops if the value or bidding type changed since you looked, or if the step is over the limit</dd>
           <dt className={dt}>Check</dt><dd className={dd}>read back from Google Ads and shown in the orders list</dd>
@@ -664,11 +722,29 @@ const r2 = (v: number) => Math.round(v * 100) / 100;
 const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
 const dCls = (d: number) => (d > 0 ? 'text-emerald-400' : d < 0 ? 'text-red-400' : 'text-[#94a0bd]');
 
-function Detail({ x, p, per, R, P, orders, dt, setDt, steps, setStep, sel, setSel, onAsk, S }: {
+function Detail({ x, p, per, R, P, orders, dt, setDt, steps, setStep, sel, setSel, onAsk, S, co, needCo }: {
   x: D; p: PV; per: Per; R: Range | null; P: Pulse; orders: Order[]; dt: string; setDt: (t: string) => void;
   steps: Record<string, number>; setStep: (k: string, v: number) => void; sel: string | null; setSel: (v: string | null) => void;
-  onAsk: (a: Ask) => void; S: (k: string, d: number) => number;
+  onAsk: (a: Ask) => void; S: (k: string, d: number) => number; co?: COState; needCo: (from: string, to: string) => void;
 }) {
+  useEffect(() => { if (dt === 'camps') needCo(p.from, p.to); }, [dt, p.from, p.to, needCo]);
+  const coD = co && typeof co === 'object' ? co : null;
+  const coOf = (id: string) => coD?.campaigns.find(c => c.campaign_id === id) ?? null;
+  const HATCH = { backgroundImage: 'repeating-linear-gradient(135deg, rgba(148,160,189,.18) 0 4px, transparent 4px 8px)' };
+  const COTIP = 'Amazon orders in ₪ (Amazon report date). Exact = only this campaign\'s visitors could have placed the order (our own click log, not Amazon data). '
+    + 'Up to = Exact + every order where this campaign was one of several possible campaigns. Up to values overlap between campaigns: never add them up.';
+  const amzCell = (id: string) => {
+    if (co === undefined || co === 'loading') return <span className="text-[#94a0bd]">…</span>;
+    const r = co === 'error' ? null : coOf(id);
+    if (!r || r.upto <= 0) return <span className="text-[#94a0bd]">—</span>;
+    return (
+      <span className="inline-flex items-baseline gap-1 whitespace-nowrap"
+        title={`Exact ${ils(r.exact)} (${r.exact_items} item${r.exact_items === 1 ? '' : 's'}) · Up to ${ils(r.upto)} (+${r.upto_only_items} shared item${r.upto_only_items === 1 ? '' : 's'}). ${COTIP}`}>
+        <b className={r.exact > 0 ? 'text-emerald-300' : 'text-[#94a0bd]'}>{ils(r.exact)}</b>
+        {r.upto > r.exact && <span className="rounded px-1 text-[#c3cbe0]" style={HATCH}>– {ils(r.upto)}</span>}
+      </span>
+    );
+  };
   const ac = x.m.acct_currency, mk = x.m.market;
   const st = (k: string) => steps[`${mk}:${k}`] ?? 0;
   const set = (k: string, v: number) => setStep(`${mk}:${k}`, r2(v));
@@ -676,7 +752,7 @@ function Detail({ x, p, per, R, P, orders, dt, setDt, steps, setStep, sel, setSe
   const stratOf = (id: string | null) => x.strategies.find(s => s.strategy_id === id) ?? null;
   const usedBy = (id: string) => x.campaigns.filter(c => c.strategy_id === id).map(c => c.name ?? c.campaign_id);
   // owner 11-21: two tabs — the period view (always first, default) and Campaigns; the Money tab is folded into the first
-  const tabs: [string, string][] = [['today', PER_LABEL[per]], ['camps', `Campaigns${x.campaigns.length ? ` (${x.campaigns.length})` : ''}`]];
+  const tabs: [string, string][] = [['today', PER_LABEL[per]], ['camps', `Campaigns${x.campaigns.length + x.gCamps.length ? ` (${x.campaigns.length}${x.gCamps.length ? ` + ${x.gCamps.length} G` : ''})` : ''}`]];
   const [campF, setCampF] = useState<string>('all');
 
   const isH0 = per === 'today' || per === 'yday', ilNow = localNow(IL), waitR = per !== 'today' && !R;
@@ -741,28 +817,43 @@ function Detail({ x, p, per, R, P, orders, dt, setDt, steps, setStep, sel, setSe
   const B = 'border-l border-[#33416a]';
 
   // ── seasonality (owner 11-21: first in the period tab, also kept in Bids & budgets)
-  const seasNow = x.m.seasonality, sd = st('seas'), nowPts = Math.round(((seasNow ?? 1) - 1) * 1000) / 10;
   // owner 11-27: Google Ads' own range −90 … +999 % (rows set by Manager 6.10; these are only the fallbacks)
   const sRange = S('seas_step_range_pts', 1089), sCap = S('seas_cap_pts', 999), sFloor = S('seas_floor_pts', -90);
+  // one box per account: the market's own account, and (owner 11-28) the Global account's adjustment for THIS geo only.
   // owner 11-15: targets are WHOLE percents; only a step that lands on 0 stops at ±0.1 (Google Ads takes no exact 0%).
-  const seasStep = (d: number) => {
-    const cur = nowPts + sd;
-    let t = Math.round(cur + d);
-    if (t === 0) t = d > 0 ? 0.1 : -0.1;
-    t = clamp(t, Math.max(nowPts - sRange, sFloor), Math.min(nowPts + sRange, sCap));
-    set('seas', r2(t - nowPts));
+  const seasBox = (o: { k: string; label: string; seasNow: number | null; note?: React.ReactNode; g?: Ask['g'] }) => {
+    const sd = st(o.k), nowPts = Math.round(((o.seasNow ?? 1) - 1) * 1000) / 10;
+    const seasStep = (d: number) => {
+      let t = Math.round(nowPts + sd + d);
+      if (t === 0) t = d > 0 ? 0.1 : -0.1;
+      t = clamp(t, Math.max(nowPts - sRange, sFloor), Math.min(nowPts + sRange, sCap));
+      set(o.k, r2(t - nowPts));
+    };
+    const sdShown = sd === 0 ? 0 : (nowPts + sd) - Math.round(nowPts);
+    // owner 11-22: compact — the label sits right next to the stepper (not at the far side)
+    return (
+      <div className={`bg-[#121a2e] border rounded-xl p-2.5 flex flex-wrap gap-x-5 gap-y-2.5 items-center ${o.g ? 'border-violet-400/40' : 'border-[#24304d]'}`}>
+        <div className="flex flex-col min-w-0"><K>{o.label}</K><b className="text-[22px] font-extrabold text-white leading-tight">{o.seasNow == null ? 'none active' : sp(nowPts)}</b>
+          {o.seasNow != null && <span className="text-[12px] text-[#94a0bd]">range {sp(Math.max(nowPts - sRange, sFloor))} … {sp(Math.min(nowPts + sRange, sCap))}</span>}
+          {o.note && <span className="text-[12px] text-[#94a0bd] max-w-[280px]">{o.note}</span>}</div>
+        {o.seasNow != null && <div className="w-full max-w-[460px]"><Stepper steps={[[-25, '−25'], [-5, '−5'], [-1, '−1'], [1, '+1'], [5, '+5'], [25, '+25']]} value={sd === 0 ? '±0' : sp(sdShown)} small={`new ${sp(nowPts + sd)}`} cls={dCls(sd)}
+          onStep={seasStep}
+          apply={sd ? `Apply ${o.g ? `${mk} seasonality in Global` : 'seasonality'} ${sp(nowPts)} → ${sp(nowPts + sd)}` : null}
+          onApply={() => onAsk({ x, kind: 'seasonality', from: o.seasNow as number, to: Math.round((1 + (nowPts + sd) / 100) * 1000) / 1000, unit: 'pts',
+            title: o.g ? 'Seasonality · Global, this geo' : 'Seasonality', key: `${mk}:${o.k}`, g: o.g })} /></div>}
+      </div>
+    );
   };
-  const sdShown = sd === 0 ? 0 : (nowPts + sd) - Math.round(nowPts);
-  // owner 11-22: compact — the label sits right next to the stepper (not at the far side)
-  const seasStrip = x.hasAcct && (
-    <div className="bg-[#121a2e] border border-[#24304d] rounded-xl p-2.5 flex flex-wrap gap-x-5 gap-y-2.5 items-center">
-      <div className="flex flex-col min-w-0"><K>Account seasonality</K><b className="text-[22px] font-extrabold text-white leading-tight">{seasNow == null ? 'none active' : sp(nowPts)}</b>
-        {seasNow != null && <span className="text-[12px] text-[#94a0bd]">range {sp(Math.max(nowPts - sRange, sFloor))} … {sp(Math.min(nowPts + sRange, sCap))}</span>}</div>
-      {seasNow != null && <div className="w-full max-w-[460px]"><Stepper steps={[[-25, '−25'], [-5, '−5'], [-1, '−1'], [1, '+1'], [5, '+5'], [25, '+25']]} value={sd === 0 ? '±0' : sp(sdShown)} small={`new ${sp(nowPts + sd)}`} cls={dCls(sd)}
-        onStep={seasStep}
-        apply={sd ? `Apply seasonality ${sp(nowPts)} → ${sp(nowPts + sd)}` : null}
-        onApply={() => onAsk({ x, kind: 'seasonality', from: seasNow, to: Math.round((1 + (nowPts + sd) / 100) * 1000) / 1000, unit: 'pts', title: 'Seasonality', key: `${mk}:seas` })} /></div>}
-    </div>
+  // Global, this geo: its own adjustment when one exists; until then the account-wide one is what applies (start from it)
+  const gS = x.gSeas, gBase = gS?.seasonality ?? gS?.account_seasonality ?? null;
+  const gTag = x.gAcc ? { cid: x.gAcc.customer_id, cur: x.gAcc.currency, camps: x.gCamps.map(c => c.name ?? c.campaign_id) } : undefined;
+  const seasStrip = (
+    <>
+      {x.hasAcct && seasBox({ k: 'seas', label: 'Account seasonality', seasNow: x.m.seasonality })}
+      {x.hasG && gTag && seasBox({ k: 'gseas', label: `Global · ${mk} only`, seasNow: gBase, g: gTag,
+        note: gS?.seasonality != null ? `${x.gCamps.length} ${mk} campaign${x.gCamps.length > 1 ? 's' : ''} in the Global account`
+          : <>No {mk} adjustment yet: the Global account-wide one ({gS?.account_seasonality != null ? sp(Math.round((gS.account_seasonality - 1) * 1000) / 10) : 'none'}) applies. Apply creates the {mk} one for its {x.gCamps.length} campaign{x.gCamps.length > 1 ? 's' : ''}.</> })}
+    </>
   );
 
   const periodTab = (
@@ -901,11 +992,13 @@ function Detail({ x, p, per, R, P, orders, dt, setDt, steps, setStep, sel, setSe
     const uses = usedBy(s.strategy_id);
     return <span className="text-[13px] text-[#94a0bd]">Shared strategy <b className="text-violet-300">{s.name}</b>: a change moves <b className="text-[#e8edf7]">{uses.length} campaign{uses.length > 1 ? 's' : ''}</b> — {uses.join(' · ') || '—'}.</span>;
   };
-  const campEditor = (c: Camp) => {
+  // g = a campaign of the Global account (owner 11-28): its currency, and the order carries the Global account id
+  const campEditor = (c: Camp, g?: Ask['g']) => {
+    const ac = g ? g.cur : x.m.acct_currency;
     const b = num(c.budget_amount, 0), bk = `bud:${c.campaign_id}`, bd = st(bk);
     const tk = `tgt:${c.campaign_id}`, tdv = st(tk), t0 = num(c.bid_target, 0);
     const isR = ROAS_TYPES.includes(c.bid_type ?? ''), isC = CPA_TYPES.includes(c.bid_type ?? '');
-    const s = stratOf(c.strategy_id);
+    const s = g ? null : stratOf(c.strategy_id);
     const budgetCard = (
       <div key="b" className={CARD}>
         <span className={SUB}>Daily budget · {ac}</span>
@@ -914,7 +1007,7 @@ function Detail({ x, p, per, R, P, orders, dt, setDt, steps, setStep, sel, setSe
             small={`${money(ac, b)} → ${money(ac, b + bd)}`} cls={dCls(bd)}
             onStep={d => set(bk, clamp(bd + d, S('budget_min_amount', 1) - b, (S('budget_max_factor', 3) - 1) * b))}
             apply={bd ? `Apply budget ${money(ac, b)} → ${money(ac, b + bd)}` : null}
-            onApply={() => onAsk({ x, kind: 'budget', from: b, to: r2(b + bd), targetId: c.campaign_id, name: c.name ?? '', unit: 'money', title: 'Daily budget', key: `${mk}:${bk}` })} />}
+            onApply={() => onAsk({ x, kind: 'budget', from: b, to: r2(b + bd), targetId: c.campaign_id, name: c.name ?? '', unit: 'money', title: 'Daily budget', key: `${mk}:${bk}`, g })} />}
       </div>
     );
     const ownCard = (
@@ -924,21 +1017,21 @@ function Detail({ x, p, per, R, P, orders, dt, setDt, steps, setStep, sel, setSe
           <Stepper steps={CENTS} value={tdv === 0 ? '±0' : (tdv > 0 ? '+' : '−') + cur2(ac, Math.abs(tdv))} small={`${cur2(ac, t0)} → ${cur2(ac, t0 + tdv)}`} cls={dCls(tdv)}
             onStep={d => set(tk, clamp(tdv + d, Math.max(minB - t0, -pctLim * t0), pctLim * t0))}
             apply={tdv ? `Apply tCPA ${cur2(ac, t0)} → ${cur2(ac, t0 + tdv)}` : null}
-            onApply={() => onAsk({ x, kind: 'campaign_target', from: t0, to: r2(t0 + tdv), targetId: c.campaign_id, name: c.name ?? '', unit: 'money', title: 'tCPA (bid target)', key: `${mk}:${tk}` })} />
+            onApply={() => onAsk({ x, kind: 'campaign_target', from: t0, to: r2(t0 + tdv), targetId: c.campaign_id, name: c.name ?? '', unit: 'money', title: 'tCPA (bid target)', key: `${mk}:${tk}`, g })} />
         </> : isR && c.bid_target != null ? <>
           <span className={SUB}>Bid target · tROAS</span>
           <Stepper steps={PTS} value={tdv === 0 ? '±0' : (tdv > 0 ? '+' : '−') + Math.round(Math.abs(tdv) * 100) + ' pts'} small={`${roasTxt(t0)} → ${roasTxt(t0 + tdv)}`} cls={dCls(tdv)}
             onStep={d => set(tk, clamp(tdv + d, Math.max(minR - t0, -ptsLim), ptsLim))}
             apply={tdv ? `Apply tROAS ${roasTxt(t0)} → ${roasTxt(t0 + tdv)}` : null}
-            onApply={() => onAsk({ x, kind: 'campaign_target', from: t0, to: r2(t0 + tdv), targetId: c.campaign_id, name: c.name ?? '', unit: 'roas', title: 'tROAS (bid target)', key: `${mk}:${tk}` })} />
+            onApply={() => onAsk({ x, kind: 'campaign_target', from: t0, to: r2(t0 + tdv), targetId: c.campaign_id, name: c.name ?? '', unit: 'roas', title: 'tROAS (bid target)', key: `${mk}:${tk}`, g })} />
         </> : <><span className={SUB}>Bid target</span><span className="text-[13px] text-[#94a0bd]">{c.bid_type === 'TARGET_SPEND' ? 'Maximize clicks: no target to change.' : 'No target the panel can change.'}</span></>}
       </div>
     );
     const cards = s ? [budgetCard, ...stratCards(s)] : [budgetCard, ownCard];
     return (
       <div className="flex flex-col gap-2.5 min-w-0">
-        <button type="button" onClick={() => { setCampF(c.campaign_id); setDt('today'); }} className="self-start text-[13px] font-bold text-blue-400">
-          See this campaign by day ({PER_LABEL[per].toLowerCase()}) ›</button>
+        {!g && <button type="button" onClick={() => { setCampF(c.campaign_id); setDt('today'); }} className="self-start text-[13px] font-bold text-blue-400">
+          See this campaign by day ({PER_LABEL[per].toLowerCase()}) ›</button>}
         <div className={`grid gap-3 ${cards.length === 3 ? 'lg:grid-cols-3' : 'md:grid-cols-2'}`}>{cards}</div>
         {s && sharedNote(s)}
       </div>
@@ -949,10 +1042,10 @@ function Detail({ x, p, per, R, P, orders, dt, setDt, steps, setStep, sel, setSe
     if (s) return s.target_kind === 'tcpa' ? 'tCPA' : 'tROAS';
     return CPA_TYPES.includes(c.bid_type ?? '') ? 'tCPA' : ROAS_TYPES.includes(c.bid_type ?? '') ? 'tROAS' : c.bid_type === 'TARGET_SPEND' ? 'Max clicks' : (c.bid_type ?? '—').toLowerCase().replace(/_/g, ' ');
   };
-  const targetLabel = (c: Camp) => {
+  const targetLabel = (c: Camp, cur: string | null = ac) => {
     const s = stratOf(c.strategy_id);
-    if (s) return s.target_kind === 'troas' ? roasTxt(s.target_value) : cur2(ac, s.target_value);
-    return c.bid_target == null ? '—' : ROAS_TYPES.includes(c.bid_type ?? '') ? roasTxt(c.bid_target) : cur2(ac, c.bid_target);
+    if (s) return s.target_kind === 'troas' ? roasTxt(s.target_value) : cur2(cur, s.target_value);
+    return c.bid_target == null ? '—' : ROAS_TYPES.includes(c.bid_type ?? '') ? roasTxt(c.bid_target) : cur2(cur, c.bid_target);
   };
   const stateTxt = (o: Order) => o.status === 'queued' ? 'Sending…' : o.status === 'running' ? 'Working…' : o.status === 'done' ? '✓ Done' : o.status === 'expired' ? '✗ Expired' : '✗ Not applied';
   const stateCls = (o: Order) => o.status === 'done' ? 'text-emerald-400' : o.status === 'queued' || o.status === 'running' ? 'text-blue-400' : 'text-red-400';
@@ -961,22 +1054,27 @@ function Detail({ x, p, per, R, P, orders, dt, setDt, steps, setStep, sel, setSe
   const oWhat = (o: Order) => o.kind === 'seasonality' ? 'seasonality' : o.kind === 'budget' ? `${o.target_name} · budget`
     : o.kind === 'campaign_target' ? `${o.target_name} · target` : o.kind === 'strategy_target' ? `${o.target_name} · shared target` : `${o.target_name} · max CPC`;
 
-  // campaign rows = enabled campaigns (can be changed) + any campaign that has numbers in the period
+  // campaign rows = enabled campaigns (can be changed) + any campaign that has numbers in the period.
+  // owner 11-28: the same list twice — the market's own account, then its geo's campaigns in the Global account (g).
   type CRow = { id: string; name: string; c: Camp | null; cost: number; clicks: number; conv: number };
+  const campList = (src: Camp[], days: CampDay[], g?: Ask['g']) => {
+  const ac = g ? g.cur : x.m.acct_currency, fxAcc = g ? x.gFx : x.fxAcc, acctLbl = g ? `Global · ${mk}` : 'Account';
+  const stratOfL = (id: string | null) => (g ? null : stratOf(id));
   const cmap = new Map<string, CRow>();
-  x.campaigns.forEach(c => cmap.set(c.campaign_id, { id: c.campaign_id, name: c.name ?? c.campaign_id, c, cost: 0, clicks: 0, conv: 0 }));
-  cdays.forEach(d => { const r = cmap.get(d.campaign_id) ?? { id: d.campaign_id, name: d.name ?? d.campaign_id, c: null, cost: 0, clicks: 0, conv: 0 };
+  src.forEach(c => cmap.set(c.campaign_id, { id: c.campaign_id, name: c.name ?? c.campaign_id, c, cost: 0, clicks: 0, conv: 0 }));
+  days.forEach(d => { const r = cmap.get(d.campaign_id) ?? { id: d.campaign_id, name: d.name ?? d.campaign_id, c: null, cost: 0, clicks: 0, conv: 0 };
     r.cost += num(d.cost, 0); r.clicks += num(d.clicks, 0); r.conv += num(d.conv, 0); cmap.set(d.campaign_id, r); });
   const crows = Array.from(cmap.values()).filter(r => r.c || r.cost > 0 || r.clicks > 0).sort((a, b) => b.cost - a.cost || (b.c ? 1 : 0) - (a.c ? 1 : 0));
   const ctot = crows.reduce((a, r) => ({ cost: a.cost + r.cost, clicks: a.clicks + r.clicks, conv: a.conv + r.conv }), { cost: 0, clicks: 0, conv: 0 });
   const ctd = 'px-2.5 py-2 text-center whitespace-nowrap border-t border-[#24304d]';
   const cth = 'px-2.5 py-2 text-center align-middle whitespace-nowrap text-[#94a0bd] text-[12px] uppercase tracking-wide font-bold bg-[#1a2440]';
-  const COLS = 11;
+  const COLS = 12;
+  const exactSum = coD ? crows.reduce((a, r) => a + (coOf(r.id)?.exact ?? 0), 0) : null;   // Exact values never overlap → may add
   const campCards = (
     <div className="lg:hidden flex flex-col gap-2">
       {waitR && <span className="text-[13px] text-[#94a0bd]">Loading…</span>}
       {!waitR && crows.map(r => {
-        const open = sel === `c:${r.id}`, c = r.c, sh = c ? stratOf(c.strategy_id) : null;
+        const open = sel === `c:${r.id}`, c = r.c, sh = c ? stratOfL(c.strategy_id) : null;
         const cell = (k: string, v: React.ReactNode, cls = 'text-white') => (
           <span className="flex flex-col min-w-0"><span className="text-[11px] font-semibold uppercase tracking-wide text-[#94a0bd] truncate">{k}</span><b className={`text-[15px] truncate ${cls}`}>{v}</b></span>);
         return (
@@ -986,14 +1084,15 @@ function Detail({ x, p, per, R, P, orders, dt, setDt, steps, setStep, sel, setSe
               <span className="grid grid-cols-3 gap-x-2 gap-y-1.5">
                 {cell('Spend', ils(toIls(r.cost, fxAcc)))}{cell('Clickouts', n1(r.conv))}{cell('Cost/CO', cur2(ac, ratio(r.cost, r.conv)))}
                 {cell('Budget', c ? money(ac, num(c.budget_amount, 0)) : '—')}{cell('CPC', cur2(ac, ratio(r.cost, r.clicks)))}
-                {cell(c ? bidType(c) + (sh ? ' · shared' : '') : 'Bid', c ? targetLabel(c) : '—', sh ? 'text-violet-300' : 'text-white')}
+                {cell(c ? bidType(c) + (sh ? ' · shared' : '') : 'Bid', c ? targetLabel(c, ac) : '—', sh ? 'text-violet-300' : 'text-white')}
               </span>
+              <span className="flex items-baseline gap-2 text-[13px]"><span className="text-[11px] font-semibold uppercase tracking-wide text-[#94a0bd]">Amazon · exact – up to</span>{amzCell(r.id)}</span>
             </button>
-            {open && c && <div className="border-t border-[#33416a] p-2 min-w-0">{campEditor(c)}</div>}
+            {open && c && <div className="border-t border-[#33416a] p-2 min-w-0">{campEditor(c, g)}</div>}
           </div>
         );
       })}
-      {!waitR && crows.length > 0 && <span className="text-[13px] text-[#c3cbe0]">Account: spend <b className="text-white">{ils(toIls(ctot.cost, fxAcc))}</b> · clickouts {n1(ctot.conv)} · cost/CO {cur2(ac, ratio(ctot.cost, ctot.conv))}</span>}
+      {!waitR && crows.length > 0 && <span className="text-[13px] text-[#c3cbe0]">{acctLbl}: spend <b className="text-white">{ils(toIls(ctot.cost, fxAcc))}</b> · clickouts {n1(ctot.conv)} · cost/CO {cur2(ac, ratio(ctot.cost, ctot.conv))}</span>}
     </div>
   );
   const campTable = (
@@ -1001,14 +1100,16 @@ function Detail({ x, p, per, R, P, orders, dt, setDt, steps, setStep, sel, setSe
       <table className="w-full min-w-[1020px] text-[16px] border-separate border-spacing-0">
         <thead><tr>
           <th className={`${cth} !text-left rounded-tl-xl`}>Campaign · {PER_LABEL[per].toLowerCase()}</th><th className={cth}>Budget / day</th>
-          <th className={`${cth} text-white`}>Spend ₪</th><th className={cth}>Clickouts</th><th className={cth}>Cost / clickout</th>
+          <th className={`${cth} text-white`}>Spend ₪</th>
+          <th className={`${cth} cursor-help`} title={COTIP}>Amazon ₪ <span className="normal-case">exact – up to</span> ⓘ</th>
+          <th className={cth}>Clickouts</th><th className={cth}>Cost / clickout</th>
           <th className={cth}>Clicks</th><th className={cth}>Avg. CPC</th><th className={cth}>Clickout rate</th>
           <th className={cth}>Bidding</th><th className={cth}>Target</th><th className={`${cth} rounded-tr-xl`} />
         </tr></thead>
         <tbody>
           {waitR && <tr><td colSpan={COLS} className={`${ctd} text-[#94a0bd]`}>Loading…</td></tr>}
           {!waitR && crows.map((r, ri) => {
-            const open = sel === `c:${r.id}`, c = r.c, sh = c ? stratOf(c.strategy_id) : null;
+            const open = sel === `c:${r.id}`, c = r.c, sh = c ? stratOfL(c.strategy_id) : null;
             return (
               <Fragment key={r.id}>
                 <tr onClick={() => c && setSel(open ? null : `c:${r.id}`)} aria-expanded={c ? open : undefined}
@@ -1016,40 +1117,115 @@ function Detail({ x, p, per, R, P, orders, dt, setDt, steps, setStep, sel, setSe
                   <td className={`${ctd} !text-left font-semibold max-w-[300px] truncate`} title={r.name}>{r.name}{!c && <small className="ml-1.5 text-[12px] text-[#94a0bd]">not enabled</small>}</td>
                   <td className={ctd}>{c ? money(ac, num(c.budget_amount, 0)) : '—'}</td>
                   <td className={`${ctd} font-bold text-white`}>{ils(toIls(r.cost, fxAcc))}</td>
+                  <td className={ctd}>{amzCell(r.id)}</td>
                   <td className={ctd}>{n1(r.conv)}</td>
                   <td className={`${ctd} bg-blue-500/5`}>{cur2(ac, ratio(r.cost, r.conv))}</td>
                   <td className={ctd}>{n0(r.clicks)}</td>
                   <td className={`${ctd} bg-blue-500/5`}>{cur2(ac, ratio(r.cost, r.clicks))}</td>
                   <td className={`${ctd} bg-blue-500/5`}>{pct(ratio(r.conv, r.clicks))}</td>
                   <td className={ctd}>{c ? bidType(c) : '—'}</td>
-                  <td className={ctd}>{c ? <span className="flex flex-col leading-tight"><b className="text-white">{targetLabel(c)}</b>
+                  <td className={ctd}>{c ? <span className="flex flex-col leading-tight"><b className="text-white">{targetLabel(c, ac)}</b>
                     {sh && <small className="text-[12px] text-violet-300">shared · {usedBy(sh.strategy_id).length} campaigns</small>}</span> : '—'}</td>
                   <td className={`${ctd} text-lg ${open ? 'text-white' : 'text-[#94a0bd]'}`}>{c ? <span className={`inline-block transition-transform ${open ? 'rotate-90' : ''}`}>›</span> : ''}</td>
                 </tr>
-                {open && c && <tr><td colSpan={COLS} className="bg-[#0f1730] border-t border-[#33416a] p-3">{campEditor(c)}</td></tr>}
+                {open && c && <tr><td colSpan={COLS} className="bg-[#0f1730] border-t border-[#33416a] p-3">{campEditor(c, g)}</td></tr>}
               </Fragment>
             );
           })}
           {!waitR && !crows.length && <tr><td colSpan={COLS} className={`${ctd} text-[#94a0bd]`}>Campaign list appears after the next job run.</td></tr>}
         </tbody>
         {!waitR && crows.length > 0 && <tfoot><tr className="font-bold text-white bg-[#1a2440]">
-          <td className={ctd}>Account</td><td className={ctd}>{money(ac, x.campaigns.reduce((a, c) => a + num(c.budget_amount, 0), 0))}</td>
-          <td className={ctd}>{ils(toIls(ctot.cost, fxAcc))}</td><td className={ctd}>{n1(ctot.conv)}</td><td className={ctd}>{cur2(ac, ratio(ctot.cost, ctot.conv))}</td>
+          <td className={ctd}>{acctLbl}</td><td className={ctd}>{money(ac, src.reduce((a, c) => a + num(c.budget_amount, 0), 0))}</td>
+          <td className={ctd}>{ils(toIls(ctot.cost, fxAcc))}</td>
+          <td className={ctd} title="Sum of Exact only. Up to values overlap and are never added.">{exactSum == null ? '…' : <>{ils(exactSum)} <small className="text-[12px] font-semibold text-[#94a0bd]">exact</small></>}</td>
+          <td className={ctd}>{n1(ctot.conv)}</td><td className={ctd}>{cur2(ac, ratio(ctot.cost, ctot.conv))}</td>
           <td className={ctd}>{n0(ctot.clicks)}</td><td className={ctd}>{cur2(ac, ratio(ctot.cost, ctot.clicks))}</td><td className={ctd}>{pct(ratio(ctot.conv, ctot.clicks))}</td>
           <td className={ctd} colSpan={3} />
         </tr></tfoot>}
       </table>
     </div>
   );
+  return <>{campCards}{campTable}</>;
+  };
+  // Global campaign days: today from the live read, other periods from the range read (Global account day)
+  const gDays = !x.hasG ? [] : cdSrc.filter(c => x.gIds.includes(c.customer_id) && c.market === mk && c.local_date >= p.from && c.local_date <= p.to);
+  const gHead = x.hasG && x.gAcc && (
+    <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1 pt-1">
+      <h3 className="m-0 text-[15px] font-bold text-white">Global account · {mk} campaigns</h3>
+      <span className="text-[12px] font-semibold text-violet-300 border border-violet-400/40 rounded-full px-2">{x.gAcc.customer_id.replace(/(\d{3})(\d{3})(\d{4})/, '$1-$2-$3')} · {x.gAcc.currency}</span>
+      <span className="text-[13px] text-[#94a0bd]">its own seasonality, budgets and bids · counted in this market&apos;s spend and net</span>
+    </div>
+  );
+  const ownHead = (
+    <h3 className="m-0 text-[15px] font-bold text-white">Main account · {mk}{x.m.customer_id ? <span className="ml-2 text-[12px] font-semibold text-[#94a0bd]">{x.m.customer_id.replace(/(\d{3})(\d{3})(\d{4})/, '$1-$2-$3')} · {ac}</span> : null}</h3>
+  );
 
-  const campsTab = !x.hasAcct ? (
-    <p className="text-[14px] text-[#94a0bd] m-0">No own Google Ads account yet. When an account named like the others (e.g. <b>thewinnerS.ae {mk}</b>) appears under the manager account, this market links itself and its campaigns, budgets and bids appear here. No code change.</p>
-  ) : (
+  // MP2 12-15: the market's Amazon orders by campaign link: Exact total, one grey Not linked row (never spread over campaigns),
+  // and a folded line for campaigns with Amazon orders that are not in the lists above (paused / other).
+  const coM = coD?.markets.find(m => m.market === mk) ?? null;
+  const shownIds = new Set([...x.campaigns, ...x.gCamps].map(c => c.campaign_id)
+    .concat([...cdays, ...gDays].filter(d => num(d.cost, 0) > 0 || num(d.clicks, 0) > 0).map(d => d.campaign_id)));
+  // a campaign belongs here when it is this market's own, or a Global-account campaign whose orders came on this market's tags
+  const isMine = (c: COCamp) => c.campaign_market === mk || (c.campaign_market === 'GLOBAL' && c.tag_markets.includes(mk));
+  const otherCamps = (coD?.campaigns ?? []).filter(c => isMine(c) && !shownIds.has(c.campaign_id) && c.upto > 0);
+  // owner 12-15: until the job reads the Global account (plan G1), its campaigns that brought this market's Amazon orders
+  // still show in their own "Global account" section — same place the full Global table will take.
+  const gPending = !x.hasG ? otherCamps.filter(c => c.campaign_market === 'GLOBAL') : [];
+  const gPendingBox = gPending.length > 0 && (
+    <div className="flex flex-col gap-2 border-t border-violet-400/30 pt-3 mt-1">
+      <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+        <h3 className="m-0 text-[15px] font-bold text-white">Global account · {mk} campaigns</h3>
+        <span className="text-[12px] font-semibold text-violet-300 border border-violet-400/40 rounded-full px-2">412-627-9039</span>
+        <span className="text-[13px] text-[#94a0bd]">spend, clicks, budget and bid controls come here next</span>
+      </div>
+      <div className="bg-[#121a2e] border border-[#24304d] rounded-xl overflow-x-auto">
+        <table className="w-full text-[16px] border-separate border-spacing-0">
+          <thead><tr>
+            <th className="px-3 py-2 text-left text-[#94a0bd] text-[12px] uppercase tracking-wide font-bold bg-[#1a2440] rounded-tl-xl">Campaign · {PER_LABEL[per].toLowerCase()}</th>
+            <th className="px-3 py-2 text-left text-[#94a0bd] text-[12px] uppercase tracking-wide font-bold bg-[#1a2440] rounded-tr-xl cursor-help" title={COTIP}>Amazon ₪ <span className="normal-case">exact – up to</span> ⓘ</th>
+          </tr></thead>
+          <tbody>
+            {gPending.map((c, i) => (
+              <tr key={c.campaign_id} className={i % 2 ? 'bg-[#172140]' : ''}>
+                <td className="px-3 py-2 border-t border-[#24304d] font-semibold max-w-[380px] truncate" title={c.campaign_name ?? c.campaign_id}>{c.campaign_name ?? c.campaign_id}</td>
+                <td className="px-3 py-2 border-t border-[#24304d]">{amzCell(c.campaign_id)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  );
+  const amzBox = (
+    <div className={CARD}>
+      <div className="flex flex-wrap gap-x-3 items-baseline">
+        <h3 className="m-0 text-[15px] font-bold text-white">Amazon orders by campaign</h3>
+        <span className="text-[13px] text-[#94a0bd]">{PER_LABEL[per].toLowerCase()} · ₪ · Amazon report date{coD?.clamped ? ` · from ${coD.earliest.slice(5)} (campaign ids start there)` : ''}</span>
+      </div>
+      {co === undefined || co === 'loading' ? <span className="text-[13px] text-[#94a0bd]">Loading…</span>
+        : co === 'error' ? <span className="text-[13px] text-red-400">Not available right now.</span>
+        : !coM ? <span className="text-[13px] text-[#94a0bd]">No Amazon orders in this period.</span>
+        : <>
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-sm">
+            <span className="flex flex-col"><small className="text-[11px] font-semibold uppercase tracking-wide text-[#94a0bd]">All orders</small><b className="text-white text-[17px]">{ils(coM.total)}</b></span>
+            <span className="flex flex-col" title="Orders whose visitor pool held only one campaign (our click log)."><small className="text-[11px] font-semibold uppercase tracking-wide text-[#94a0bd]">Exact to one campaign</small><b className="text-emerald-300 text-[17px]">{ils(coM.exact)}</b></span>
+            <span className="flex flex-col rounded px-1" style={HATCH} title="Orders shared by 2+ possible campaigns: each of them shows it in its Up to."><small className="text-[11px] font-semibold uppercase tracking-wide text-[#94a0bd]">Shared (in Up to)</small><b className="text-[#c3cbe0] text-[17px]">{ils(coM.upto_only)}</b></span>
+            <span className="flex flex-col rounded px-1 bg-white/[.04]"><small className="text-[11px] font-semibold uppercase tracking-wide text-[#94a0bd]">Not linked</small><b className="text-[#94a0bd] text-[17px]">{ils(coM.not_linked)}</b></span>
+          </div>
+          <span className="text-[13px] text-[#94a0bd] bg-white/[.03] rounded-lg px-2.5 py-1.5">
+            <b className="text-[#c3cbe0]">Not linked {ils(coM.not_linked)}</b> = no campaign id on the visit {ils(coM.nl_no_id)} · no matching visit {ils(coM.nl_unmatched)} · organic tags {ils(coM.nl_static)} · not matched yet {ils(coM.nl_unreconciled)}. Never split over campaigns.
+          </span>
+          <span className="text-[12px] text-[#94a0bd]">Exact can be added up; Up to values overlap between campaigns and are never added. Exact = our own click log, not Amazon data.</span>
+        </>}
+    </div>
+  );
+  const campsTab = (
     <div className="flex flex-col gap-3">
-      {seasStrip}
-      {campCards}
-      {campTable}
-      <span className="text-[13px] text-[#94a0bd]">Google Ads numbers · Clickouts = the Google Ads conversion · account day · spend in ₪, budget / CPC / target in {ac} (as in Google Ads) · click a campaign to change its budget or bid.</span>
+      {ownHead}
+      {!x.hasAcct ? <p className="text-[14px] text-[#94a0bd] m-0">No own Google Ads account yet. When an account named like the others (e.g. <b>thewinnerS.ae {mk}</b>) appears under the manager account, this market links itself and its campaigns, budgets and bids appear here. No code change.</p>
+        : <>{x.hasAcct && seasBox({ k: 'seas', label: 'Account seasonality', seasNow: x.m.seasonality })}
+      {campList(x.campaigns, cdays)}
+      <span className="text-[13px] text-[#94a0bd]">Google Ads numbers · Clickouts = the Google Ads conversion · account day · spend in ₪, budget / CPC / target in {ac} (as in Google Ads) · click a campaign to change its budget or bid.</span></>}
       {x.strategies.length > 0 && (
         <div className={CARD}>
           <h3 className="m-0 text-[15px] font-bold text-white">Shared bid strategies</h3>
@@ -1070,6 +1246,16 @@ function Detail({ x, p, per, R, P, orders, dt, setDt, steps, setStep, sel, setSe
           })}
         </div>
       )}
+      {x.hasG && gTag && <div className="flex flex-col gap-3 border-t border-violet-400/30 pt-3 mt-1">
+        {gHead}
+        {seasBox({ k: 'gseas', label: `Global · ${mk} only`, seasNow: gBase, g: gTag,
+          note: gS?.seasonality != null ? `${x.gCamps.length} ${mk} campaign${x.gCamps.length > 1 ? 's' : ''} in the Global account`
+            : <>No {mk} adjustment yet: the Global account-wide one ({gS?.account_seasonality != null ? sp(Math.round((gS.account_seasonality - 1) * 1000) / 10) : 'none'}) applies. Apply creates the {mk} one for its {x.gCamps.length} campaign{x.gCamps.length > 1 ? 's' : ''}.</> })}
+        {campList(x.gCamps, gDays, gTag)}
+        <span className="text-[13px] text-[#94a0bd]">Global account day (Israel time) · spend in ₪ · budget / CPC / target in {x.gAcc?.currency} · a change here touches only this campaign (or, for seasonality, only the {mk} campaigns).</span>
+      </div>}
+      {gPendingBox}
+      {amzBox}
       <div className={CARD}>
         <div className="flex flex-wrap gap-x-3 items-baseline"><h3 className="m-0 text-[15px] font-bold text-white">Orders</h3><span className="text-[13px] text-[#94a0bd]">last 48 h · each change asks once, then shows the result here</span></div>
         {orders.slice(0, 10).map(o => (
