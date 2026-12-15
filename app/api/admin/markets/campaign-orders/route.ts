@@ -35,9 +35,13 @@ export async function GET(request: NextRequest) {
   const key = `${from}|${to}`, hit = cache.get(key);
   if (hit && Date.now() - hit.at < TTL_MS) return NextResponse.json(hit.body, { headers: { 'Cache-Control': 'no-store' } });
 
-  const { data, error } = await sb().rpc('pulse_campaign_orders', { d0: from, d1: to });
+  const db = sb();
+  const { data, error } = await db.rpc('pulse_campaign_orders', { d0: from, d1: to });
   if (error) return NextResponse.json({ error: 'Read failed' }, { status: 500 });
-  const body = { ...(data as object), earliest: EARLIEST, clamped: from !== from0, generated_at: new Date().toISOString() };
+  // owner 12-15: say plainly when the by-tag orders behind this view are old (newest reconciled order read)
+  const { data: last } = await db.from('amazon_purchase_attributions').select('scraped_at').order('scraped_at', { ascending: false }).limit(1);
+  const body = { ...(data as object), earliest: EARLIEST, clamped: from !== from0, generated_at: new Date().toISOString(),
+    data_until: last?.[0]?.scraped_at ?? null };
   cache.set(key, { at: Date.now(), body });
   if (cache.size > 200) cache.delete(cache.keys().next().value as string);
   return NextResponse.json(body, { headers: { 'Cache-Control': 'no-store' } });
