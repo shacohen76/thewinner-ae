@@ -55,7 +55,9 @@ interface GAcct { customer_id: string; account_name: string | null; currency: st
 interface GeoSeas { customer_id: string; market: string; seasonality: number | null; account_seasonality: number | null; read_at: string | null }
 // job v1.4: Google Ads per campaign per account day; conv = the "Clickouts" conversion
 interface CampDay { customer_id: string; campaign_id: string; local_date: string; market: string; name: string | null;
-  cost: number | null; clicks: number | null; conv: number | null }
+  cost: number | null; clicks: number | null; conv: number | null; impressions?: number | null }
+// v1.8 (12-15): one campaign's hours (pulse_campaign_hours)
+interface CHRow { local_date: string; local_hour: number; cost: number | null; clicks: number | null; conv: number | null; impressions: number | null }
 // Round 2 (owner 11-21): ONE period switch for the whole tab. Today = live (admin_market_pulse); the rest come from
 // admin_market_pulse_range(31) = per market per day for the last 31 account days + yesterday by hour + campaign days.
 type Per = 'today' | 'yday' | '3' | '7' | '14' | '30' | 'month';
@@ -608,7 +610,7 @@ export default function MarketsTab({ adminKey }: { adminKey: string }) {
                 orders={orders.filter(o => o.market === x.m.market)} dt={V.dt === 'camps' ? 'camps' : 'today'} setDt={t => saveV({ ...V, dt: t })}
                 steps={steps} setStep={(k, v) => setSteps(s => ({ ...s, [k]: v }))}
                 sel={sel[x.m.market] ?? null} setSel={v => setSel(s => ({ ...s, [x.m.market]: v }))} onAsk={setAsk} S={S}
-                co={CO[`${p.from}|${p.to}`]} needCo={needCo} />}
+                co={CO[`${p.from}|${p.to}`]} needCo={needCo} hdr={hdr} />}
             </div>
           );
         })}
@@ -726,11 +728,16 @@ const r2 = (v: number) => Math.round(v * 100) / 100;
 const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
 const dCls = (d: number) => (d > 0 ? 'text-emerald-400' : d < 0 ? 'text-red-400' : 'text-[#94a0bd]');
 
-function Detail({ x, p, per, R, P, orders, dt, setDt, steps, setStep, sel, setSel, onAsk, S, co, needCo }: {
+function Detail({ x, p, per, R, P, orders, dt, setDt, steps, setStep, sel, setSel, onAsk, S, co, needCo, hdr }: {
   x: D; p: PV; per: Per; R: Range | null; P: Pulse; orders: Order[]; dt: string; setDt: (t: string) => void;
   steps: Record<string, number>; setStep: (k: string, v: number) => void; sel: string | null; setSel: (v: string | null) => void;
   onAsk: (a: Ask) => void; S: (k: string, d: number) => number; co?: COState; needCo: (from: string, to: string) => void;
+  hdr: Record<string, string>;
 }) {
+  // owner 12-15: optional campaign columns (saved in this browser)
+  const [cols, setCols] = useState({ impr: false, ctr: false });
+  useEffect(() => { try { setCols(c => ({ ...c, ...JSON.parse(localStorage.getItem('mp_cols') || '{}') })); } catch { /* storage off */ } }, []);
+  const setCol = (k: 'impr' | 'ctr', v: boolean) => { const n = { ...cols, [k]: v }; setCols(n); try { localStorage.setItem('mp_cols', JSON.stringify(n)); } catch { /* storage off */ } };
   useEffect(() => { if (dt === 'camps') needCo(p.from, p.to); }, [dt, p.from, p.to, needCo]);
   const coD = co && typeof co === 'object' ? co : null;
   const coOf = (id: string) => coD?.campaigns.find(c => c.campaign_id === id) ?? null;
@@ -774,13 +781,31 @@ function Detail({ x, p, per, R, P, orders, dt, setDt, steps, setStep, sel, setSe
   // owner 11-26: one campaign = its own day rows for ANY period (Today / Yesterday = one day row). Google Ads numbers
   // only: click_log has no campaign, Amazon's report has no tag per campaign -> visitors, Amazon, commission, net = —
   const one = campF !== 'all';
-  const isH = isH0 && !one;
+  // owner 12-15: one campaign on Today / Yesterday = its real hours (v1.8 pulse_campaign_hourly); day total until they exist
+  const [chData, setChData] = useState<Record<string, CHRow[] | 'loading' | 'error'>>({});
+  const chKey = one && isH0 && x.m.customer_id ? `${x.m.customer_id}|${campF}|${p.to}` : null;
+  useEffect(() => {
+    if (!chKey || chData[chKey]) return;
+    setChData(s => ({ ...s, [chKey]: 'loading' }));
+    fetch(`/api/admin/markets/campaign-hours?customer=${x.m.customer_id}&campaign=${campF}&date=${p.to}`, { headers: hdr, cache: 'no-store' })
+      .then(r => (r.ok ? r.json() : Promise.reject(r.status)))
+      .then((j: CHRow[]) => setChData(s => ({ ...s, [chKey]: j })))
+      .catch(() => setChData(s => ({ ...s, [chKey]: 'error' })));
+  }, [chKey]); // eslint-disable-line react-hooks/exhaustive-deps
+  const chRows = chKey && Array.isArray(chData[chKey]) && (chData[chKey] as CHRow[]).length ? chData[chKey] as CHRow[] : null;
+  const isH = isH0 && (!one || chRows != null);
   const estE = (r: { amz_earnings: number | null; amz_revenue: number | null }) => (r.amz_earnings != null ? num(r.amz_earnings, 0) : num(r.amz_revenue, 0) * num(x.comm, 0));
   type Row = { key: string; label: string; il: string; vis: number | null; norm: number; outs: number | null; cost: number | null; clicks: number | null;
     conv: number | null; items: number | null; rev: number | null; earn: number | null; fut: boolean; now: boolean; lag: boolean };
   const hourIl = (h: number) => pad(((h - x.L.h + ilNow.h) % 24 + 24) % 24) + ':00';
   const dayLabel = (d: string) => `${['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][new Date(d + 'T12:00:00Z').getUTCDay()]} ${dm(d)}`;
   const oneRows = (): Row[] => {
+    if (chRows) return Array.from({ length: 24 }, (_, h) => {
+      const c = chRows.find(r => r.local_hour === h), fut = per === 'today' && h > x.L.h;
+      return { key: String(h), label: pad(h) + ':00', il: hourIl(h), vis: null, norm: 0, outs: null,
+        cost: x.hasAcct ? (fut ? null : num(c?.cost, 0)) : null, clicks: fut ? null : num(c?.clicks, 0), conv: fut ? null : num(c?.conv, 0),
+        items: null, rev: null, earn: null, fut, now: per === 'today' && h === x.L.h, lag: false };
+    });
     const out: Row[] = [];
     for (let d = p.to; d >= p.from; d = addDays(d, -1)) {
       const c1 = cdOf(campF, d), cs = (k: 'cost' | 'clicks' | 'conv') => c1.reduce((a, c) => a + num(c[k], 0), 0);
@@ -858,7 +883,7 @@ function Detail({ x, p, per, R, P, orders, dt, setDt, steps, setStep, sel, setSe
   const seasStrip = (
     <>
       {x.hasAcct && seasBox({ k: 'seas', label: 'Seasonality · main account · all its campaigns', seasNow: x.m.seasonality })}
-      {x.hasG && gTag && seasBox({ k: 'gseas', label: `Global · ${mk} only`, seasNow: gBase, g: gTag,
+      {x.hasG && gTag && seasBox({ k: 'gseas', label: `Seasonality · Global account · ${mk} campaigns only`, seasNow: gBase, g: gTag,
         note: gS?.seasonality != null ? `${x.gCamps.length} ${mk} campaign${x.gCamps.length > 1 ? 's' : ''} in the Global account`
           : <>No {mk} adjustment yet: the Global account-wide one ({gS?.account_seasonality != null ? sp(Math.round((gS.account_seasonality - 1) * 1000) / 10) : 'none'}) applies. Apply creates the {mk} one for its {x.gCamps.length} campaign{x.gCamps.length > 1 ? 's' : ''}.</> })}
     </>
@@ -875,7 +900,7 @@ function Detail({ x, p, per, R, P, orders, dt, setDt, steps, setStep, sel, setSe
           ))}
         </div>
       )}
-      {one && <p className="text-[13px] text-[#94a0bd] m-0"><b className="text-[#c3cbe0]">One campaign, by day.</b> Per campaign: spend, clicks, CPC, Ads clickouts, Ads rate and Ads cost per clickout (Google Ads).
+      {one && <p className="text-[13px] text-[#94a0bd] m-0"><b className="text-[#c3cbe0]">One campaign, by {isH ? 'hour' : 'day'}.</b> Per campaign: spend, clicks, CPC, Ads clickouts, Ads rate and Ads cost per clickout (Google Ads).
         Not split per campaign (shown as —): site visitors and site clickouts (our click log keeps the Google click id but not the campaign) and
         Amazon items, revenue, commission and so net (Amazon&apos;s report has no tag per campaign).</p>}
       {waitR ? <p className="text-sm text-[#94a0bd] m-0">Loading {PER_LABEL[per].toLowerCase()}…</p> : (
@@ -1064,20 +1089,25 @@ function Detail({ x, p, per, R, P, orders, dt, setDt, steps, setStep, sel, setSe
 
   // campaign rows = enabled campaigns (can be changed) + any campaign that has numbers in the period.
   // owner 11-28: the same list twice — the market's own account, then its geo's campaigns in the Global account (g).
-  type CRow = { id: string; name: string; c: Camp | null; cost: number; clicks: number; conv: number };
+  type CRow = { id: string; name: string; c: Camp | null; cost: number; clicks: number; conv: number; impr: number | null };
   const campList = (src: Camp[], days: CampDay[], g?: Ask['g']) => {
   const ac = g ? g.cur : x.m.acct_currency, fxAcc = g ? x.gFx : x.fxAcc, acctLbl = g ? `Global · ${mk}` : 'Account';
   const stratOfL = (id: string | null) => (g ? null : stratOf(id));
   const cmap = new Map<string, CRow>();
-  src.forEach(c => cmap.set(c.campaign_id, { id: c.campaign_id, name: c.name ?? c.campaign_id, c, cost: 0, clicks: 0, conv: 0 }));
-  days.forEach(d => { const r = cmap.get(d.campaign_id) ?? { id: d.campaign_id, name: d.name ?? d.campaign_id, c: null, cost: 0, clicks: 0, conv: 0 };
-    r.cost += num(d.cost, 0); r.clicks += num(d.clicks, 0); r.conv += num(d.conv, 0); cmap.set(d.campaign_id, r); });
-  const crows = Array.from(cmap.values()).filter(r => r.c || r.cost > 0 || r.clicks > 0).sort((a, b) => b.cost - a.cost || (b.c ? 1 : 0) - (a.c ? 1 : 0));
-  const ctot = crows.reduce((a, r) => ({ cost: a.cost + r.cost, clicks: a.clicks + r.clicks, conv: a.conv + r.conv }), { cost: 0, clicks: 0, conv: 0 });
+  src.forEach(c => cmap.set(c.campaign_id, { id: c.campaign_id, name: c.name ?? c.campaign_id, c, cost: 0, clicks: 0, conv: 0, impr: null }));
+  days.forEach(d => { const r = cmap.get(d.campaign_id) ?? { id: d.campaign_id, name: d.name ?? d.campaign_id, c: null, cost: 0, clicks: 0, conv: 0, impr: null };
+    r.cost += num(d.cost, 0); r.clicks += num(d.clicks, 0); r.conv += num(d.conv, 0);
+    if (d.impressions != null) r.impr = (r.impr ?? 0) + num(d.impressions, 0);       // v1.8: null until the job has impressions
+    cmap.set(d.campaign_id, r); });
+  const crows = Array.from(cmap.values()).filter(r => r.c || r.cost > 0 || r.clicks > 0 || (r.impr ?? 0) > 0).sort((a, b) => b.cost - a.cost || (b.c ? 1 : 0) - (a.c ? 1 : 0));
+  const ctot = crows.reduce((a, r) => ({ cost: a.cost + r.cost, clicks: a.clicks + r.clicks, conv: a.conv + r.conv,
+    impr: r.impr == null ? a.impr : (a.impr ?? 0) + r.impr }), { cost: 0, clicks: 0, conv: 0, impr: null as number | null });
+  const imprTd = (v: number | null, cls: string) => cols.impr ? <td className={cls}>{v == null ? '—' : n0(v)}</td> : null;
+  const ctrTd = (cl: number, v: number | null, cls: string) => cols.ctr ? <td className={cls}>{v ? pct(cl / v) : '—'}</td> : null;
   // owner 12-15: every column must fit without sideways scrolling -> tight padding, headers wrap to 2 lines
   const ctd = 'px-1.5 py-2 text-center whitespace-nowrap border-t border-[#24304d]';
   const cth = 'px-1.5 py-2 text-center align-middle whitespace-normal leading-tight text-[#94a0bd] text-[12px] uppercase tracking-wide font-bold bg-[#1a2440]';
-  const COLS = 12;
+  const COLS = 12 + (cols.impr ? 1 : 0) + (cols.ctr ? 1 : 0);
   const exactSum = coD ? crows.reduce((a, r) => a + (coOf(r.id)?.exact ?? 0), 0) : null;   // Exact values never overlap → may add
   const campCards = (
     <div className="lg:hidden flex flex-col gap-2">
@@ -1112,7 +1142,8 @@ function Detail({ x, p, per, R, P, orders, dt, setDt, steps, setStep, sel, setSe
           <th className={`${cth} text-white`}>Spend ₪</th>
           <th className={`${cth} cursor-help w-[96px]`} title={COTIP}>Amazon ₪ ⓘ<br /><span className="normal-case font-semibold text-[10px]">exact · up to</span></th>
           <th className={cth}>Clickouts</th><th className={cth}>Cost / clickout</th>
-          <th className={cth}>Clicks</th><th className={cth}>Avg. CPC</th><th className={cth}>Clickout rate</th>
+          {cols.impr && <th className={cth} title="Google Ads impressions: few or none = the campaign is not being shown">Impr.</th>}
+          <th className={cth}>Clicks</th>{cols.ctr && <th className={cth} title="Clicks ÷ impressions">CTR</th>}<th className={cth}>Avg. CPC</th><th className={cth}>Clickout rate</th>
           <th className={cth}>Bidding</th><th className={cth}>Target</th><th className={`${cth} rounded-tr-xl`} />
         </tr></thead>
         {!waitR && crows.length > 0 && <tbody><tr className="font-bold text-white bg-[#1a2440]">
@@ -1120,7 +1151,7 @@ function Detail({ x, p, per, R, P, orders, dt, setDt, steps, setStep, sel, setSe
           <td className={ctd}>{ils(toIls(ctot.cost, fxAcc))}</td>
           <td className={ctd} title="Sum of Exact only. Up to values overlap and are never added.">{exactSum == null ? '…' : <>{ils(exactSum)} <small className="text-[12px] font-semibold text-[#94a0bd]">exact</small></>}</td>
           <td className={ctd}>{n1(ctot.conv)}</td><td className={ctd}>{cur2(ac, ratio(ctot.cost, ctot.conv))}</td>
-          <td className={ctd}>{n0(ctot.clicks)}</td><td className={ctd}>{cur2(ac, ratio(ctot.cost, ctot.clicks))}</td><td className={ctd}>{pct(ratio(ctot.conv, ctot.clicks))}</td>
+          {imprTd(ctot.impr, ctd)}<td className={ctd}>{n0(ctot.clicks)}</td>{ctrTd(ctot.clicks, ctot.impr, ctd)}<td className={ctd}>{cur2(ac, ratio(ctot.cost, ctot.clicks))}</td><td className={ctd}>{pct(ratio(ctot.conv, ctot.clicks))}</td>
           <td className={ctd} colSpan={3} />
         </tr></tbody>}
         <tbody>
@@ -1137,7 +1168,7 @@ function Detail({ x, p, per, R, P, orders, dt, setDt, steps, setStep, sel, setSe
                   <td className={ctd}>{amzCell(r.id)}</td>
                   <td className={ctd}>{n1(r.conv)}</td>
                   <td className={`${ctd} bg-blue-500/5`}>{cur2(ac, ratio(r.cost, r.conv))}</td>
-                  <td className={ctd}>{n0(r.clicks)}</td>
+                  {imprTd(r.impr, ctd)}<td className={ctd}>{n0(r.clicks)}</td>{ctrTd(r.clicks, r.impr, ctd)}
                   <td className={`${ctd} bg-blue-500/5`}>{cur2(ac, ratio(r.cost, r.clicks))}</td>
                   <td className={`${ctd} bg-blue-500/5`}>{pct(ratio(r.conv, r.clicks))}</td>
                   <td className={ctd}>{c ? bidType(c) : '—'}</td>
@@ -1154,7 +1185,17 @@ function Detail({ x, p, per, R, P, orders, dt, setDt, steps, setStep, sel, setSe
       </table>
     </div>
   );
-  return <>{campCards}{campTable}</>;
+  // owner 12-15: optional columns (like the KSP panel) — Impr. shows how "dead" a campaign is when it gets no clicks
+  const colBar = (
+    <div className="flex flex-wrap items-center justify-end gap-x-3 gap-y-1 text-[13px] text-[#c3cbe0]">
+      <span className="text-[#94a0bd] font-semibold">Columns:</span>
+      {([['impr', 'Impressions'], ['ctr', 'CTR']] as ['impr' | 'ctr', string][]).map(([k, l]) => (
+        <label key={k} className="inline-flex items-center gap-1.5 cursor-pointer select-none">
+          <input type="checkbox" className="accent-blue-500 w-4 h-4" checked={cols[k]} onChange={e => setCol(k, e.target.checked)} />{l}
+        </label>))}
+    </div>
+  );
+  return <>{colBar}{campCards}{campTable}</>;
   };
   // Global campaign days: today from the live read, other periods from the range read (Global account day)
   const gDays = !x.hasG ? [] : cdSrc.filter(c => x.gIds.includes(c.customer_id) && c.market === mk && c.local_date >= p.from && c.local_date <= p.to);
