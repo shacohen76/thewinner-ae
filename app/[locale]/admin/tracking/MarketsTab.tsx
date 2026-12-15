@@ -67,7 +67,7 @@ interface COCamp { campaign_id: string; campaign_market: string | null; campaign
   exact_items: number; upto_only_items: number; tag_markets: string[] }
 interface COMkt { market: string; total: number; exact: number; upto_only: number; nl_no_id: number; nl_unmatched: number;
   nl_static: number; nl_unreconciled: number; not_linked: number }
-interface CampOrders { from: string; to: string; earliest: string; clamped: boolean; markets: COMkt[]; campaigns: COCamp[] }
+interface CampOrders { from: string; to: string; earliest: string; clamped: boolean; markets: COMkt[]; campaigns: COCamp[]; data_until?: string | null }
 type COState = CampOrders | 'loading' | 'error';
 interface Range { generated_at: string; days_back: number; days: (Day & { market: string })[]; yesterday: Hour[]; campaign_daily: CampDay[] }
 const addDays = (d: string, n: number) => new Date(Date.parse(d + 'T00:00:00Z') + n * 864e5).toISOString().slice(0, 10);
@@ -730,6 +730,10 @@ function Detail({ x, p, per, R, P, orders, dt, setDt, steps, setStep, sel, setSe
   useEffect(() => { if (dt === 'camps') needCo(p.from, p.to); }, [dt, p.from, p.to, needCo]);
   const coD = co && typeof co === 'object' ? co : null;
   const coOf = (id: string) => coD?.campaigns.find(c => c.campaign_id === id) ?? null;
+  // owner 12-15: per-campaign orders come from the by-tag report; when it is more than 6 h old, say so next to the numbers
+  const coAgeH = coD?.data_until ? (Date.now() - new Date(coD.data_until).getTime()) / 3600e3 : null;
+  const coStale = coAgeH != null && coAgeH > 6;
+  const coUntil = coD?.data_until ? new Date(coD.data_until).toLocaleString('en-GB', { timeZone: IL, day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : '';
   const HATCH = { backgroundImage: 'repeating-linear-gradient(135deg, rgba(148,160,189,.18) 0 4px, transparent 4px 8px)' };
   const COTIP = 'Amazon orders in ₪ (Amazon report date). Exact = only this campaign\'s visitors could have placed the order (our own click log, not Amazon data). '
     + 'Up to = Exact + every order where this campaign was one of several possible campaigns. Up to values overlap between campaigns: never add them up.';
@@ -738,10 +742,10 @@ function Detail({ x, p, per, R, P, orders, dt, setDt, steps, setStep, sel, setSe
     const r = co === 'error' ? null : coOf(id);
     if (!r || r.upto <= 0) return <span className="text-[#94a0bd]">—</span>;
     return (
-      <span className="inline-flex items-baseline gap-1 whitespace-nowrap"
+      <span className="inline-flex flex-col items-center leading-tight whitespace-nowrap"
         title={`Exact ${ils(r.exact)} (${r.exact_items} item${r.exact_items === 1 ? '' : 's'}) · Up to ${ils(r.upto)} (+${r.upto_only_items} shared item${r.upto_only_items === 1 ? '' : 's'}). ${COTIP}`}>
         <b className={r.exact > 0 ? 'text-emerald-300' : 'text-[#94a0bd]'}>{ils(r.exact)}</b>
-        {r.upto > r.exact && <span className="rounded px-1 text-[#c3cbe0]" style={HATCH}>– {ils(r.upto)}</span>}
+        {r.upto > r.exact && <span className="rounded px-1 text-[12px] text-[#c3cbe0]" style={HATCH}>up to {ils(r.upto)}</span>}
       </span>
     );
   };
@@ -1066,8 +1070,9 @@ function Detail({ x, p, per, R, P, orders, dt, setDt, steps, setStep, sel, setSe
     r.cost += num(d.cost, 0); r.clicks += num(d.clicks, 0); r.conv += num(d.conv, 0); cmap.set(d.campaign_id, r); });
   const crows = Array.from(cmap.values()).filter(r => r.c || r.cost > 0 || r.clicks > 0).sort((a, b) => b.cost - a.cost || (b.c ? 1 : 0) - (a.c ? 1 : 0));
   const ctot = crows.reduce((a, r) => ({ cost: a.cost + r.cost, clicks: a.clicks + r.clicks, conv: a.conv + r.conv }), { cost: 0, clicks: 0, conv: 0 });
-  const ctd = 'px-2.5 py-2 text-center whitespace-nowrap border-t border-[#24304d]';
-  const cth = 'px-2.5 py-2 text-center align-middle whitespace-nowrap text-[#94a0bd] text-[12px] uppercase tracking-wide font-bold bg-[#1a2440]';
+  // owner 12-15: every column must fit without sideways scrolling -> tight padding, headers wrap to 2 lines
+  const ctd = 'px-1.5 py-2 text-center whitespace-nowrap border-t border-[#24304d]';
+  const cth = 'px-1.5 py-2 text-center align-middle whitespace-normal leading-tight text-[#94a0bd] text-[11px] uppercase tracking-wide font-bold bg-[#1a2440]';
   const COLS = 12;
   const exactSum = coD ? crows.reduce((a, r) => a + (coOf(r.id)?.exact ?? 0), 0) : null;   // Exact values never overlap → may add
   const campCards = (
@@ -1097,7 +1102,7 @@ function Detail({ x, p, per, R, P, orders, dt, setDt, steps, setStep, sel, setSe
   );
   const campTable = (
     <div className="hidden lg:block bg-[#121a2e] border border-[#24304d] rounded-xl overflow-x-auto">
-      <table className="w-full min-w-[1020px] text-[16px] border-separate border-spacing-0">
+      <table className="w-full text-[15px] border-separate border-spacing-0">
         <thead><tr>
           <th className={`${cth} !text-left rounded-tl-xl`}>Campaign · {PER_LABEL[per].toLowerCase()}</th><th className={cth}>Budget / day</th>
           <th className={`${cth} text-white`}>Spend ₪</th>
@@ -1202,6 +1207,8 @@ function Detail({ x, p, per, R, P, orders, dt, setDt, steps, setStep, sel, setSe
         <h3 className="m-0 text-[15px] font-bold text-white">Amazon orders by campaign</h3>
         <span className="text-[13px] text-[#94a0bd]">{PER_LABEL[per].toLowerCase()} · ₪ · Amazon report date{coD?.clamped ? ` · from ${coD.earliest.slice(5)} (campaign ids start there)` : ''}</span>
       </div>
+      {coStale && <span className="text-[13px] font-semibold text-amber-300 bg-amber-400/10 border border-amber-400/40 rounded-lg px-2.5 py-1.5">
+        ⚠ Orders by campaign only go up to {coUntil} (Israel time). Newer Amazon orders are not in these numbers yet, so they are too low. The market totals above use another report and are up to date.</span>}
       {co === undefined || co === 'loading' ? <span className="text-[13px] text-[#94a0bd]">Loading…</span>
         : co === 'error' ? <span className="text-[13px] text-red-400">Not available right now.</span>
         : !coM ? <span className="text-[13px] text-[#94a0bd]">No Amazon orders in this period.</span>
