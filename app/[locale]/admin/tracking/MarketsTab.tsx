@@ -857,7 +857,7 @@ function Detail({ x, p, per, R, P, orders, dt, setDt, steps, setStep, sel, setSe
   const gTag = x.gAcc ? { cid: x.gAcc.customer_id, cur: x.gAcc.currency, camps: x.gCamps.map(c => c.name ?? c.campaign_id) } : undefined;
   const seasStrip = (
     <>
-      {x.hasAcct && seasBox({ k: 'seas', label: 'Account seasonality', seasNow: x.m.seasonality })}
+      {x.hasAcct && seasBox({ k: 'seas', label: 'Seasonality · main account · all its campaigns', seasNow: x.m.seasonality })}
       {x.hasG && gTag && seasBox({ k: 'gseas', label: `Global · ${mk} only`, seasNow: gBase, g: gTag,
         note: gS?.seasonality != null ? `${x.gCamps.length} ${mk} campaign${x.gCamps.length > 1 ? 's' : ''} in the Global account`
           : <>No {mk} adjustment yet: the Global account-wide one ({gS?.account_seasonality != null ? sp(Math.round((gS.account_seasonality - 1) * 1000) / 10) : 'none'}) applies. Apply creates the {mk} one for its {x.gCamps.length} campaign{x.gCamps.length > 1 ? 's' : ''}.</> })}
@@ -1234,7 +1234,7 @@ function Detail({ x, p, per, R, P, orders, dt, setDt, steps, setStep, sel, setSe
     <div className="flex flex-col gap-3">
       {ownHead}
       {!x.hasAcct ? <p className="text-[14px] text-[#94a0bd] m-0">No own Google Ads account yet. When an account named like the others (e.g. <b>thewinnerS.ae {mk}</b>) appears under the manager account, this market links itself and its campaigns, budgets and bids appear here. No code change.</p>
-        : <>{x.hasAcct && seasBox({ k: 'seas', label: 'Account seasonality', seasNow: x.m.seasonality })}
+        : <>{x.hasAcct && seasBox({ k: 'seas', label: 'Seasonality · main account · all its campaigns', seasNow: x.m.seasonality })}
       {campList(x.campaigns, cdays)}
       <span className="text-[13px] text-[#94a0bd]">Google Ads numbers · Clickouts = the Google Ads conversion · account day · spend in ₪, budget / CPC / target in {ac} (as in Google Ads) · click a campaign to change its budget or bid.</span></>}
       {x.strategies.length > 0 && (
@@ -1259,7 +1259,7 @@ function Detail({ x, p, per, R, P, orders, dt, setDt, steps, setStep, sel, setSe
       )}
       {x.hasG && gTag && <div className="flex flex-col gap-3 border-t border-violet-400/30 pt-3 mt-1">
         {gHead}
-        {seasBox({ k: 'gseas', label: `Global · ${mk} only`, seasNow: gBase, g: gTag,
+        {seasBox({ k: 'gseas', label: `Seasonality · Global account · ${mk} campaigns only`, seasNow: gBase, g: gTag,
           note: gS?.seasonality != null ? `${x.gCamps.length} ${mk} campaign${x.gCamps.length > 1 ? 's' : ''} in the Global account`
             : <>No {mk} adjustment yet: the Global account-wide one ({gS?.account_seasonality != null ? sp(Math.round((gS.account_seasonality - 1) * 1000) / 10) : 'none'}) applies. Apply creates the {mk} one for its {x.gCamps.length} campaign{x.gCamps.length > 1 ? 's' : ''}.</> })}
         {campList(x.gCamps, gDays, gTag)}
