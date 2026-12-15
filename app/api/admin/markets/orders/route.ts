@@ -51,6 +51,12 @@ export async function POST(request: NextRequest) {
   const S = Object.fromEntries((srows ?? []).map(r => [r.key, r.value]));
   if (S.orders_enabled === false) return bad('Orders are switched off (orders_enabled)', 409);
 
+  // owner 11-28: an order may name the multi-geo Global account (this market's geo campaigns only). The worker executor
+  // does not handle that yet, so it stays refused until pulse_settings.global_orders_enabled = true (set with the executor).
+  if (body.customer_id != null) {
+    if (S.global_orders_enabled !== true) return bad('Global account changes are not switched on yet (global_orders_enabled)', 409);
+    return bad('Global account changes are not supported by this version', 409);
+  }
   // the market's own, non-ignored Google Ads account (newest)
   const { data: acc } = await db.from('pulse_accounts').select('customer_id').eq('market', market).eq('ignored', false)
     .order('last_seen_at', { ascending: false }).limit(1);
