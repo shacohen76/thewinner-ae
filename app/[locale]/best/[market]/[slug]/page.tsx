@@ -305,8 +305,11 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   // gate of its own and empty/blank pages (no BYG / no in-stock AE product) must stay noindex. The
   // extra product read runs ONLY in all_complete mode. ar/ja already AND their own complete-gate, so
   // they need no change: isAllowlisted goes true in all_complete and arComplete/jaComplete decide.
+  // 2026-12-14 IDX1 Phase B: a relevance-checked page (allowlist pin = NO_AE_INDEX_PIN) may index without
+  // an AE product — it renders its never-empty fallback market (PR #113). Every other page keeps the AE gate.
   const enContentOk = allow.mode.en === 'all_complete'
-    ? (hasBuyingGuide(keyword.qa_guide) && (await getKeywordMarketplaceCount(keyword.id, 'ae')) >= 1)
+    ? (hasBuyingGuide(keyword.qa_guide)
+        && (allow.enIndexWithoutAe.has(slugLc) || (await getKeywordMarketplaceCount(keyword.id, 'ae')) >= 1))
     : true;
   const enIndexed = enContentOk && isAllowlisted(allow, 'en', slugLc);
   const arIndexed = arComplete && isAllowlisted(allow, 'ar', slugLc);
