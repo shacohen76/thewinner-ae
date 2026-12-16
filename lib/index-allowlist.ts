@@ -87,7 +87,17 @@ export const DEFAULT_INDEX_MODE: IndexMode = 'allowlist';
 /** readOk = the sets come from a complete, successful read (now or the last good copy).
  *  false → the allowlist is unavailable and every caller fails open.
  *  mode  = the effective per-locale index mode (defaulted). */
-export type Allowlist = Record<Locale, Set<string>> & { readOk: boolean; mode: Record<Locale, IndexMode> };
+export type Allowlist = Record<Locale, Set<string>> & {
+  readOk: boolean; mode: Record<Locale, IndexMode>;
+  /** EN slugs whose active row has pin = NO_AE_INDEX_PIN: product-relevance-checked pages that may be
+   *  indexed in 'all_complete' WITHOUT an AE product (the page renders its never-empty fallback market).
+   *  2026-12-14 IDX1 Phase B (owner: "go with the fix"; 3,859 PASS pages of the relevance check). */
+  enIndexWithoutAe: Set<string>;
+};
+
+/** The allowlist pin value that lets a 0-AE EN page index (see enIndexWithoutAe). Written by
+ *  amz_seo_index_manager_v1.py add --pin relevance_pass; pin survives build-base (only source/cohort are rewritten). */
+export const NO_AE_INDEX_PIN = 'relevance_pass';
 
 type AllowlistArrays = Record<Locale, string[]>;
 const emptyArrays = (): AllowlistArrays =>
@@ -102,10 +112,12 @@ const PAGE_SIZE = 1000;                    // PostgREST max rows per request
 const VERSION_DEDUPE_MS = 2_000;           // reuse a version check made this recently
 const MEMO_MAX_AGE_MS = 60 * 60 * 1000;    // safety net: full re-read at least hourly per instance
 
-interface Memo { version: string; data: AllowlistArrays; loadedAt: number }
+interface ReadResult { data: AllowlistArrays; noAe: string[] }
+const EMPTY_READ: ReadResult = { data: EMPTY_ARRAYS, noAe: [] };
+interface Memo extends ReadResult { version: string; loadedAt: number }
 let memo: Memo | null = null;
 let lastVersionCheckAt = 0;
-let inflight: Promise<AllowlistArrays> | null = null;
+let inflight: Promise<ReadResult> | null = null;
 
 // Next.js patches global fetch (data cache + ISR lifetime bookkeeping). Use the ORIGINAL
 // fetch it keeps (`_nextOriginalFetch`, patch-fetch.js) so these reads are always live
@@ -145,53 +157,55 @@ async function readVersion(client: SupabaseClient): Promise<string | null> {
 }
 
 // Full list, all-or-nothing: ANY page error → null (never a partial list).
-async function readAll(client: SupabaseClient): Promise<AllowlistArrays | null> {
+async function readAll(client: SupabaseClient): Promise<ReadResult | null> {
   const out: AllowlistArrays = emptyArrays();
+  const noAe: string[] = [];
   try {
     for (let from = 0; ; from += PAGE_SIZE) {
       const { data, error } = await client
         .from('seo_index_allowlist')
-        .select('locale, slug')
+        .select('locale, slug, pin')
         .eq('active', true)
         // Order by the PRIMARY KEY (slug, locale) → a total, stable order for range().
         .order('slug', { ascending: true })
         .order('locale', { ascending: true })
         .range(from, from + PAGE_SIZE - 1);
       if (error || !data) return null;
-      for (const r of data as { locale: string; slug: string }[]) {
+      for (const r of data as { locale: string; slug: string; pin: string | null }[]) {
         const s = r.slug?.toLowerCase();
         if (s && isAllowlistLocale(r.locale)) {
           out[r.locale].push(s);
+          if (r.locale === 'en' && r.pin === NO_AE_INDEX_PIN) noAe.push(s);
         }
       }
       if (data.length < PAGE_SIZE) break;
     }
-    return out;
+    return { data: out, noAe };
   } catch {
     return null;
   }
 }
 
-async function refresh(): Promise<AllowlistArrays> {
+async function refresh(): Promise<ReadResult> {
   const client = db();
-  if (!client) return memo?.data ?? EMPTY_ARRAYS;          // no env → last good copy, else fail-open
+  if (!client) return memo ?? EMPTY_READ;                   // no env → last good copy, else fail-open
   const version = await readVersion(client);
   const now = Date.now();
   if (memo && version !== null && version === memo.version && now - memo.loadedAt < MEMO_MAX_AGE_MS) {
     lastVersionCheckAt = now;
-    return memo.data;                                         // unchanged → reuse (1 tiny request)
+    return memo;                                              // unchanged → reuse (1 tiny request)
   }
-  const data = await readAll(client);
-  if (!data) return memo?.data ?? EMPTY_ARRAYS;             // read failed → last good copy, else fail-open
+  const read = await readAll(client);
+  if (!read) return memo ?? EMPTY_READ;                     // read failed → last good copy, else fail-open
   if (version !== null) {                                    // only memoize a versioned, complete read
-    memo = { version, data, loadedAt: Date.now() };
+    memo = { version, ...read, loadedAt: Date.now() };
     lastVersionCheckAt = Date.now();
   }
-  return data;
+  return read;
 }
 
-async function getIndexAllowlistArrays(): Promise<AllowlistArrays> {
-  if (memo && Date.now() - lastVersionCheckAt < VERSION_DEDUPE_MS) return memo.data;
+async function getIndexAllowlistArrays(): Promise<ReadResult> {
+  if (memo && Date.now() - lastVersionCheckAt < VERSION_DEDUPE_MS) return memo;
   if (!inflight) inflight = refresh().finally(() => { inflight = null; });
   return inflight;
 }
@@ -251,10 +265,11 @@ export async function getIndexModeFor(locale: Locale): Promise<IndexMode> {
 // readOk: the arrays are a complete good read (a memo is only ever stored from one); the
 // EMPTY_ARRAYS fallback (read failed / no env, no previous good copy) is the only not-ok case.
 export async function getIndexAllowlist(): Promise<Allowlist> {
-  const [a, modesPartial] = await Promise.all([getIndexAllowlistArrays(), getIndexModes()]);
+  const [r, modesPartial] = await Promise.all([getIndexAllowlistArrays(), getIndexModes()]);
+  const a = r.data;
   const sets = Object.fromEntries(ALLOWLIST_LOCALES.map((l) => [l, new Set(a[l])])) as Record<Locale, Set<string>>;
   const mode = Object.fromEntries(ALLOWLIST_LOCALES.map((l) => [l, modesPartial[l] ?? DEFAULT_INDEX_MODE])) as Record<Locale, IndexMode>;
-  return { ...sets, readOk: a !== EMPTY_ARRAYS, mode };
+  return { ...sets, readOk: a !== EMPTY_ARRAYS, mode, enIndexWithoutAe: new Set(r.noAe) };
 }
 
 // The set that restricts this locale, or null = "do not restrict".
