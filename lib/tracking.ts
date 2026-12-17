@@ -170,6 +170,39 @@ export interface PoolConfig {
   tag_prefix: string;
   mechanics_v2: boolean;
   enabled: boolean;
+  // 2026-12-17 (PS 17, owner): CAMPAIGN TAGS per market. true ⇒ a gads visit whose ad link
+  // carries cmpid={campaignid} gets that campaign's own Amazon tag (tag_pool tag_type='gcmp',
+  // same program, campaign_id = the ad's campaign) instead of a rotation tag. Missing / null /
+  // false ⇒ rotation exactly as before. Column may not exist yet → undefined → off.
+  campaign_tags?: boolean | null;
+}
+
+// 2026-12-17 (PS 17): tag_type of the per-campaign tags (twnr{store}c{campaign_id}-{suffix}).
+// The rotation only ever reads tag_type='gads', so these can never be handed out by it.
+const CAMPAIGN_TAG_TYPE = 'gcmp';
+
+// Same 30 s TTL pattern as getPoolConfig (hot path). Caches misses too (null), so an
+// unmapped campaign costs one small indexed read per instance per 30 s.
+const _campaignTagCache = new Map<string, { value: string | null; expires: number }>();
+
+async function getCampaignTag(program: string, campaignId: string): Promise<string | null> {
+  const key = `${program}|${campaignId}`;
+  const cached = _campaignTagCache.get(key);
+  if (cached && cached.expires > Date.now()) return cached.value;
+
+  const { data, error } = await getSupabaseAdmin()
+    .from('tag_pool')
+    .select('tag_id')
+    .eq('tag_type', CAMPAIGN_TAG_TYPE)
+    .eq('program', program)
+    .eq('campaign_id', campaignId)
+    .limit(1)
+    .maybeSingle();
+
+  // Error OR no row → null ⇒ caller falls back to the rotation. Never throw on the hot path.
+  const value = error || !data ? null : (data.tag_id as string);
+  _campaignTagCache.set(key, { value, expires: Date.now() + POOL_CONFIG_TTL_MS });
+  return value;
 }
 
 // Short in-process TTL cache: assignTag is on the hot path, so avoid a config read
@@ -402,8 +435,10 @@ export interface TagAssignRequest {
   // visit or anything carrying a gclid ALWAYS persists (see shouldPersist).
   persist?: boolean;
   // AGT 1 Step 0 (2026-11-26): Google Ads ids from the account-level final URL
-  // suffix (agid={adgroupid}&cmpid={campaignid}&accid=<account id>). MEASURE
-  // ONLY: no tag / attribution logic reads them. Already validated by cleanGadsId.
+  // suffix (agid={adgroupid}&cmpid={campaignid}&accid=<account id>). Already
+  // validated by cleanGadsId. 2026-12-17: campaign_id now also selects the
+  // campaign's own tag when the market's campaign_tags switch is on (see
+  // assignGadsTagV2 Priority 0); ad_group_id / gads_account_id stay measure-only.
   ad_group_id?: string | null;
   campaign_id?: string | null;
   gads_account_id?: string | null;
@@ -756,6 +791,40 @@ async function assignGadsTagV2(
   const sb = getSupabaseAdmin();
   const now = Date.now();
   const expiresAt = new Date(now + cfg.soft_hold_minutes * 60 * 1000).toISOString();
+
+  // Priority 0 — 2026-12-17 (PS 17, owner): CAMPAIGN TAG. When this market's switch
+  // (program_pool_config.campaign_tags) is on and the ad link carried a campaign id that has
+  // its own tag in THIS store, every visitor of that campaign gets that one shared tag:
+  // no hold, no rotation, no tag_pool update. Amazon's per-tag report then IS the campaign's
+  // revenue; the reconciler pools clicks by assigned_tag, so it picks a gclid of the same
+  // campaign. No campaign id / no tag for this store / switch off ⇒ the rotation below, unchanged.
+  if (cfg.campaign_tags && req.campaign_id) {
+    const campaignTag = await getCampaignTag(cfg.program, req.campaign_id);
+    if (campaignTag) {
+      await insertClickLog(sb, {
+        session_id: sessionId,
+        gclid: req.gclid || null,
+        fbclid: req.fbclid || null,
+        assigned_tag: campaignTag,
+        traffic_source: req.traffic_source,
+        landing_page: req.landing_page || null,
+        user_agent: req.user_agent || null,
+        ip_country: req.ip_country || null,
+        user_id: req.user_id || null,
+        site: req.site || null,
+        as_name: req.as_name || null,
+        as_number: req.as_number ?? null,
+        ...gadsIdFields(req),
+      });
+      return {
+        session_id: sessionId,
+        assigned_tag: campaignTag,
+        expires_at: expiresAt,   // same client session length as a rotation visit
+        amazon_domain: routing.domain,
+        geo_group: routing.group,
+      };
+    }
+  }
 
   // Priority 1: a free STABLE tag (LRU). Stables get first pick — one clean pin/day.
   let { data: freeTag } = await sb
