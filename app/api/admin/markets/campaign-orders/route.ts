@@ -40,8 +40,10 @@ export async function GET(request: NextRequest) {
   if (error) return NextResponse.json({ error: 'Read failed' }, { status: 500 });
   // owner 12-15: say plainly when the by-tag orders behind this view are old (newest reconciled order read)
   const { data: last } = await db.from('amazon_purchase_attributions').select('scraped_at').order('scraped_at', { ascending: false }).limit(1);
+  // 12-18: ad-group ESTIMATE for campaigns with their own tag (fn added 12-18; absent before that migration -> [])
+  const { data: ag } = await db.rpc('pulse_adgroup_estimate', { d0: from, d1: to });
   const body = { ...(data as object), earliest: EARLIEST, clamped: from !== from0, generated_at: new Date().toISOString(),
-    data_until: last?.[0]?.scraped_at ?? null };
+    data_until: last?.[0]?.scraped_at ?? null, adgroups: Array.isArray(ag) ? ag : [] };
   cache.set(key, { at: Date.now(), body });
   if (cache.size > 200) cache.delete(cache.keys().next().value as string);
   return NextResponse.json(body, { headers: { 'Cache-Control': 'no-store' } });
