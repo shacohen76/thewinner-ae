@@ -1,8 +1,15 @@
 // ============================================
-// Admin Market Pulse — one campaign's credited Amazon revenue by CLICK time in its Google Ads ACCOUNT zone
+// Admin Market Pulse — one campaign's Amazon revenue on its OWN campaign tag
 // /api/admin/markets/campaign-revenue?customer=&campaign=&from=YYYY-MM-DD&to=YYYY-MM-DD   (2026-12-18, MP2)
-// READ-ONLY: Supabase fn pulse_campaign_revenue_by_click (service role only). Owner 12-18 (via PS 17 §2c): the revenue day
-// is the credited click's day in the same zone as the cost day (Global account 4126279039 = Asia/Jerusalem).
+// READ-ONLY (service role). `customer` only sets the clock for the hours (the market's own account = market time).
+//
+// v2 (2026-12-24, owner "the commission is wrong"): an order is spread over every visit that could have placed it, up to
+// days before the order. v1 counted only the shares whose CLICK fell inside the period, so a campaign with ₪522 of orders
+// on 23/12 showed ₪20. Now both parts use the orders Amazon REPORTED in the period:
+//   days  = Amazon's report per day for the tag (exact; adds up to the campaign list)
+//   hours = one-day view only: the shares whose click was on that day, by click hour. The panel shows the rest
+//           (clicks of earlier days) as one line, so the table's total is always Amazon's number.
+// Money is in ₪ (pulse_fx). On a read error: null (the panel shows —).
 // ============================================
 
 import { NextRequest, NextResponse } from 'next/server';
@@ -11,6 +18,8 @@ import { adminAuthError } from '@/lib/admin-auth';
 
 export const dynamic = 'force-dynamic';
 export const revalidate = 0;
+
+const r2 = (v: number) => Math.round(v * 100) / 100;
 
 export async function GET(request: NextRequest) {
   const denied = adminAuthError(request, 'admin/markets/campaign-revenue');
@@ -22,7 +31,62 @@ export async function GET(request: NextRequest) {
     return NextResponse.json({ error: 'customer, campaign (digits), from, to (YYYY-MM-DD) needed' }, { status: 400 });
   }
   const sb = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL || '', process.env.SUPABASE_SERVICE_ROLE_KEY || '');
-  const { data, error } = await sb.rpc('pulse_campaign_revenue_by_click', { p_customer: customer, p_campaign: campaign, d0: from, d1: to });
-  if (error) return NextResponse.json(null, { headers: { 'Cache-Control': 'no-store' } });   // before the 12-18 migration
-  return NextResponse.json(data, { headers: { 'Cache-Control': 'no-store' } });
+  try {
+    return NextResponse.json(await read(sb, customer, campaign, from, to), { headers: { 'Cache-Control': 'no-store' } });
+  } catch (e) {
+    console.error('[admin/markets/campaign-revenue] read failed:', (e as Error).message);
+    return NextResponse.json(null, { headers: { 'Cache-Control': 'no-store' } });
+  }
+}
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+async function read(sb: any, customer: string, campaign: string, from: string, to: string) {
+  const must = <T,>(r: { data: T | null; error: { message: string } | null }): T => { if (r.error || r.data == null) throw new Error(r.error?.message ?? 'no data'); return r.data; };
+  // PostgREST caps a read at 1000 rows: page with a stable order
+  const all = async <T,>(page: (a: number, b: number) => PromiseLike<{ data: T[] | null; error: { message: string } | null }>) => {
+    const out: T[] = [];
+    for (let i = 0; ; i += 1000) { const p = must<T[]>(await page(i, i + 999)); out.push(...p); if (p.length < 1000) return out; }
+  };
+  const acct = must<{ time_zone: string | null }[]>(await sb.from('pulse_accounts').select('time_zone').eq('customer_id', customer).limit(1));
+  const tz = acct[0]?.time_zone || 'UTC';
+  const tags = must<{ tag_id: string; program: string }[]>(await sb.from('tag_pool').select('tag_id,program').eq('tag_type', 'gcmp').eq('campaign_id', campaign));
+  if (!tags.length) return { time_zone: tz, days: [], hours: [] };
+  const ids = tags.map(t => t.tag_id);
+  const mk = must<{ amazon_program: string; currency: string }[]>(await sb.from('pulse_markets').select('amazon_program,currency').in('amazon_program', tags.map(t => t.program)));
+  const fx = must<{ currency: string; to_ils: number }[]>(await sb.from('pulse_fx').select('currency,to_ils').in('currency', mk.map(m => m.currency)));
+  const rate = new Map(tags.map(t => [t.tag_id, Number(fx.find(f => f.currency === mk.find(m => m.amazon_program === t.program)?.currency)?.to_ils ?? 0)]));
+
+  type Delta = { date: string; tag_id: string; delta_items_ordered: number | null; delta_ordered_revenue: number | null };
+  const deltas = await all<Delta>((a, b) => sb.from('amazon_purchase_deltas').select('date,tag_id,delta_items_ordered,delta_ordered_revenue')
+    .in('tag_id', ids).gte('date', from).lte('date', to).order('date').order('scraped_at').order('tag_id').range(a, b));
+  const days = new Map<string, { revenue: number; items: number }>();
+  for (const d of deltas) {
+    const r = days.get(d.date) ?? { revenue: 0, items: 0 };
+    r.revenue += Number(d.delta_ordered_revenue ?? 0) * (rate.get(d.tag_id) ?? 0); r.items += Number(d.delta_items_ordered ?? 0);
+    days.set(d.date, r);
+  }
+
+  const hours = new Map<number, number>();
+  if (from === to) {
+    type Share = { tag_id: string; session_id: string; attributed_value: number | null };
+    const shares = await all<Share>((a, b) => sb.from('amazon_purchase_attributions').select('tag_id,session_id,attributed_value')
+      .in('tag_id', ids).eq('order_date', from).not('session_id', 'is', null).order('scraped_at').order('tag_id').order('seq').range(a, b));
+    const sess = Array.from(new Set(shares.map(s => s.session_id))), at = new Map<string, string>();
+    for (let i = 0; i < sess.length; i += 100) {      // session_id is click_log's primary key: one click per share
+      must<{ session_id: string; created_at: string }[]>(await sb.from('click_log').select('session_id,created_at').in('session_id', sess.slice(i, i + 100)))
+        .forEach(c => at.set(c.session_id, c.created_at));
+    }
+    const f = new Intl.DateTimeFormat('en-CA', { timeZone: tz, hourCycle: 'h23', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit' });
+    for (const s of shares) {
+      const c = at.get(s.session_id); if (!c) continue;
+      const p = Object.fromEntries(f.formatToParts(new Date(c)).map(x => [x.type, x.value]));
+      if (`${p.year}-${p.month}-${p.day}` !== from) continue;       // an earlier day's visit: part of the "earlier visits" line
+      hours.set(+p.hour, (hours.get(+p.hour) ?? 0) + Number(s.attributed_value ?? 0) * (rate.get(s.tag_id) ?? 0));
+    }
+  }
+  return {
+    time_zone: tz,
+    days: Array.from(days.entries()).sort().map(([local_date, r]) => ({ local_date, revenue: r2(r.revenue), items: r.items })),
+    hours: Array.from(hours.entries()).sort((a, b) => a[0] - b[0]).map(([local_hour, v]) => ({ local_date: from, local_hour, revenue: r2(v) })),
+  };
 }
