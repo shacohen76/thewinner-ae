@@ -34,16 +34,15 @@
 // FIX (no other behaviour change — same paths, same tags, same order):
 //   1. run the calls in groups of REVALIDATE_CONCURRENCY (default 8) and wait for each group's fetches
 //      (Next's own store.pendingRevalidates) before starting the next;
-//   2. count failures: fetch-cache's 'Failed to revalidate tag <tag>' warning is captured per request
-//      (AsyncLocalStorage, so concurrent requests never mix) and returned as failed / failedTags;
-//   3. after a 429 the remaining calls would be silent no-ops anyway, so they are not sent and are reported
-//      as skipped (rateLimited: true).
-// Callers: `complete` is true only when every call was sent and none failed. `ok` keeps its old meaning
+// 2026-12-25 (follow-up, lib/revalidate-fanout.ts): failures are no longer counted from warnings, because a blocked
+// instance skips calls WITHOUT a warning. The route now counts confirmed responses, paces itself
+// (REVALIDATE_RATE calls per second), waits out a 429 and repeats what is missing while time is left.
+// Callers: `complete` is true only when the cache service confirmed EVERY call. `ok` keeps its old meaning
 // (request accepted) so existing callers are unchanged; a caller that must know uses `complete`.
-import { AsyncLocalStorage } from 'node:async_hooks';
 import { NextRequest, NextResponse } from 'next/server';
 import { revalidatePath, revalidateTag } from 'next/cache';
 import { staticGenerationAsyncStorage } from 'next/dist/client/components/static-generation-async-storage.external';
+import { runFanout, type FanoutCall } from '@/lib/revalidate-fanout';
 import { bestPageCopies, catalogTag, catalogCopyTag, isKnownLocale, isKnownMarket } from '@/lib/cache-tags';
 
 export const dynamic = 'force-dynamic';
@@ -51,30 +50,14 @@ export const dynamic = 'force-dynamic';
 export const maxDuration = 60;
 
 const CONCURRENCY = Math.max(1, Math.min(32, Number(process.env.REVALIDATE_CONCURRENCY) || 8));
-const FAIL_PREFIX = 'Failed to revalidate tag ';
-const MAX_LISTED = 200; // cap the failedTags / skipped lists in the response
+const RATE = Math.max(1, Math.min(200, Number(process.env.REVALIDATE_RATE) || 80)); // calls/s; team limit 200 (Pro), shared by all callers
+const RETRY_PAUSE_MS = 11_000; // docs: wait at least 10 s after a 429
+const BUDGET_MS = 25_000;      // answer in < 30 s: on 12-25, 5 of 168 calls hung and were cut at 30.0 s (cause not verified)
+const MAX_LISTED = 200;        // cap the failedTags list in the response
 
-interface FailureLog { failed: string[]; rateLimited: boolean }
-const failureLog = new AsyncLocalStorage<FailureLog>();
-
-// Patch console.warn ONCE per server instance: record fetch-cache failures for the request that caused
-// them, then print as before (the log line is unchanged).
-const g = globalThis as unknown as { __revalidateWarnPatched?: boolean };
-if (!g.__revalidateWarnPatched) {
-  g.__revalidateWarnPatched = true;
-  const origWarn = console.warn.bind(console);
-  console.warn = (...args: unknown[]) => {
-    const first = args[0];
-    const log = failureLog.getStore();
-    if (log && typeof first === 'string' && first.startsWith(FAIL_PREFIX)) {
-      log.failed.push(first.slice(FAIL_PREFIX.length));
-      if (args.some((a) => a instanceof Error && /status 429/.test(a.message))) log.rateLimited = true;
-    }
-    origWarn(...args);
-  };
-}
-
-type Call = { kind: 'path' | 'tag'; value: string };
+// The cache tag Next sends: revalidatePath(p) → _N_T_<p>, revalidateTag(t) → t.
+const pathCall = (path: string): FanoutCall => ({ tag: `_N_T_${path}`, run: () => revalidatePath(path) });
+const tagCall = (tag: string): FanoutCall => ({ tag, run: () => revalidateTag(tag) });
 
 async function waitPending(): Promise<boolean> {
   const store = staticGenerationAsyncStorage.getStore();
@@ -150,7 +133,7 @@ export async function POST(request: NextRequest) {
   const scoped = !!(locale || market);
 
   // Same calls, same order as before — now collected first, then run in bounded groups (see header).
-  const calls: Call[] = [];
+  const calls: FanoutCall[] = [];
   const revalidated: string[] = [];
   for (const slug of clean) {
     if (!scoped) {
@@ -159,7 +142,7 @@ export async function POST(request: NextRequest) {
       // no-op and keeps us safe if any non-rewritten fallback is ever reintroduced.
       for (const prefix of LOCALE_PREFIXES) {
         const path = prefix ? `/${prefix}/best/${slug}` : `/best/${slug}`;
-        calls.push({ kind: 'path', value: path });
+        calls.push(pathCall(path));
         revalidated.push(path);
       }
     }
@@ -168,48 +151,37 @@ export async function POST(request: NextRequest) {
     // 2026-09-23: only the copies in scope (all of them when unscoped), plus the
     // matching per-copy data tag so that copy's products data re-reads too.
     for (const copy of bestPageCopies(slug, { locale, market })) {
-      calls.push({ kind: 'path', value: copy.path });
+      calls.push(pathCall(copy.path));
       revalidated.push(copy.path);
-      if (scoped) calls.push({ kind: 'tag', value: catalogCopyTag(slug, copy.market, copy.locale) });
+      if (scoped) calls.push(tagCall(catalogCopyTag(slug, copy.market, copy.locale)));
     }
     // 2026-08-25 (rerank-11): unscoped = purge the shared tag (every copy's data +
     // the /api/catalog cache), exactly as before.
-    if (!scoped) calls.push({ kind: 'tag', value: catalogTag(slug) });
+    if (!scoped) calls.push(tagCall(catalogTag(slug)));
   }
 
-  const log: FailureLog = { failed: [], rateLimited: false };
-  let sent = 0;
-  let throttled = true;
-  await failureLog.run(log, async () => {
-    for (let i = 0; i < calls.length; i += CONCURRENCY) {
-      if (log.rateLimited) break; // the rest would be silent no-ops inside fetch-cache
-      for (const c of calls.slice(i, i + CONCURRENCY)) {
-        if (c.kind === 'path') revalidatePath(c.value);
-        else revalidateTag(c.value);
-        sent++;
-      }
-      // Wait for this group's cache-service fetches before opening more sockets. No store → cannot
-      // wait: fall back to the old unbounded behaviour (reported as throttled:false).
-      if (!(await waitPending())) throttled = false;
-    }
+  const r = await runFanout(calls, {
+    concurrency: CONCURRENCY, ratePerSecond: RATE, retryPauseMs: RETRY_PAUSE_MS, budgetMs: BUDGET_MS, waitPending,
   });
-  const skipped = calls.slice(sent).map((c) => c.value);
 
   return NextResponse.json({
     ok: true,
-    complete: log.failed.length === 0 && skipped.length === 0,
+    complete: r.observed && r.unconfirmed.length === 0,
     scope: scoped ? { locale: locale ?? 'all', market: market ?? 'all' } : 'all',
     slugs: clean.length,
     paths: revalidated.length,
     calls: calls.length,
-    sent,
-    failed: log.failed.length,
-    failedTags: log.failed.slice(0, MAX_LISTED),
-    rateLimited: log.rateLimited,
-    skipped: skipped.length,
-    skippedTags: skipped.slice(0, MAX_LISTED),
+    sent: calls.length - r.unconfirmed.length,
+    failed: r.unconfirmed.length,
+    failedTags: r.unconfirmed.slice(0, MAX_LISTED),
+    rateLimited: r.rateLimited > 0,
+    skipped: 0, // kept for existing callers; everything unconfirmed is in failed / failedTags
+    skippedTags: [],
+    rounds: r.rounds,
+    observed: r.observed,
     concurrency: CONCURRENCY,
-    throttled,
+    throttled: r.throttled,
+    rate: RATE,
     revalidated,
     timestamp: new Date().toISOString(),
   });
