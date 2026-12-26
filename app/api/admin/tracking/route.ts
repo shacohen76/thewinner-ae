@@ -21,7 +21,7 @@
 // ============================================
 
 import { NextRequest, NextResponse } from 'next/server';
-import { timingSafeEqual } from 'crypto';
+import { adminAuthError } from '@/lib/admin-auth';
 import { createClient } from '@supabase/supabase-js';
 import { getGeoGroup, getGeoProgram, getProgramConfig, ALL_PROGRAMS, type GeoGroup, type GeoProgram } from '@/lib/geo-config';
 // 2026-10-22: bot UA list comes from public.junk_traffic_rules (was lib/bot-signatures.ts).
@@ -67,21 +67,10 @@ interface GeoBucket { sessions: number; with_gclid: number; with_clicks: number;
 const emptyBucket = (): GeoBucket => ({ sessions: 0, with_gclid: 0, with_clicks: 0, total_asins: 0 });
 
 export async function GET(request: NextRequest) {
-  // Password protection — FAIL CLOSED (2026-11-14).
-  // ADMIN_PASSWORD must be set (non-empty) in the environment. There is no
-  // built-in fallback: if it is missing, the route refuses every request (503)
-  // instead of accepting a default value.
-  const adminPassword = process.env.ADMIN_PASSWORD;
-  if (!adminPassword) {
-    console.error('[admin/tracking] ADMIN_PASSWORD is not set — refusing request');
-    return NextResponse.json({ error: 'Admin access not configured' }, { status: 503 });
-  }
-  const password = request.nextUrl.searchParams.get('key') ?? '';
-  const given = Buffer.from(password, 'utf8');
-  const expected = Buffer.from(adminPassword, 'utf8');
-  if (given.length !== expected.length || !timingSafeEqual(given, expected)) {
-    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
-  }
+  // Password protection — FAIL CLOSED (2026-11-14). The key travels in the x-admin-key HEADER
+  // (2026-12-26: was ?key= in the URL, which lands in access logs). Same check as the markets routes.
+  const authError = adminAuthError(request, 'admin/tracking');
+  if (authError) return authError;
 
   const supabase = createClient(supabaseUrl, supabaseServiceKey);
 
