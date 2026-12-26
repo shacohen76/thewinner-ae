@@ -325,8 +325,9 @@ export default function AdminTracking() {
     setError('');
     try {
       // GEOS1: send geo + country params. Country overrides geo server-side.
-      const url = `/api/admin/tracking?key=${encodeURIComponent(key)}&days=${rangeMeta.days}&mode=${rangeMeta.mode}&geo=${geoFilter}${countryFilter ? `&country=${countryFilter}` : ''}`;
-      const res = await fetch(url);
+      const url = `/api/admin/tracking?days=${rangeMeta.days}&mode=${rangeMeta.mode}&geo=${geoFilter}${countryFilter ? `&country=${countryFilter}` : ''}`;
+      // Key goes in a header, never in the URL (URLs land in access logs).
+      const res = await fetch(url, { headers: { 'x-admin-key': key }, cache: 'no-store' });
       if (res.status === 401) {
         setError('Wrong password');
         setAuthenticated(false);
