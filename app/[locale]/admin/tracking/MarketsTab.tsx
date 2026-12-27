@@ -123,6 +123,11 @@ function localNow(tz: string) {
 const ageH = (iso: string | null | undefined) => (iso ? (Date.now() - new Date(iso).getTime()) / 3.6e6 : null);
 const agoTxt = (h: number | null) => (h == null ? '—' : h < 1 ? `${Math.round(h * 60)} min ago` : `${h.toFixed(1)} h ago`);
 const ilTime = (iso: string | null | undefined) => (iso ? new Intl.DateTimeFormat('en-GB', { timeZone: IL, hour: '2-digit', minute: '2-digit', hour12: false }).format(new Date(iso)) : '—');
+// owner 12-27: a change shows its day, not only the hour: "Today 27/12 · 15:31", "Yesterday …", "2 days ago …" (Israel days, like the hour)
+const ilDay = (t: string | number) => new Intl.DateTimeFormat('en-CA', { timeZone: IL, year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(t));
+const ilWhen = (iso: string | null | undefined) => { if (!iso) return '—';
+  const d = ilDay(iso), n = Math.round((Date.parse(ilDay(Date.now())) - Date.parse(d)) / 864e5);
+  return `${n <= 0 ? 'Today' : n === 1 ? 'Yesterday' : `${n} days ago`} ${dm(d)} · ${ilTime(iso)}`; };
 
 type St = 'flowing' | 'stuck' | 'watch' | 'waking' | 'asleep';
 const ST_LABEL: Record<St, string> = { flowing: 'Flowing', stuck: 'Stuck', watch: 'Watch quality', waking: 'Waking', asleep: 'Asleep' };
@@ -1373,7 +1378,7 @@ function Detail({ x, p, per, R, P, orders, dt, setDt, steps, setStep, sel, setSe
               ? "In Amazon's report for the market, but not shown under any campaign's tag. They can come from a campaign whose tag is hidden, or from other visits: we can't tell which."
               : "The campaign tags show more than Amazon's market total for this period. The two reports don't match here; cause not verified."}>
               <td className={`${ctd} !text-left`}>{restS > 0 ? 'Not tied to a campaign' : 'Reports differ'}{coDay && restS > 0 && <small className="block text-[12px] font-semibold text-[#94a0bd] whitespace-normal">sales: {[num(coDay.other, 0) > 0.5 && `hidden by Amazon (Other) ${ils(coDay.other)}`, num(coDay.old_tags, 0) > 0.5 && `other tags ${ils(coDay.old_tags)}`,
-                restS - num(coDay.other, 0) - num(coDay.old_tags, 0) > 1 && `${coMiss.length ? `not split yet (${coMiss.map(dm).join(', ')})` : p.to === x.L.date ? 'newer sales, not split yet' : 'two readings differ'} ${ils(restS - num(coDay.other, 0) - num(coDay.old_tags, 0))}`].filter(Boolean).join(' · ')}</small>}</td><td className={ctd}>—</td><td className={ctd}>—</td>
+                restS - num(coDay.other, 0) - num(coDay.old_tags, 0) > 1 && `${coMiss.length ? `not split yet (${coMiss.map(dm).join(', ')})` : p.to === x.L.date ? (num(coDay.other, 0) > 0 ? 'newer sales, not split yet' : 'newer or hidden sales, not split yet') : num(coDay.other, 0) > 0 ? 'two readings differ' : 'not in Amazon\'s tag list'} ${ils(restS - num(coDay.other, 0) - num(coDay.old_tags, 0))}`].filter(Boolean).join(' · ')}</small>}</td><td className={ctd}>—</td><td className={ctd}>—</td>
               <td className={ctd}><span className="inline-flex flex-col leading-tight">{restS < 0 && x.comm != null ? `≈−${ils(-restS * x.comm)}` : restS < 0 ? `sales −${ils(-restS)}` : cTxt(restS)}{x.comm != null && <small className="text-[13px] font-semibold text-[#94a0bd]">sales {restS < 0 ? '−' : ''}{ils(Math.abs(restS))}</small>}</span></td>
               {spcOn && (restS > 0 && spcRest > 0.05 ? spcRestTd : <td className={ctd}>—</td>)}
               <td className={ctd} colSpan={COLS - (spcOn ? 5 : 4)} />
@@ -1550,7 +1555,7 @@ function Detail({ x, p, per, R, P, orders, dt, setDt, steps, setStep, sel, setSe
         {orders.slice(0, 10).map(o => (
           <div key={o.id} className="bg-[#1a2440] rounded-lg px-2.5 py-2 flex flex-col gap-0.5 text-sm">
             <span className={`font-bold ${stateCls(o)}`}>{stateTxt(o)}</span>
-            <span>{ilTime(o.requested_at)} · {oWhat(o)} {oVal(o, o.from_value)} → {oVal(o, o.to_value)}</span>
+            <span><b className="text-white">{ilWhen(o.requested_at)}</b> · {oWhat(o)} {oVal(o, o.from_value)} → {oVal(o, o.to_value)}</span>
             {o.message && <span className="text-[13px] text-[#94a0bd]">{o.message}</span>}
           </div>
         ))}

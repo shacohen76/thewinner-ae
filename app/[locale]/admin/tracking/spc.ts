@@ -86,7 +86,7 @@ export function numberChecks(a: { sv: SpcView | null; f: (v: number) => string; 
     const { other, old, missing, live } = a.prodSplit, rest = a.prodMarket - a.prodCamps - other - old;
     out.push({ ok: near(rest, 0, 1) ? true : rest > 0 && (missing.length || live) ? null : false, name: 'Product sales add up by campaign',
       text: `campaigns ${a.ils(a.prodCamps)} + hidden by Amazon ${a.ils(other)} + other tags ${a.ils(old)}`
-        + (missing.length ? ` + not split yet (${missing.join(', ')}) ${a.ils(rest)}` : near(rest, 0, 1) ? '' : live && rest > 0 ? ` + newer sales, not split yet ${a.ils(rest)}` : ` · two readings differ by ${a.ils(Math.abs(rest))}`) + ` · market ${a.ils(a.prodMarket)}` });
+        + (missing.length ? ` + not split yet (${missing.join(', ')}) ${a.ils(rest)}` : near(rest, 0, 1) ? '' : live && rest > 0 ? ` + ${other > 0 ? 'newer' : 'newer or hidden'} sales, not split yet ${a.ils(rest)}` : rest > 0 && !other ? ` · not in Amazon's tag list ${a.ils(rest)}` : ` · two readings differ by ${a.ils(Math.abs(rest))}`) + ` · market ${a.ils(a.prodMarket)}` });
   } else if (a.prodMarket != null)
     out.push(a.prodCamps == null ? { ok: null, name: 'Product sales fit the market', text: 'loading…' }
       : { ok: a.prodCamps <= a.prodMarket + 1, name: 'Product sales fit the market', text: a.prodCamps <= a.prodMarket + 1
