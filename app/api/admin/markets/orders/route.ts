@@ -51,17 +51,29 @@ export async function POST(request: NextRequest) {
   const S = Object.fromEntries((srows ?? []).map(r => [r.key, r.value]));
   if (S.orders_enabled === false) return bad('Orders are switched off (orders_enabled)', 409);
 
-  // owner 11-28: an order may name the multi-geo Global account (this market's geo campaigns only). The worker executor
-  // does not handle that yet, so it stays refused until pulse_settings.global_orders_enabled = true (set with the executor).
+  // owner 12-26 ("global accounts and campaigns need to be enabled for modifying"): an order may name a multi-geo (Global)
+  // account. Budget and bid target of ONE campaign: the executor uses the order's customer_id, so it needs no change.
+  // Seasonality of ONE country needs executor v1.2 (v1.1 would move the whole account = every country), so it is refused
+  // until pulse_settings.global_seasonality_enabled = true, set together with that executor.
+  // Kill switch: pulse_settings.global_orders_enabled = false.
+  let customerId: string | undefined, isGlobal = false;
   if (body.customer_id != null) {
-    if (S.global_orders_enabled !== true) return bad('Global account changes are not switched on yet (global_orders_enabled)', 409);
-    return bad('Global account changes are not supported by this version', 409);
+    const cid = String(body.customer_id);
+    if (S.global_orders_enabled === false) return bad('Global account changes are switched off (global_orders_enabled)', 409);
+    if (!/^\d{6,12}$/.test(cid)) return bad('Bad account');
+    if (kind === 'seasonality' ? S.global_seasonality_enabled !== true : kind !== 'budget' && kind !== 'campaign_target') {
+      return bad(kind === 'seasonality' ? 'Seasonality per country in the Global account is not switched on yet' : 'In the Global account the panel changes campaign budgets and bids', 409);
+    }
+    const { data: g } = await db.from('pulse_accounts').select('customer_id').eq('customer_id', cid).eq('multi_geo', true).limit(1);
+    if (!g?.[0]) return bad('This is not a Global account', 409);
+    customerId = cid; isGlobal = true;
+  } else {
+    // the market's own, non-ignored Google Ads account (newest)
+    const { data: acc } = await db.from('pulse_accounts').select('customer_id').eq('market', market).eq('ignored', false)
+      .order('last_seen_at', { ascending: false }).limit(1);
+    customerId = acc?.[0]?.customer_id;
+    if (!customerId) return bad(`${market} has no own Google Ads account`, 409);
   }
-  // the market's own, non-ignored Google Ads account (newest)
-  const { data: acc } = await db.from('pulse_accounts').select('customer_id').eq('market', market).eq('ignored', false)
-    .order('last_seen_at', { ascending: false }).limit(1);
-  const customerId = acc?.[0]?.customer_id;
-  if (!customerId) return bad(`${market} has no own Google Ads account`, 409);
 
   let targetName: string | null = null, targetType: string | null = null;
   const roasOk = (f: number, t: number) => Math.abs(t - f) <= num(S.troas_step_pts, 50) / 100 + 1e-9 && t >= num(S.troas_min, 0.05) - 1e-9;
@@ -74,8 +86,11 @@ export async function POST(request: NextRequest) {
     if (Math.abs(to - 1) < 0.0005) return bad('Exactly 0% is not allowed; use +0.1% / −0.1% or more');
   } else if (kind === 'budget' || kind === 'campaign_target') {
     if (!targetId || !/^\d+$/.test(targetId)) return bad('Pick a campaign');
-    const { data: c } = await db.from('pulse_campaigns').select('name,budget_shared,bid_type,strategy_id')
-      .eq('customer_id', customerId).eq('campaign_id', targetId).limit(1);
+    // a Global campaign must also belong to THIS market (its one targeted country, read by the job)
+    let cq = db.from('pulse_campaigns').select('name,budget_shared,bid_type,strategy_id')
+      .eq('customer_id', customerId).eq('campaign_id', targetId);
+    if (isGlobal) cq = cq.eq('market', market);
+    const { data: c } = await cq.limit(1);
     if (!c?.[0]) return bad('Campaign not found for this market', 409);
     targetName = c[0].name;
     if (kind === 'budget') {
@@ -101,7 +116,7 @@ export async function POST(request: NextRequest) {
   }
 
   // one open order per market + kind + target (stops double clicks)
-  let open = db.from('pulse_orders').select('id').eq('market', market).eq('kind', kind).in('status', ['queued', 'running']);
+  let open = db.from('pulse_orders').select('id').eq('market', market).eq('customer_id', customerId).eq('kind', kind).in('status', ['queued', 'running']);
   open = kind !== 'seasonality' && targetId ? open.eq('target_id', targetId) : open.is('target_id', null);
   const { data: busy } = await open.limit(1);
   if (busy?.length) return bad('An order for this is already in progress', 409);
