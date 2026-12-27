@@ -9,12 +9,15 @@
 //   days  = Amazon's report per day for the tag (exact; adds up to the campaign list)
 //   hours = one-day view only: the shares whose click was on that day, by click hour. The panel shows the rest
 //           (clicks of earlier days) as one line, so the table's total is always Amazon's number.
+// 2026-12-27: up to 7 days, a day's number is Amazon's by-tag report of that day itself (see tag-days.ts), not the day a
+// sale first showed. If the click-hour shares add up to more than that number they are left out (they use the old dating).
 // Money is in ₪ (pulse_fx). On a read error: null (the panel shows —).
 // ============================================
 
 import { NextRequest, NextResponse } from 'next/server';
 import { createClient } from '@supabase/supabase-js';
 import { adminAuthError } from '@/lib/admin-auth';
+import { SHORT_DAYS, tagDays } from '../tag-days';
 
 export const dynamic = 'force-dynamic';
 export const revalidate = 0;
@@ -57,7 +60,10 @@ async function read(sb: any, customer: string, campaign: string, from: string, t
   const rate = new Map(tags.map(t => [t.tag_id, Number(fx.find(f => f.currency === mk.find(m => m.amazon_program === t.program)?.currency)?.to_ils ?? 0)]));
 
   type Delta = { date: string; tag_id: string; delta_items_ordered: number | null; delta_ordered_revenue: number | null };
-  const deltas = await all<Delta>((a, b) => sb.from('amazon_purchase_deltas').select('date,tag_id,delta_items_ordered,delta_ordered_revenue')
+  const short = Date.parse(to) - Date.parse(from) < SHORT_DAYS * 864e5;
+  const deltas: Delta[] = short
+    ? (await tagDays(sb, from, to)).filter(r => ids.includes(r.tag_id)).map(r => ({ date: r.local_date, tag_id: r.tag_id, delta_items_ordered: r.items, delta_ordered_revenue: r.revenue }))
+    : await all<Delta>((a, b) => sb.from('amazon_purchase_deltas').select('date,tag_id,delta_items_ordered,delta_ordered_revenue')
     .in('tag_id', ids).gte('date', from).lte('date', to).order('date').order('scraped_at').order('tag_id').range(a, b));
   const days = new Map<string, { revenue: number; items: number }>();
   for (const d of deltas) {
@@ -84,6 +90,8 @@ async function read(sb: any, customer: string, campaign: string, from: string, t
       hours.set(+p.hour, (hours.get(+p.hour) ?? 0) + Number(s.attributed_value ?? 0) * (rate.get(s.tag_id) ?? 0));
     }
   }
+  const dayTot = Array.from(days.values()).reduce((x, r) => x + r.revenue, 0), hourTot = Array.from(hours.values()).reduce((x, v) => x + v, 0);
+  if (short && hourTot > dayTot + 0.5) hours.clear();
   return {
     time_zone: tz,
     days: Array.from(days.entries()).sort().map(([local_date, r]) => ({ local_date, revenue: r2(r.revenue), items: r.items })),

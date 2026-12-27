@@ -122,6 +122,32 @@ async function globalOnMarketDay(sb: SupabaseClient, data: Record<string, unknow
   }
 }
 
+// v1.4 (2026-12-24, owner: "put an alert when we see a campaign doesn't have a tag"): campaigns the job saw in the last 24 h
+// (own + Global accounts) that have no Amazon campaign tag (tag_pool gcmp row). `tag` = the exact name to create in Amazon,
+// without Amazon's suffix, built from the market's existing campaign tags. null = could not be checked (shown as such).
+async function untaggedCampaigns(sb: SupabaseClient) {
+  try {
+    const since = new Date(Date.now() - 864e5).toISOString();
+    const [c, t, m] = await Promise.all([
+      sb.from('pulse_campaigns').select('campaign_id,market,name,customer_id').gte('updated_at', since).order('campaign_id').limit(1000),
+      sb.from('tag_pool').select('tag_id,program,campaign_id').eq('tag_type', 'gcmp').order('tag_id').limit(1000),
+      sb.from('pulse_markets').select('market,amazon_program').eq('active', true),
+    ]);
+    // a full page means there may be more rows than PostgREST returns: better "not checked" than a false alert
+    if (c.error || t.error || m.error || c.data.length >= 1000 || t.data.length >= 1000) throw new Error(c.error?.message ?? t.error?.message ?? m.error?.message ?? 'over 1000 rows');
+    const has = new Set(t.data.map(r => String(r.campaign_id))), prefix = new Map<string, string>();
+    for (const r of t.data) { const p = /^([a-z]+c)\d+-\d+$/.exec(r.tag_id); if (p) prefix.set(r.program, p[1]); }
+    const prog = new Map(m.data.map(r => [r.market, r.amazon_program]));
+    return c.data.filter(r => !has.has(String(r.campaign_id))).map(r => {
+      const p = prefix.get(prog.get(r.market) ?? '');
+      return { campaign_id: String(r.campaign_id), market: r.market, name: r.name, customer_id: String(r.customer_id), tag: p ? p + r.campaign_id : null };
+    });
+  } catch (e) {
+    console.error('[admin/markets] campaign tag check failed:', (e as Error).message);
+    return null;
+  }
+}
+
 export async function GET(request: NextRequest) {
   const denied = adminAuthError(request, 'admin/markets');
   if (denied) return denied;
@@ -150,5 +176,6 @@ export async function GET(request: NextRequest) {
     console.error('[admin/markets] admin_market_pulse failed:', error.message);
     return NextResponse.json({ error: 'Market pulse read failed' }, { status: 500 });
   }
-  return NextResponse.json(await globalOnMarketDay(supabase, data, 0), { headers: { 'Cache-Control': 'no-store' } });
+  const [live, untagged_campaigns] = await Promise.all([globalOnMarketDay(supabase, data, 0), untaggedCampaigns(supabase)]);
+  return NextResponse.json({ ...live, untagged_campaigns }, { headers: { 'Cache-Control': 'no-store' } });
 }
