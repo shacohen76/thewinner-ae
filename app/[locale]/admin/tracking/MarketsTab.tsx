@@ -13,6 +13,7 @@
 // Clock = each market's Google Ads ACCOUNT time zone (or the row's overrides.time_zone until an account exists).
 // ============================================
 import { useState, useEffect, useCallback, useMemo, useRef, Fragment } from 'react';
+import { numberChecks, spcView, type SpcData, type SpcView } from './spc';
 import { Inter } from 'next/font/google';
 
 const inter = Inter({ subsets: ['latin'], display: 'swap' });
@@ -49,6 +50,7 @@ interface Pulse {
   campaign_daily?: CampDay[];   // job v1.4: last 3 days for all markets; the month for ?market=
   // owner 11-28: the multi-geo Global account. Its campaigns sit in `campaigns` / `campaign_daily` under the market
   // of their geo (customer_id = the Global account); seasonality is one adjustment per geo inside that account.
+  untagged_campaigns?: { campaign_id: string; market: string; name: string | null; customer_id: string; tag: string | null }[] | null;   // route v1.4; null = not checked
   global_accounts?: GAcct[]; geo_seasonality?: GeoSeas[]; global_hours?: GHour[];   // route v1.3: today's Global hours, market clock
 }
 interface GHour { customer_id: string; campaign_id: string; market: string; local_date: string; local_hour: number; cost: number | null; clicks: number | null; conv: number | null }
@@ -69,9 +71,10 @@ const PER_LABEL = Object.fromEntries(PERS) as Record<Per, string>;
 // exact = the order's visitor pool held ONLY this campaign; upto = exact + every order it may have brought (overlaps: never add up).
 interface COCamp { campaign_id: string; campaign_market: string | null; campaign_name: string | null; exact: number; upto: number;
   exact_items: number; upto_only_items: number; tag_markets: string[];
-  tag_on?: boolean; tag_exact?: number; tag_items?: number }      // 12-18: the campaign's own Amazon tag (market switch ON)
+  tag_on?: boolean; tag_market?: string | null; tag_exact?: number; tag_items?: number }      // 12-18: the campaign's own Amazon tag (market switch ON)
 interface COMkt { market: string; total: number; exact: number; upto_only: number; nl_no_id: number; nl_unmatched: number;
-  nl_static: number; nl_unreconciled: number; not_linked: number; campaign_tags_on?: boolean; tag_exact?: number }
+  nl_static: number; nl_unreconciled: number; not_linked: number; campaign_tags_on?: boolean; tag_exact?: number;
+  split?: 'day'; other?: number; old_tags?: number; missing?: string[]; read_at?: string | null }   // 12-27: up to 7 days = Amazon's by-tag report, day by day
 interface AGEst { campaign_id: string; ad_group_id: string | null; ad_group_name: string | null; estimate: number; shares: number }
 interface CampOrders { from: string; to: string; earliest: string; clamped: boolean; markets: COMkt[]; campaigns: COCamp[]; data_until?: string | null;
   adgroups?: AGEst[] }
@@ -308,7 +311,8 @@ interface PV { per: Per; from: string; to: string; ready: boolean; spend: number
   used: number | null; normBy: number | null; vis: number; outs: number; clicks: number | null; conv: number | null; items: number; rev: number;
   earnIls: number | null; netIls: number | null; cpc: number | null; cpoSite: number | null; cpoAds: number | null; crSite: number | null;
   crAds: number | null; notIn: string | null; nDays: number;
-  ownIls: number | null; gIls: number | null }   // owner 11-28: spendIls = own account + this geo's Global campaigns
+  ownIls: number | null; gIls: number | null;
+  spcIls: number | null; sv: SpcView | null }   // owner 12-25: SPC income, its own number; never inside earnIls (commission)   // owner 11-28: spendIls = own account + this geo's Global campaigns
 type RowSrc = Day & { market: string; local_hour?: number };
 const addG = (own: number | null, g: number | null) => (own == null && g == null ? null : (own ?? 0) + (g ?? 0));
 // owner 12-24: per-click numbers of a market = main account + its Global campaigns, the same scope as spend and site clickouts
@@ -316,7 +320,7 @@ const perClick = (x: D, spendIls: number | null, clicks: number | null, conv: nu
   const fx = x.hasAcct ? x.fxAcc : x.gFx, sp_ = spendIls == null || !fx ? null : spendIls / fx;
   return { cpc: ratio(sp_, clicks), cpoSite: ratio(sp_, outs), cpoAds: ratio(sp_, conv), crAds: ratio(conv, clicks) };
 };
-function pview(x: D, per: Per, R: Range | null): PV {
+function pview(x: D, per: Per, R: Range | null, SP?: SpcData | null): PV {
   const from = perFrom(x.L.date, per), to = perTo(x.L.date, per);
   const nDays = Math.round((Date.parse(to) - Date.parse(from)) / 864e5) + 1;
   if (per === 'today') {
@@ -324,7 +328,7 @@ function pview(x: D, per: Per, R: Range | null): PV {
     return { per, from, to, ready: true, spend: x.spend, spendIls, budgetIls: x.budgetIls, used: x.used, normBy: x.normBy,
       vis: x.vis, outs: x.outs, clicks: x.clicks, conv: x.conv, items: x.items, rev: x.rev, earnIls: x.earnIls,
       netIls: x.earnIls != null && spendIls != null ? x.earnIls - spendIls : null,
-      ...perClick(x, spendIls, addG(x.clicks, x.hasG ? x.gClicks : null), addG(x.conv, x.hasG ? x.gConv : null), x.outs), crSite: x.crSite, notIn: x.amzNotIn, nDays, ownIls: x.spendIls, gIls };
+      ...perClick(x, spendIls, addG(x.clicks, x.hasG ? x.gClicks : null), addG(x.conv, x.hasG ? x.gConv : null), x.outs), crSite: x.crSite, notIn: x.amzNotIn, nDays, ownIls: x.spendIls, gIls, spcIls: null, sv: null };
   }
   // Global campaigns: their account day (Global's clock) inside the market's from…to
   const gRows = !R || !x.hasG ? [] : R.campaign_daily.filter(c => x.gIds.includes(c.customer_id) && c.market === x.m.market && c.local_date >= from && c.local_date <= to);
@@ -338,8 +342,10 @@ function pview(x: D, per: Per, R: Range | null): PV {
   const ownIls = spend == null || x.fxAcc == null ? null : spend * x.fxAcc;
   const spendIls = addG(ownIls, gIls);
   const earnIls = x.fxA == null || x.comm == null ? null : earn * x.fxA;
+  // SPC has no hours and arrives 1-2 days late: only from Yesterday back. Net = commission + SPC - spend.
+  const sv = spcView(SP, x.m.market, from, to), spcIls = !sv || sv.notIn || x.fxA == null ? null : sv.amount * x.fxA;
   return { per, from, to, ready: !!R, spend, spendIls, budgetIls: null, used: null, normBy: null, vis, outs, clicks, conv,
-    items: s('amz_items'), rev: s('amz_revenue'), earnIls, netIls: earnIls != null && spendIls != null ? earnIls - spendIls : null,
+    items: s('amz_items'), rev: s('amz_revenue'), earnIls, netIls: earnIls != null && spendIls != null ? earnIls + (spcIls ?? 0) - spendIls : null, spcIls, sv,
     ...perClick(x, spendIls, addG(clicks, x.hasG ? gRows.reduce((a, c) => a + num(c.clicks, 0), 0) : null), addG(conv, x.hasG ? gRows.reduce((a, c) => a + num(c.conv, 0), 0) : null), outs),
     crSite: ratio(outs, vis),
     notIn: x.tday?.date && x.tday.date < to ? to : null, nDays, ownIls, gIls };
@@ -347,7 +353,8 @@ function pview(x: D, per: Per, R: Range | null): PV {
 const ils = (v: number | null | undefined) => (v == null || !isFinite(v) ? '—' : (v < 0 ? '−' : '') + '₪' + n0(Math.abs(v)));
 const ilsS = (v: number | null | undefined) => (v == null || !isFinite(v) ? '—' : (v >= 0 ? '+' : '−') + '₪' + n0(Math.abs(v)));
 const netCls = (v: number | null | undefined) => (v == null ? 'text-white' : v >= 0 ? 'text-emerald-400' : 'text-red-400');
-const BOARD = 'lg:grid-cols-[minmax(150px,1.25fr)_112px_1.25fr_1.25fr_.85fr_1fr_.7fr_1.15fr_24px]';
+const BOARD_DAY = 'lg:grid-cols-[minmax(150px,1.25fr)_112px_1.25fr_1.25fr_.85fr_1fr_.7fr_1.15fr_24px]';
+const BOARD_SPC = 'lg:grid-cols-[minmax(150px,1.2fr)_106px_1.1fr_1.2fr_.8fr_.95fr_.85fr_.65fr_1.15fr_24px]';   // + SPC (not on Today)
 
 // one confirm request. key = the stepper key to reset after a successful queue.
 interface Ask { x: D; kind: OrderKind; from: number; to: number; targetId?: string; name?: string; unit: 'pts' | 'money' | 'roas';
@@ -456,8 +463,15 @@ export default function MarketsTab({ adminKey }: { adminKey: string }) {
     return () => clearInterval(t);
   }, [pending, hdr, load]);
 
+  // owner 12-25: SPC income (paid per click), read only when a past period is open
+  const [SP, setSP] = useState<SpcData | null>(null);
+  useEffect(() => {
+    if (per === 'today' || SP) return;
+    fetch('/api/admin/markets/spc', { headers: hdr, cache: 'no-store' }).then(r => (r.ok ? r.json() : null)).then((j: SpcData | null) => setSP(j)).catch(() => { /* the panel works without SPC */ });
+  }, [per, SP, hdr]);
+
   const data = useMemo(() => (P ? P.markets.map(m => derive(m, P)) : []), [P]);
-  const pvs = useMemo(() => new Map(data.map(x => [x.m.market, pview(x, per, R)])), [data, per, R]);
+  const pvs = useMemo(() => new Map(data.map(x => [x.m.market, pview(x, per, R, SP)])), [data, per, R, SP]);
   if (err && !P) return <p className="text-red-400 text-sm">{err}</p>;
   if (!P) return <p className="text-gray-400 text-sm">Loading markets…</p>;
 
@@ -473,7 +487,9 @@ export default function MarketsTab({ adminKey }: { adminKey: string }) {
   const pv = (x: D) => pvs.get(x.m.market) as PV;
   const totSpend = data.reduce((a, x) => a + (pv(x).spendIls ?? 0), 0), totBudget = data.reduce((a, x) => a + (pv(x).budgetIls ?? 0), 0);
   const totEarn = data.reduce((a, x) => a + (pv(x).earnIls ?? 0), 0);
+  const totSpc = data.reduce((a, x) => a + (pv(x).spcIls ?? 0), 0), spcOn = per !== 'today' && !!SP, BOARD = spcOn ? BOARD_SPC : BOARD_DAY;
   const stuck = data.filter(x => x.st === 'stuck').map(x => x.m.market), watch = data.filter(x => x.st === 'watch').map(x => x.m.market);
+  const noTag = P.untagged_campaigns ?? [];   // owner 12-24: alert when a campaign has no Amazon tag
   const events = eventLabels(P.settings.panel_events, localNow(IL).date, num(P.settings.panel_event_lead_days, 14));
   const regions = ['all', ...Object.keys(REG).filter(r => data.some(x => x.m.region === r))];
   const isToday = per === 'today', waitR = !isToday && !R;
@@ -541,7 +557,9 @@ export default function MarketsTab({ adminKey }: { adminKey: string }) {
         ))}
           <span className="ml-auto text-[13px] text-[#94a0bd]">
             {errs.length > 0 && <span className="text-amber-400">errors {errs.map(e => e.market).join(' ')}</span>}
-            {errs.length > 0 && events.length > 0 && ' · '}
+            {errs.length > 0 && noTag.length > 0 && ' · '}
+            {noTag.length > 0 && <a href="#mp-setup" className="font-bold text-amber-400 underline underline-offset-2">⚠ {noTag.length} campaign{noTag.length > 1 ? 's' : ''} without an Amazon tag</a>}
+            {(errs.length > 0 || noTag.length > 0) && events.length > 0 && ' · '}
             {events.length > 0 && <b className="text-[#e8edf7]">{events.join(' · ')}</b>}
           </span>
         </div>
@@ -555,7 +573,7 @@ export default function MarketsTab({ adminKey }: { adminKey: string }) {
           [`Spend ${pl}`, ils(totSpend), isToday && totBudget ? `${pct(totSpend / totBudget)} of ${ils(totBudget)} budget` : 'all accounts, in ₪', '', 'Spend'],
           [`Commission ${pl} ≈`, `≈${ils(totEarn)}`, data.some(x => x.commUnset)
             ? `Commission % missing: ${data.filter(x => x.commUnset).map(x => x.m.market).join(' ')} (not counted)`
-            : "Amazon's own report, all tags · revenue × comm % × FX", 'text-emerald-400', 'Comm ≈'],
+            : spcOn ? `products only · SPC is separate: ${ils(totSpc)}` : "Amazon's own report, all tags · revenue × comm % × FX", 'text-emerald-400', 'Comm ≈'],
           ['Needs a push', stuck.join(' ') || 'none', 'visitors under half of normal', stuck.length ? 'text-red-400' : '', 'Push'],
           ['Watch quality', watch.join(' ') || 'none', "land but don't click out", watch.length ? 'text-amber-400' : '', 'Quality'],
         ].map(([k, v, s, c, short], i) => (
@@ -570,7 +588,7 @@ export default function MarketsTab({ adminKey }: { adminKey: string }) {
       {/* board */}
       <div className="bg-[#121a2e] border border-[#24304d] rounded-2xl" role="list">
         <div className={`hidden lg:grid ${BOARD} gap-3.5 items-center px-4 h-10 bg-[#1a2440] border-b border-[#24304d] rounded-t-2xl`}>
-          {['Market', 'Status', `Spend ${pl}`, `Amazon ${pl}`, 'Net ≈', isToday ? 'Visitors 60 min' : 'Visitors', isToday ? 'Clickout' : 'Clickout rate', 'Cost / clickout', ''].map((h, i) => <K key={i}>{h}</K>)}
+          {['Market', 'Status', `Spend ${pl}`, `Amazon ${pl}`, ...(spcOn ? ['SPC'] : []), 'Net ≈', isToday ? 'Visitors 60 min' : 'Visitors', isToday ? 'Clickout' : 'Clickout rate', 'Cost / clickout', ''].map((h, i) => <K key={i}>{h}</K>)}
         </div>
         <div className="lg:hidden grid grid-cols-[minmax(58px,.8fr)_1fr_1fr_1fr] gap-2 px-3 py-1.5 bg-[#1a2440] border-b border-[#24304d] rounded-t-2xl">
           {['Market', 'Spend', 'Comm ≈', 'Net'].map(h => <span key={h} className="text-[11px] font-semibold uppercase tracking-wide text-[#94a0bd]">{h}</span>)}
@@ -589,7 +607,7 @@ export default function MarketsTab({ adminKey }: { adminKey: string }) {
                   {/* market code + its local clock under it (owner 11-29: phone showed no market time) */}
                   <span className="flex items-center gap-1.5"><b className="w-2 h-2 rounded-full flex-none" style={{ background: ST_DOT[x.st] }} /><span className="flex flex-col leading-none"><span className="text-[16px] font-extrabold text-white">{x.m.market}</span><span className="text-[11px] font-semibold text-[#94a0bd] mt-0.5 tabular-nums" title={`${x.m.label} local time`}>{pad(x.L.h)}:{pad(x.L.m)}</span></span></span>
                   <span className="text-[15px] font-bold text-white whitespace-nowrap">{x.hasAcct || x.hasG ? (waitR ? '…' : <>{ils(p.spendIls)}{p.gIls ? <small className="ml-1 text-[11px] font-semibold text-violet-300">G{n0(p.gIls)}</small> : null}</>) : '—'}</span>
-                  <span className={`text-[15px] font-bold whitespace-nowrap ${x.commUnset || (amzWarn && p.notIn) ? 'text-amber-400' : 'text-emerald-400'}`}>{waitR ? '…' : x.commUnset ? '% missing' : p.earnIls == null ? '—' : '≈' + ils(p.earnIls)}</span>
+                  <span className={`text-[15px] font-bold whitespace-nowrap ${x.commUnset || (amzWarn && p.notIn) ? 'text-amber-400' : 'text-emerald-400'}`}>{waitR ? '…' : x.commUnset ? '% missing' : p.earnIls == null ? '—' : '≈' + ils(p.earnIls)}{!waitR && p.spcIls != null && <small className="block text-[11px] font-semibold text-cyan-300">SPC {ils(p.spcIls)}</small>}</span>
                   <span className={`text-[15px] font-bold whitespace-nowrap ${netCls(p.netIls)}`}>{waitR ? '…' : ilsS(p.netIls)}</span>
                 </div>
                 {/* phone, 2nd line (owner 11-28): visitors like the desktop column — Today: last 60 min vs normal + pace bar */}
@@ -628,7 +646,12 @@ export default function MarketsTab({ adminKey }: { adminKey: string }) {
                         : <span className="text-[12px] text-[#7d89a8] truncate">× {x.comm != null ? (x.comm * 100).toFixed(1) + '%' : '?'} × FX</span>}
                     </>}
                   </div>
-                  <div className="flex flex-col gap-0.5 min-w-0"><span className={`text-[19px] font-extrabold leading-tight ${netCls(p.netIls)}`}>{waitR ? '…' : ilsS(p.netIls)}</span><span className={sub}>comm − spend</span></div>
+                  {spcOn && <div className="flex flex-col gap-0.5 min-w-0" title="Amazon pays SPC per click. It is its own earning program and is not inside the commission.">
+                    <span className={`text-[19px] font-extrabold leading-tight whitespace-nowrap ${p.spcIls != null ? 'text-cyan-300' : 'text-[#94a0bd]'}`}>{p.spcIls == null ? '—' : ils(p.spcIls)}</span>
+                    <span className={sub}>{!p.sv ? 'not read' : p.sv.notIn ? 'not in yet' : `${money(x.m.currency, p.sv.amount)}`}</span></div>}
+                  <div className="flex flex-col gap-0.5 min-w-0"><span className={`text-[19px] font-extrabold leading-tight ${netCls(p.netIls)}`}>{waitR ? '…' : ilsS(p.netIls)}</span>
+                    <span className={sub}>{p.spcIls == null ? 'comm − spend' : 'comm + SPC − spend'}</span>
+                    {p.spcIls != null && p.netIls != null && <span className="text-[12px] text-[#7d89a8] whitespace-nowrap">without SPC {ilsS(p.netIls - p.spcIls)}</span>}</div>
                   <div className="flex flex-col gap-1 min-w-0">
                     {isToday ? <><span className="text-[17px] font-bold text-white whitespace-nowrap">{x.v60} <small className="text-[13px] font-medium text-[#94a0bd]">/ {n1(x.n60)} normal</small></span><Pace x={x} /></>
                       : <><span className="text-[17px] font-bold text-white">{waitR ? '…' : n0(p.vis)}</span><span className={sub}>{n0(p.outs)} clickouts</span></>}
@@ -657,6 +680,18 @@ export default function MarketsTab({ adminKey }: { adminKey: string }) {
         })}
       </div>
 
+      <div id="mp-setup" className="-mt-4 scroll-mt-60" aria-hidden />
+      {P.untagged_campaigns === null && <p className="text-[13px] text-amber-400 m-0">Campaign tags could not be checked right now.</p>}
+      {noTag.length > 0 && (
+        <div className="text-[14px] text-[#c3cbe0] border border-amber-400 rounded-xl px-3 py-2.5 bg-amber-950/20">
+          <b className="text-amber-400">Campaigns without an Amazon tag ({noTag.length}):</b> their orders stay on the shared tags, so their commission is not exact.
+          <ul className="m-0 mt-1.5 pl-0 list-none flex flex-col gap-1">
+            {noTag.map(c => (
+              <li key={c.campaign_id}><b className="text-white">{c.market}</b> · {c.name ?? c.campaign_id}{(P.global_accounts ?? []).some(g => g.customer_id === c.customer_id) ? ' (Global)' : ''}
+                {c.tag ? <> · tag to create: <code className="select-all rounded bg-white/10 px-1.5 text-[13px] text-white">{c.tag}</code></> : <> · campaign {c.campaign_id}</>}</li>))}
+          </ul>
+        </div>
+      )}
       {P.unmatched_accounts.length > 0 && (
         <div className="text-[14px] text-[#c3cbe0] border border-dashed border-amber-400 rounded-xl px-3 py-2 bg-amber-950/20">
           <b className="text-amber-400">Setup check:</b> Google Ads account(s) with no market row: {P.unmatched_accounts.map(a => `${a.account_name ?? a.customer_id} (${a.customer_id})`).join(', ')}.
@@ -782,9 +817,12 @@ function Detail({ x, p, per, R, P, orders, dt, setDt, steps, setStep, sel, setSe
   useEffect(() => { if (dt === 'camps') needCo(p.from, p.to); }, [dt, p.from, p.to, needCo]);
   const coD = co && typeof co === 'object' ? co : null;
   const coOf = (id: string) => coD?.campaigns.find(c => c.campaign_id === id) ?? null;
+  // owner 12-27: up to 7 days the split comes from Amazon's own by-tag report of each day. `coMiss` = days not split yet.
+  const coDay = (() => { const m = coD?.markets.find(k => k.market === x.m.market); return m?.split === 'day' ? m : null; })();
+  const coMiss = coDay?.missing ?? [], coNone = !!coDay && coMiss.length > 0 && addDays(p.from, coMiss.length - 1) === p.to;
   // owner 12-15: per-campaign orders come from the by-tag report; when it is more than 6 h old, say so next to the numbers
   const coAgeH = coD?.data_until ? (Date.now() - new Date(coD.data_until).getTime()) / 3600e3 : null;
-  const coStale = coAgeH != null && coAgeH > 6;
+  const coStale = !coDay && coAgeH != null && coAgeH > 6;
   const coUntil = coD?.data_until ? new Date(coD.data_until).toLocaleString('en-GB', { timeZone: IL, day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : '';
   const HATCH = { backgroundImage: 'repeating-linear-gradient(135deg, rgba(148,160,189,.18) 0 4px, transparent 4px 8px)' };
   const COTIP = 'Commission estimate in ₪ = Amazon sales × the market\'s commission % (Amazon report date). Exact = only this campaign\'s visitors could have placed the order (our own click log, not Amazon data). '
@@ -803,6 +841,7 @@ function Detail({ x, p, per, R, P, orders, dt, setDt, steps, setStep, sel, setSe
         {num(r.tag_exact, 0) > 0
           ? <span className="inline-flex flex-col items-center" title={`Amazon's own sales number for this campaign's tag: ${ils(r.tag_exact)} (${r.tag_items ?? 0} items).${cTip}`}>
               <b className="text-emerald-300">{cTxt(r.tag_exact)}</b>{x.comm != null && <small className="text-[11px] text-[#94a0bd]">sales {ils(r.tag_exact)} · {r.tag_items ?? 0} items</small>}</span>
+          : coNone ? <span className="text-[12px] text-[#94a0bd]" title="Amazon's split by campaign for this day has not been read yet. The sales are in the 'Not tied to a campaign' line.">not split yet</span>
           : <span className="text-[12px] text-[#94a0bd]" title="This campaign has its own Amazon tag, but Amazon has not shown it yet: below Amazon's low-volume line its orders sit in 'Other'.">hidden (in Other)</span>}
         {r.upto > 0 && <span className="rounded px-1 text-[12px] text-[#c3cbe0]" style={HATCH}
           title={`Orders on the OLD rotation tags (visits without the campaign tag), pool method. Sales: exact ${ils(r.exact)} (${r.exact_items} item${r.exact_items === 1 ? '' : 's'}) · Up to ${ils(r.upto)}. ${COTIP}`}>
@@ -935,6 +974,12 @@ function Detail({ x, p, per, R, P, orders, dt, setDt, steps, setStep, sel, setSe
               fut: false, now: d.local_date === x.L.date, lag: d.local_date === x.L.date };
           });
   const T = (k: 'vis' | 'outs' | 'cost' | 'clicks' | 'conv' | 'items' | 'rev' | 'earn') => rows.reduce((a, r) => a + (r[k] ?? 0), 0);
+  // owner 12-25: SPC in this table. By day = Amazon's day. By hour, or for one campaign, Amazon gives no split: one line for the period.
+  const sv = p.sv, spcOn = per !== 'today' && !!sv, spcCamp = (id: string) => sv?.period?.campaigns.find(c => c.campaign_id === id) ?? null;
+  const spcIls = (v: number | null | undefined) => (v == null || fxA == null ? null : v * fxA);
+  const spcSum = !spcOn ? null : one ? spcIls(spcCamp(campF)?.amount) : p.spcIls;
+  const spcLine = spcOn && (isH || one), spcDay = (d: string) => (spcOn && !spcLine ? spcIls(sv!.dayOf(d)) : null);
+  const spcTd = 'text-cyan-300 font-bold', spcTh = 'Amazon pays SPC per click. Its own earning program: never inside the commission. No hours; the newest 3 days still change.';
   const c2 = (v: number | null) => (v == null ? '—' : v.toFixed(2));
   const toIls = (v: number | null, fx: number | null) => (v == null || fx == null ? null : v * fx);
   // owner 11-15 + 11-21: the header stays visible while the PAGE scrolls (sticky right under the filter bar); spend,
@@ -969,7 +1014,8 @@ function Detail({ x, p, per, R, P, orders, dt, setDt, steps, setStep, sel, setSe
         <div className="flex flex-col min-w-0"><K>{o.label}</K><b className="text-[22px] font-extrabold text-white leading-tight">{o.seasNow == null ? 'none active' : sp(nowPts)}</b>
           {o.seasNow != null && <span className="text-[12px] text-[#94a0bd]">range {sp(Math.max(nowPts - sRange, sFloor))} … {sp(Math.min(nowPts + sRange, sCap))}</span>}
           {o.note && <span className={`text-[12px] text-[#94a0bd] ${seasTwo ? '' : 'max-w-[280px]'}`}>{o.note}</span>}</div>
-        {o.seasNow != null && <div className={`w-full ${seasTwo ? '' : 'max-w-[460px]'}`}><Stepper steps={[[-25, '−25'], [-5, '−5'], [-1, '−1'], [1, '+1'], [5, '+5'], [25, '+25']]} value={sd === 0 ? '±0' : sp(sdShown)} small={`new ${sp(nowPts + sd)}`} cls={dCls(sd)}
+        {o.g && P.settings.global_seasonality_enabled !== true ? <span className="text-[13px] text-[#94a0bd]">Not changeable per country yet. Budgets and bids of the {mk} Global campaigns are: open Campaigns and tap a campaign.</span>
+          : o.seasNow != null && <div className={`w-full ${seasTwo ? '' : 'max-w-[460px]'}`}><Stepper steps={[[-25, '−25'], [-5, '−5'], [-1, '−1'], [1, '+1'], [5, '+5'], [25, '+25']]} value={sd === 0 ? '±0' : sp(sdShown)} small={`new ${sp(nowPts + sd)}`} cls={dCls(sd)}
           onStep={seasStep}
           apply={sd ? `Apply ${o.g ? `${mk} seasonality in Global` : 'seasonality'} ${sp(nowPts)} → ${sp(nowPts + sd)}` : null}
           onApply={() => onAsk({ x, kind: 'seasonality', from: o.seasNow as number, to: Math.round((1 + (nowPts + sd) / 100) * 1000) / 1000, unit: 'pts',
@@ -985,7 +1031,7 @@ function Detail({ x, p, per, R, P, orders, dt, setDt, steps, setStep, sel, setSe
       {x.hasAcct && seasBox({ k: 'seas', label: 'Seasonality · main account · all its campaigns', seasNow: x.m.seasonality })}
       {x.hasG && gTag && seasBox({ k: 'gseas', label: `Seasonality · Global account · ${mk} campaigns only`, seasNow: gBase, g: gTag,
         note: gS?.seasonality != null ? `${x.gCamps.length} ${mk} campaign${x.gCamps.length > 1 ? 's' : ''} in the Global account`
-          : <>No {mk} adjustment yet: the Global account-wide one ({gS?.account_seasonality != null ? sp(Math.round((gS.account_seasonality - 1) * 1000) / 10) : 'none'}) applies. Apply creates the {mk} one for its {x.gCamps.length} campaign{x.gCamps.length > 1 ? 's' : ''}.</> })}
+          : <>No {mk} adjustment yet: the Global account-wide one ({gS?.account_seasonality != null ? sp(Math.round((gS.account_seasonality - 1) * 1000) / 10) : 'none'}) applies.{P.settings.global_seasonality_enabled === true && <> Apply creates the {mk} one for its {x.gCamps.length} campaign{x.gCamps.length > 1 ? 's' : ''}.</>}</> })}
     </div>
   );
 
@@ -1013,8 +1059,8 @@ function Detail({ x, p, per, R, P, orders, dt, setDt, steps, setStep, sel, setSe
             <thead><tr>
               <th style={thTop} className={`${th} text-left left-0 z-30 rounded-tl-xl`}>{isH ? 'Local' : 'Day'}</th>{isH && <th style={thTop} className={th}>IL</th>}
               <th style={thTop} className={`${th} ${B} text-white`}>Spend ₪</th>
-              {rv ? <><th style={thTop} className={`${th} text-emerald-300`} title={`Sales on this campaign's own tag × commission %. ${isH ? `Hours = the visits' click hour (${rv.time_zone})` : 'Days = Amazon report day'}`}>Comm ≈₪{isH && <> <span className="normal-case">by click</span></>}</th><th style={thTop} className={th} title="Commission − spend. By hour only the total is shown: most of an order's commission belongs to earlier visits.">Net ₪</th></>
-                : <><th style={thTop} className={`${th} text-emerald-300`}>Comm ≈₪</th><th style={thTop} className={th}>Net ₪</th></>}
+              {rv ? <><th style={thTop} className={`${th} text-emerald-300`} title={`Sales on this campaign's own tag × commission %. ${isH ? `Hours = the visits' click hour (${rv.time_zone})` : 'Days = Amazon report day'}`}>Comm ≈₪{isH && <> <span className="normal-case">by click</span></>}</th>{spcOn && <th style={thTop} className={`${th} text-cyan-300`} title={spcTh}>SPC ₪</th>}<th style={thTop} className={th} title="Commission − spend. By hour only the total is shown: most of an order's commission belongs to earlier visits.">Net ₪</th></>
+                : <><th style={thTop} className={`${th} text-emerald-300`}>Comm ≈₪</th>{spcOn && <th style={thTop} className={`${th} text-cyan-300`} title={spcTh}>SPC ₪</th>}<th style={thTop} className={th}>Net ₪</th></>}
               <th style={thTop} className={`${th} ${B}`}>Clicks</th><th style={thTop} className={th}>CPC {sym(vAc).trim()}</th>
               <th style={thTop} className={`${th} ${B}`}>Visitors</th><th style={thTop} className={th}>Normal</th><th style={thTop} className={th}>Clickouts</th><th style={thTop} className={th}>Rate</th><th style={thTop} className={th}>Cost / clickout</th>
               <th style={thTop} className={`${th} ${B}`} title="Google Ads Clickouts conversion">Ads clickouts</th><th style={thTop} className={th}>Ads rate</th><th style={thTop} className={th}>Ads cost / clickout</th>
@@ -1022,15 +1068,15 @@ function Detail({ x, p, per, R, P, orders, dt, setDt, steps, setStep, sel, setSe
             </tr></thead>
             <tbody>
               {(() => {
-                const sI = vHas ? toIls(T('cost'), vFx) : null, eI = one || x.comm == null ? null : toIls(T('earn'), fxA), net = sI != null && eI != null ? eI - sI : null;
-                const f = 'bg-[#1a2440]';
+                const sI = vHas ? toIls(T('cost'), vFx) : null, eI = one || x.comm == null ? null : toIls(T('earn'), fxA), net = sI != null && eI != null ? eI + (spcSum ?? 0) - sI : null;
+                const f = 'bg-[#1a2440]', spcT = spcOn && <td className={`${td} ${f} ${spcTd}`}>{ils(spcSum)}</td>;
                 return (
                   <tr className="font-bold">
                     <td className={`${td} ${f} text-left sticky left-0`}>Total</td>{isH && <td className={`${td} ${f}`} />}
                     <td className={`${td} ${f} ${B} text-white`}>{vHas ? ils(sI) : '—'}</td>
                     {rv ? (() => { const ra = rvTot; return <>
-                      <td className={`${td} ${f} text-emerald-300`}>{ra > 0 && x.comm != null ? '≈' + ils(cOf(ra)) : '—'}</td><td className={`${td} ${f} ${netCls(ra > 0 && x.comm != null && sI != null ? ra * x.comm - sI : null)}`}>{ra > 0 && x.comm != null && sI != null ? ilsS(ra * x.comm - sI) : '—'}</td></>; })()
-                      : <><td className={`${td} ${f} text-emerald-300`}>{eI == null ? '—' : '≈' + ils(eI)}</td>
+                      <td className={`${td} ${f} text-emerald-300`}>{ra > 0 && x.comm != null ? '≈' + ils(cOf(ra)) : '—'}</td>{spcT}<td className={`${td} ${f} ${netCls(ra > 0 && x.comm != null && sI != null ? ra * x.comm + (spcSum ?? 0) - sI : null)}`}>{ra > 0 && x.comm != null && sI != null ? ilsS(ra * x.comm + (spcSum ?? 0) - sI) : '—'}</td></>; })()
+                      : <><td className={`${td} ${f} text-emerald-300`}>{eI == null ? '—' : '≈' + ils(eI)}</td>{spcT}
                     <td className={`${td} ${f} ${netCls(net)}`}>{ilsS(net)}</td></>}
                     <td className={`${td} ${f} ${B}`}>{vHas ? n0(T('clicks')) : '—'}</td>
                     <td className={`${td} ${f}`}>{vHas ? c2(ratio(T('cost'), T('clicks'))) : '—'}</td>
@@ -1044,10 +1090,16 @@ function Detail({ x, p, per, R, P, orders, dt, setDt, steps, setStep, sel, setSe
                   </tr>
                 );
               })()}
+              {spcLine && spcSum != null && (
+                <tr className="bg-cyan-400/[.06] text-[#c3cbe0]" title="Amazon reports SPC per day, without hours, and per campaign only for the whole period.">
+                  <td className={`${td} text-left sticky left-0 bg-[#13283c] font-semibold`} colSpan={isH ? 2 : 1}>SPC, whole {p.nDays > 1 ? 'period' : 'day'}</td>
+                  <td className={`${td} ${B}`}>—</td><td className={td}>—</td><td className={`${td} ${spcTd}`}>{n1(spcSum)}</td><td className={`${td} text-emerald-400`}>+{n0(spcSum)}</td>
+                  {Array.from({ length: 12 }, (_, i) => <td key={i} className={`${td} ${[0, 2, 7, 10].includes(i) ? B : ''}`}>—</td>)}
+                </tr>)}
               {rvRest > 0.5 && x.comm != null && (
                 <tr className="bg-emerald-400/[.06] text-[#c3cbe0]" title="Orders Amazon reported on this day, shared to visits of earlier days">
                   <td className={`${td} text-left sticky left-0 bg-[#15263a] font-semibold`} colSpan={2}>Earlier visits</td>
-                  <td className={`${td} ${B}`}>—</td><td className={`${td} font-bold text-emerald-300`}>{n1(cOf(rvRest))}</td>
+                  <td className={`${td} ${B}`}>—</td><td className={`${td} font-bold text-emerald-300`}>{n1(cOf(rvRest))}</td>{spcOn && <td className={td}>—</td>}
                   {Array.from({ length: 12 }, (_, i) => <td key={i} className={`${td} ${[1, 3, 8, 11].includes(i) ? B : ''}`}>—</td>)}
                   <td className={td}>{ils(rvRest)}</td>
                 </tr>)}
@@ -1056,16 +1108,18 @@ function Detail({ x, p, per, R, P, orders, dt, setDt, steps, setStep, sel, setSe
                 const rate = r.vis ? (r.outs ?? 0) / r.vis : null;
                 const lowV = isH && r.vis != null && !r.now && r.norm >= x.stuckMin && r.vis < x.stuckRatio * r.norm;
                 const sI = vHas ? toIls(r.cost, vFx) : null, eI = x.comm == null ? null : toIls(r.earn, fxA);
-                const net = sI != null && eI != null ? eI - sI : null;
+                const spc = spcOn && !spcLine ? spcDay(r.key) : null, spcNew = spc != null && sv!.fresh(r.key);
+                const net = sI != null && eI != null ? eI + (spc ?? 0) - sI : null;
+                const spcC = spcOn && <td className={`${td} ${spc == null ? 'text-[#94a0bd]' : spcTd}`} title={spcLine ? undefined : spc == null ? 'Amazon has no SPC number for this day yet' : spcNew ? 'Still updating' : undefined}>{spc == null ? (spcLine ? '—' : <small className="font-semibold">not in yet</small>) : <>{n0(spc)}{spcNew && <span className="text-amber-300"> •</span>}</>}</td>;
                 const lag = per === 'today' && (x.amzStale || r.lag) ? 'bg-violet-400/10' : '';
                 return (
                   <tr key={r.key} className={`${r.fut ? 'opacity-45 text-[#94a0bd]' : ''} ${r.now && per === 'today' ? 'bg-yellow-400/10' : zb}`}>
                     <td className={`${td} sticky left-0 ${r.now && per === 'today' ? 'bg-[#2a2c2a]' : zb}`}>{r.label}</td>{isH && <td className={td}>{r.il}</td>}
                     <td className={`${td} ${B} font-bold text-white`}>{vHas ? (r.fut ? '—' : n0(sI)) : '—'}</td>
-                    {rv ? <><td className={`${td} font-bold text-emerald-300`}>{r.fut || !num(r.ramz, 0) || x.comm == null ? '—' : n1(cOf(r.ramz))}</td>
+                    {rv ? <><td className={`${td} font-bold text-emerald-300`}>{r.fut || !num(r.ramz, 0) || x.comm == null ? '—' : n1(cOf(r.ramz))}</td>{spcC}
                       {(() => { const nv = isH || sI == null || x.comm == null || rvTot <= 0 ? null : num(r.ramz, 0) * x.comm - sI;
                         return <td className={`${td} ${netCls(nv)}`}>{nv == null ? '—' : Math.round(nv) === 0 ? '0' : (nv > 0 ? '+' : '−') + n0(Math.abs(nv))}</td>; })()}</>
-                    : <><td className={`${td} font-bold text-emerald-300 ${lag}`}>{r.fut || eI == null ? '—' : n0(eI)}</td>
+                    : <><td className={`${td} font-bold text-emerald-300 ${lag}`}>{r.fut || eI == null ? '—' : n0(eI)}</td>{spcC}
                     <td className={`${td} ${netCls(net)}`}>{r.fut || net == null ? '—' : Math.round(net) === 0 ? '0' : (net > 0 ? '+' : '−') + n0(Math.abs(net))}</td></>}
                     <td className={`${td} ${B}`}>{vHas ? n0(r.clicks) : '—'}</td>
                     <td className={td}>{vHas ? c2(ratio(r.cost, r.clicks)) : '—'}</td>
@@ -1089,6 +1143,8 @@ function Detail({ x, p, per, R, P, orders, dt, setDt, steps, setStep, sel, setSe
         {per === 'today' && <><span><i className="inline-block w-[11px] h-[11px] rounded-sm mr-1 align-[-1px] bg-yellow-400/20" />current hour</span>
           <span><i className="inline-block w-[11px] h-[11px] rounded-sm mr-1 align-[-1px] bg-violet-400/20" />Amazon still coming in</span></>}
         {p.notIn && <span className="text-amber-400">Amazon&apos;s report is still on the day before; {dm(p.notIn)} is not in yet (see Yesterday for the full pair).</span>}
+        {spcOn && !spcLine && <span><b className="text-amber-300">•</b> SPC of the newest 3 days still changes</span>}
+        {spcOn && one && spcSum == null && <span>SPC: Amazon shows no number for this campaign&apos;s tag in this period (low-volume rows are hidden).</span>}
         <span>Amazon read {agoTxt(x.readAge)}{x.mtd?.last_new_order ? ` · last new order ${ilTime(x.mtd.last_new_order)} IL` : ''}</span>
       </div>
       {/* was the Money tab (owner 11-21: fold it in) */}
@@ -1243,7 +1299,12 @@ function Detail({ x, p, per, R, P, orders, dt, setDt, steps, setStep, sel, setSe
   // owner 12-15: every column must fit without sideways scrolling -> tight padding, headers wrap to 2 lines
   const ctd = 'px-1.5 py-2 text-center whitespace-nowrap border-t border-[#24304d]';
   const cth = 'px-1.5 py-2 text-center align-middle whitespace-normal leading-tight text-[#94a0bd] text-[12px] uppercase tracking-wide font-bold bg-[#1a2440]';
-  const COLS = 12 + (cols.impr ? 1 : 0) + (cols.ctr ? 1 : 0);
+  const COLS = 12 + (cols.impr ? 1 : 0) + (cols.ctr ? 1 : 0) + (spcOn ? 1 : 0);
+  // owner 12-25: SPC per campaign = only its own tag. Campaign rows + not tied = the market's SPC, always.
+  const SPC_NONE = 'Amazon shows no SPC row for this campaign in this period. It hides low-volume rows, so this is not a zero.';
+  const spcCell = (id: string) => { const c = spcCamp(id); return !c ? <span className="text-[#94a0bd]" title={SPC_NONE}>—</span>
+    : <span className="inline-flex flex-col leading-tight" title={`${money(x.m.currency, c.amount)} on tag ${c.tag}`}><b className="text-cyan-300">{ils(spcIls(c.amount))}</b><small className="text-[11px] text-[#94a0bd]">{c.clicks} SPC clicks</small></span>; };
+  const spcOf = (rs: { id: string }[]) => rs.reduce((a, r) => a + (spcIls(spcCamp(r.id)?.amount) ?? 0), 0);
   const exactOf = (rs: CRow[]) => coD ? rs.reduce((a, r) => { const c = coOf(r.id); return a + (c?.tag_on ? num(c.tag_exact, 0) : 0) + (c?.exact ?? 0); }, 0) : null;   // Exact values never overlap → may add
   const mainRows = crows.filter(r => !r.g), gRowsL = crows.filter(r => r.g);
   const totRows: [string, CRow[]][] = mainRows.length && gRowsL.length ? [[`All ${mk}`, crows], ['Main account', mainRows], ['Global account', gRowsL]]
@@ -1252,6 +1313,8 @@ function Detail({ x, p, per, R, P, orders, dt, setDt, steps, setStep, sel, setSe
   // what the campaigns don't explain is its own line, so the frame always adds up
   const exAll = exactOf(crows), mSales = waitR || p.rev == null || x.fxA == null ? null : p.rev * x.fxA;
   const restS = exAll == null || mSales == null || Math.abs(mSales - exAll) < 1 ? 0 : mSales - exAll;
+  const spcRest = p.spcIls == null || !sv?.period ? 0 : p.spcIls - spcOf(crows), spcOld = spcIls(sv?.period?.shared.amount) ?? 0;
+  const spcRestTd = <td className={ctd}><span className="inline-flex flex-col leading-tight"><b className="text-cyan-300">{ils(spcRest)}</b><small className="text-[11px] font-semibold text-[#94a0bd]">old tags {ils(spcOld)} · hidden {ils(spcRest - spcOld)}</small></span></td>;
   const campCards = (
     <div className="lg:hidden flex flex-col gap-2">
       {waitR && <span className="text-[13px] text-[#94a0bd]">Loading…</span>}
@@ -1268,7 +1331,7 @@ function Detail({ x, p, per, R, P, orders, dt, setDt, steps, setStep, sel, setSe
                 {cell('Budget', c ? money(ac, num(c.budget_amount, 0)) : '—')}{cell('CPC', cur2(ac, ratio(r.cost, r.clicks)))}
                 {cell(c ? bidType(c) + (sh ? ' · shared' : '') : 'Bid', c ? targetLabel(c, ac) : '—', sh ? 'text-violet-300' : 'text-white')}
               </span>
-              <span className="flex items-baseline gap-2 text-[13px]"><span className="text-[11px] font-semibold uppercase tracking-wide text-[#94a0bd]">Comm ≈₪</span>{amzCell(r.id)}</span>
+              <span className="flex items-baseline gap-2 text-[13px]"><span className="text-[11px] font-semibold uppercase tracking-wide text-[#94a0bd]">Comm ≈₪</span>{amzCell(r.id)}{spcOn && <><span className="ml-2 text-[11px] font-semibold uppercase tracking-wide text-[#94a0bd]">SPC</span>{spcCell(r.id)}</>}</span>
             </button>
             {open && c && <div className="border-t border-[#33416a] p-2 min-w-0">{campEditor(c, r.g)}</div>}
           </div>
@@ -1289,6 +1352,7 @@ function Detail({ x, p, per, R, P, orders, dt, setDt, steps, setStep, sel, setSe
           <th className={`${cth} !text-left rounded-tl-xl`}>Campaign · {PER_LABEL[per].toLowerCase()}</th><th className={cth}>Budget / day</th>
           <th className={`${cth} text-white`}>Spend ₪</th>
           <th className={`${cth} cursor-help w-[96px]`} title={COTIP}>Comm ≈₪ ⓘ<br /><span className="normal-case font-semibold text-[10px]">sales below</span></th>
+          {spcOn && <th className={`${cth} text-cyan-300`} title={spcTh}>SPC ₪</th>}
           <th className={cth}>Clickouts</th><th className={cth}>Cost / clickout</th>
           {cols.impr && <th className={cth} title="Google Ads impressions: few or none = the campaign is not being shown">Impr.</th>}
           <th className={cth}>Clicks</th>{cols.ctr && <th className={cth} title="Clicks ÷ impressions">CTR</th>}<th className={cth}>Avg. CPC</th><th className={cth}>Clickout rate</th>
@@ -1299,6 +1363,7 @@ function Detail({ x, p, per, R, P, orders, dt, setDt, steps, setStep, sel, setSe
           <td className={`${ctd} !text-left`}>{l}{l === 'Global account' && G_TAG}</td><td className={ctd}>{money(tAc, t.budget)}</td>
           <td className={ctd}>{ils(t.cost * tFx)}</td>
           <td className={ctd} title={ti === 0 && mSales != null ? `Amazon's own report for ${mk}, all tags: the same number as in the market row.` : 'Sum of Exact only. Up to values overlap and are never added.'}>{ex == null ? '…' : ex <= 0 ? <span className="text-[#94a0bd]" title="Amazon shows no exact number for these campaigns in this period. Orders on hidden tags sit in 'Other', so this is not a zero.">—</span> : <span className="inline-flex flex-col leading-tight">{cTxt(ex)}{x.comm != null && <small className="text-[13px] font-semibold text-[#94a0bd]">sales {ils(ex)}</small>}</span>}</td>
+          {spcOn && <td className={`${ctd} text-cyan-300`} title={ti === 0 ? `Amazon's own SPC total for ${mk}: the same number as in the market row.` : 'Sum of the campaigns Amazon shows.'}>{ti === 0 ? ils(p.spcIls) : spcOf(rs) > 0 ? ils(spcOf(rs)) : '—'}</td>}
           <td className={ctd}>{n1(t.conv)}</td><td className={ctd}>{cur2(tAc, ratio(t.cost, t.conv))}</td>
           {imprTd(t.impr, ctd)}<td className={ctd}>{n0(t.clicks)}</td>{ctrTd(t.clicks, t.impr, ctd)}<td className={ctd}>{cur2(tAc, ratio(t.cost, t.clicks))}</td><td className={ctd}>{pct(ratio(t.conv, t.clicks))}</td>
           <td className={ctd} colSpan={3} />
@@ -1307,10 +1372,14 @@ function Detail({ x, p, per, R, P, orders, dt, setDt, steps, setStep, sel, setSe
             <tr className="font-semibold text-[#c3cbe0] text-[16px]" title={restS > 0
               ? "In Amazon's report for the market, but not shown under any campaign's tag. They can come from a campaign whose tag is hidden, or from other visits: we can't tell which."
               : "The campaign tags show more than Amazon's market total for this period. The two reports don't match here; cause not verified."}>
-              <td className={`${ctd} !text-left`}>{restS > 0 ? 'Not tied to a campaign' : 'Reports differ'}</td><td className={ctd}>—</td><td className={ctd}>—</td>
+              <td className={`${ctd} !text-left`}>{restS > 0 ? 'Not tied to a campaign' : 'Reports differ'}{coDay && restS > 0 && <small className="block text-[12px] font-semibold text-[#94a0bd] whitespace-normal">sales: {[num(coDay.other, 0) > 0.5 && `hidden by Amazon (Other) ${ils(coDay.other)}`, num(coDay.old_tags, 0) > 0.5 && `other tags ${ils(coDay.old_tags)}`,
+                restS - num(coDay.other, 0) - num(coDay.old_tags, 0) > 1 && `${coMiss.length ? `not split yet (${coMiss.map(dm).join(', ')})` : p.to === x.L.date ? 'newer sales, not split yet' : 'two readings differ'} ${ils(restS - num(coDay.other, 0) - num(coDay.old_tags, 0))}`].filter(Boolean).join(' · ')}</small>}</td><td className={ctd}>—</td><td className={ctd}>—</td>
               <td className={ctd}><span className="inline-flex flex-col leading-tight">{restS < 0 && x.comm != null ? `≈−${ils(-restS * x.comm)}` : restS < 0 ? `sales −${ils(-restS)}` : cTxt(restS)}{x.comm != null && <small className="text-[13px] font-semibold text-[#94a0bd]">sales {restS < 0 ? '−' : ''}{ils(Math.abs(restS))}</small>}</span></td>
-              <td className={ctd} colSpan={COLS - 4} />
-            </tr>)}</tbody>}
+              {spcOn && (restS > 0 && spcRest > 0.05 ? spcRestTd : <td className={ctd}>—</td>)}
+              <td className={ctd} colSpan={COLS - (spcOn ? 5 : 4)} />
+            </tr>)}
+          {spcOn && restS <= 0 && spcRest > 0.05 && (
+            <tr className="font-semibold text-[#c3cbe0] text-[16px]"><td className={`${ctd} !text-left`}>SPC not tied to a campaign</td><td className={ctd}>—</td><td className={ctd}>—</td><td className={ctd}>—</td>{spcRestTd}<td className={ctd} colSpan={COLS - 5} /></tr>)}</tbody>}
         {!waitR && crows.length > 0 && <tbody aria-hidden><tr><td colSpan={COLS} className="h-3 p-0" /></tr></tbody>}
         <tbody>
           {waitR && <tr><td colSpan={COLS} className={`${ctd} text-[#94a0bd]`}>Loading…</td></tr>}
@@ -1323,7 +1392,7 @@ function Detail({ x, p, per, R, P, orders, dt, setDt, steps, setStep, sel, setSe
                   <td className={`${ctd} !text-left font-semibold max-w-[300px] truncate`} title={r.name}><span className="flex items-center min-w-0"><span className="truncate">{r.name}</span>{r.g && G_TAG}{!c && <small className="flex-none ml-1.5 text-[12px] text-[#94a0bd]">not enabled</small>}</span></td>
                   <td className={ctd}>{c ? money(ac, num(c.budget_amount, 0)) : '—'}</td>
                   <td className={`${ctd} font-bold text-white`}>{ils(toIls(r.cost, fxAcc))}</td>
-                  <td className={ctd}>{amzCell(r.id)}</td>
+                  <td className={ctd}>{amzCell(r.id)}</td>{spcOn && <td className={ctd}>{spcCell(r.id)}</td>}
                   <td className={ctd}>{n1(r.conv)}</td>
                   <td className={`${ctd} bg-blue-500/5`}>{cur2(ac, ratio(r.cost, r.conv))}</td>
                   {imprTd(r.impr, ctd)}<td className={ctd}>{n0(r.clicks)}</td>{ctrTd(r.clicks, r.impr, ctd)}
@@ -1423,6 +1492,13 @@ function Detail({ x, p, per, R, P, orders, dt, setDt, steps, setStep, sel, setSe
         : co === 'error' ? <span className="text-[13px] text-red-400">Not available right now.</span>
         : !coM ? <span className="text-[13px] text-[#94a0bd]">No Amazon orders in this period.</span>
         : <>
+          {coDay ? <>
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-sm">
+            {([['All sales, split by tag', coDay.total, 'text-white'], ['On campaigns', num(coDay.tag_exact, 0), 'text-emerald-300'], ['Hidden by Amazon (Other)', num(coDay.other, 0), 'text-[#c3cbe0]'], ['Other tags', num(coDay.old_tags, 0), 'text-[#c3cbe0]']] as [string, number, string][]).map(([l, v, c]) => (
+              <span key={l} className="flex flex-col"><small className="text-[11px] font-semibold uppercase tracking-wide text-[#94a0bd]">{l}</small><b className={`${c} text-[17px]`}>{cTxt(v)}</b>{x.comm != null && <small className="text-[12px] text-[#94a0bd]">sales {ils(v)}</small>}</span>))}
+          </div>
+          <span className="text-[13px] text-[#94a0bd] bg-white/[.03] rounded-lg px-2.5 py-1.5">Amazon&apos;s own report, read one {mk} day at a time. Main and Global campaigns are on the same day. {coMiss.length ? <b className="text-amber-300">Not split yet: {coMiss.map(dm).join(', ')}.</b> : null}{coDay.read_at ? ` Last read ${ilTime(coDay.read_at)}.` : ''}</span>
+          </> : <>
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-sm">
             <span className="flex flex-col"><small className="text-[11px] font-semibold uppercase tracking-wide text-[#94a0bd]">All orders</small><b className="text-white text-[17px]">{cTxt(coM.total)}</b>{x.comm != null && <small className="text-[12px] text-[#94a0bd]">sales {ils(coM.total)}</small>}</span>
             <span className="flex flex-col" title="Orders whose visitor pool held only one campaign (our click log)."><small className="text-[11px] font-semibold uppercase tracking-wide text-[#94a0bd]">Exact to one campaign</small><b className="text-emerald-300 text-[17px]">{cTxt(coM.exact)}</b>{x.comm != null && <small className="text-[12px] text-[#94a0bd]">sales {ils(coM.exact)}</small>}</span>
@@ -1435,6 +1511,7 @@ function Detail({ x, p, per, R, P, orders, dt, setDt, steps, setStep, sel, setSe
             <b className="text-[#c3cbe0]">Not linked, sales {ils(coM.not_linked)}</b> = no campaign id on the visit {ils(coM.nl_no_id)} · no matching visit {ils(coM.nl_unmatched)} · organic tags {ils(coM.nl_static)} · not matched yet {ils(coM.nl_unreconciled)}. Never split over campaigns.
           </span>
           <span className="text-[12px] text-[#94a0bd]">Exact can be added up; Up to values overlap between campaigns and are never added. Exact = our own click log, not Amazon data.</span>
+          </>}
         </>}
     </div>
   );
@@ -1483,6 +1560,20 @@ function Detail({ x, p, per, R, P, orders, dt, setDt, steps, setStep, sel, setSe
     </div>
   );
 
+  // owner 12-25: "each number belongs exactly to one place": the sums are re-done here, from the numbers shown
+  useEffect(() => { if (per !== 'today') needCo(p.from, p.to); }, [per, p.from, p.to, needCo]);
+  const checks = per === 'today' || waitR ? [] : numberChecks({ sv, f: v => cur2(x.m.currency, v), ils,
+    spendMarket: p.spendIls, spendCamps: cdays.reduce((a, c) => a + num(c.cost, 0), 0) * (fxAcc ?? 0) + gDays.reduce((a, c) => a + num(c.cost, 0), 0) * (x.gFx ?? 0),
+    prodMarket: fxA == null ? null : p.rev * fxA, prodCamps: !coD ? null : coDay ? num(coDay.tag_exact, 0) : (coD.campaigns ?? []).filter(c => c.tag_on && c.tag_market ? c.tag_market === mk : c.campaign_market === mk || (c.campaign_market === 'GLOBAL' && c.tag_markets.includes(mk))).reduce((a, c) => a + (c.tag_on ? num(c.tag_exact, 0) : 0) + c.exact, 0),
+    prodSplit: coDay ? { other: num(coDay.other, 0), old: num(coDay.old_tags, 0), missing: coMiss.map(dm), live: p.to === x.L.date } : null });
+  const bad = checks.filter(c => c.ok === false).length, good = checks.filter(c => c.ok).length;
+  const checkBox = checks.length > 0 && (
+    <details className={`rounded-xl border px-3.5 py-2 text-[14px] ${bad ? 'border-amber-400/50 bg-amber-400/[.06]' : 'border-emerald-400/40 bg-emerald-400/[.05]'}`} open={bad > 0}>
+      <summary className="cursor-pointer font-bold text-white">Number check: <span className={bad ? 'text-amber-300' : 'text-emerald-300'}>{good} of {checks.length} OK{bad ? ` · ${bad} to look at` : ''}</span></summary>
+      <ul className="m-0 mt-1.5 p-0 list-none flex flex-col gap-1">{checks.map(c => (
+        <li key={c.name} className="flex flex-wrap gap-x-2"><b className={c.ok ? 'text-emerald-300' : c.ok === false ? 'text-amber-300' : 'text-[#94a0bd]'}>{c.ok ? '✓' : c.ok === false ? '⚠' : '…'} {c.name}</b><span className="text-[#c3cbe0]">{c.text}</span></li>))}</ul>
+    </details>);
+
   return (
     <section className="border-t border-[#33416a] bg-[#0f1730] p-3 sm:p-4 flex flex-col gap-3" aria-label={`${mk} detail`}>
       <div className="text-[14px] text-[#c3cbe0] bg-[#1a2440] rounded-xl px-3.5 py-2 [&_b]:text-white">{why(x)}</div>
@@ -1492,6 +1583,7 @@ function Detail({ x, p, per, R, P, orders, dt, setDt, steps, setStep, sel, setSe
             className={`px-3.5 py-1.5 rounded-lg text-sm font-semibold border ${dt === k ? 'bg-blue-500/15 border-blue-500 text-white' : 'bg-[#121a2e] border-[#33416a] text-[#c3cbe0]'}`}>{l}</button>
         ))}
       </div>
+      {checkBox}
       {dt === 'camps' ? campsTab : periodTab}
     </section>
   );
