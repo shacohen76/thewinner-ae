@@ -456,7 +456,7 @@ export default function MarketsTab({ adminKey }: { adminKey: string }) {
               const p = prev.find(q => q.id === o.id);
               if (p && (p.status === 'queued' || p.status === 'running') && o.status !== p.status && o.status !== 'running') {
                 say(o.status === 'done' ? `✓ ${o.market} — done, read back from Google Ads` : `✗ ${o.market} — not applied: see the orders box`);
-                if (o.status === 'done') setTimeout(() => load(), 500);
+                if (o.status === 'done' || o.status === 'failed') setTimeout(() => load(), 500);   // 12-29: also after a refused order, the job wrote the live value back
               }
             }
             return list;
@@ -825,6 +825,10 @@ function Detail({ x, p, per, R, P, orders, dt, setDt, steps, setStep, sel, setSe
   // owner 12-27: up to 7 days the split comes from Amazon's own by-tag report of each day. `coMiss` = days not split yet.
   const coDay = (() => { const m = coD?.markets.find(k => k.market === x.m.market); return m?.split === 'day' ? m : null; })();
   const coMiss = coDay?.missing ?? [], coNone = !!coDay && coMiss.length > 0 && addDays(p.from, coMiss.length - 1) === p.to;
+  // owner 12-29 (AU): today's sales are newer than our last split of today → "not split yet" with the time of that split, not "hidden".
+  const coLag = !!coDay && !coMiss.length && p.to === x.L.date && p.rev != null && x.fxA != null && p.rev * x.fxA - coDay.total > 1;
+  const coOld = coLag && p.from === p.to && p.rev! * x.fxA! > 2 * coDay!.total;   // most of the day's sales are newer than the split: a campaign without sales says so
+  const coRead = coDay?.read_at ? new Date(coDay.read_at).toLocaleString('en-GB', { timeZone: IL, day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : '';
   // owner 12-15: per-campaign orders come from the by-tag report; when it is more than 6 h old, say so next to the numbers
   const coAgeH = coD?.data_until ? (Date.now() - new Date(coD.data_until).getTime()) / 3600e3 : null;
   const coStale = !coDay && coAgeH != null && coAgeH > 6;
@@ -846,7 +850,7 @@ function Detail({ x, p, per, R, P, orders, dt, setDt, steps, setStep, sel, setSe
         {num(r.tag_exact, 0) > 0
           ? <span className="inline-flex flex-col items-center" title={`Amazon's own sales number for this campaign's tag: ${ils(r.tag_exact)} (${r.tag_items ?? 0} items).${cTip}`}>
               <b className="text-emerald-300">{cTxt(r.tag_exact)}</b>{x.comm != null && <small className="text-[11px] text-[#94a0bd]">sales {ils(r.tag_exact)} · {r.tag_items ?? 0} items</small>}</span>
-          : coNone ? <span className="text-[12px] text-[#94a0bd]" title="Amazon's split by campaign for this day has not been read yet. The sales are in the 'Not tied to a campaign' line.">not split yet</span>
+          : coNone || coOld ? <span className="text-[12px] text-amber-300" title={`Amazon's split by campaign was not read again since these sales came in${coLag && coRead ? ` (last split: ${coRead} Israel)` : ''}. The sales are in the 'Not tied to a campaign' line.`}>not split yet</span>
           : <span className="text-[12px] text-[#94a0bd]" title="This campaign has its own Amazon tag, but Amazon has not shown it yet: below Amazon's low-volume line its orders sit in 'Other'.">hidden (in Other)</span>}
         {r.upto > 0 && <span className="rounded px-1 text-[12px] text-[#c3cbe0]" style={HATCH}
           title={`Orders on the OLD rotation tags (visits without the campaign tag), pool method. Sales: exact ${ils(r.exact)} (${r.exact_items} item${r.exact_items === 1 ? '' : 's'}) · Up to ${ils(r.upto)}. ${COTIP}`}>
@@ -1378,7 +1382,7 @@ function Detail({ x, p, per, R, P, orders, dt, setDt, steps, setStep, sel, setSe
               ? "In Amazon's report for the market, but not shown under any campaign's tag. They can come from a campaign whose tag is hidden, or from other visits: we can't tell which."
               : "The campaign tags show more than Amazon's market total for this period. The two reports don't match here; cause not verified."}>
               <td className={`${ctd} !text-left`}>{restS > 0 ? 'Not tied to a campaign' : 'Reports differ'}{coDay && restS > 0 && <small className="block text-[12px] font-semibold text-[#94a0bd] whitespace-normal">sales: {[num(coDay.other, 0) > 0.5 && `hidden by Amazon (Other) ${ils(coDay.other)}`, num(coDay.old_tags, 0) > 0.5 && `other tags ${ils(coDay.old_tags)}`,
-                restS - num(coDay.other, 0) - num(coDay.old_tags, 0) > 1 && `${coMiss.length ? `not split yet (${coMiss.map(dm).join(', ')})` : p.to === x.L.date ? (num(coDay.other, 0) > 0 ? 'newer sales, not split yet' : 'newer or hidden sales, not split yet') : num(coDay.other, 0) > 0 ? 'two readings differ' : 'not in Amazon\'s tag list'} ${ils(restS - num(coDay.other, 0) - num(coDay.old_tags, 0))}`].filter(Boolean).join(' · ')}</small>}</td><td className={ctd}>—</td><td className={ctd}>—</td>
+                restS - num(coDay.other, 0) - num(coDay.old_tags, 0) > 1 && `${coMiss.length ? `not split yet (${coMiss.map(dm).join(', ')})` : coLag && coRead ? `newer than the last split (${coRead}), not split yet` : p.to === x.L.date ? (num(coDay.other, 0) > 0 ? 'newer sales, not split yet' : 'newer or hidden sales, not split yet') : num(coDay.other, 0) > 0 ? 'two readings differ' : 'not in Amazon\'s tag list'} ${ils(restS - num(coDay.other, 0) - num(coDay.old_tags, 0))}`].filter(Boolean).join(' · ')}</small>}</td><td className={ctd}>—</td><td className={ctd}>—</td>
               <td className={ctd}><span className="inline-flex flex-col leading-tight">{restS < 0 && x.comm != null ? `≈−${ils(-restS * x.comm)}` : restS < 0 ? `sales −${ils(-restS)}` : cTxt(restS)}{x.comm != null && <small className="text-[13px] font-semibold text-[#94a0bd]">sales {restS < 0 ? '−' : ''}{ils(Math.abs(restS))}</small>}</span></td>
               {spcOn && (restS > 0 && spcRest > 0.05 ? spcRestTd : <td className={ctd}>—</td>)}
               <td className={ctd} colSpan={COLS - (spcOn ? 5 : 4)} />
