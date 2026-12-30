@@ -20,7 +20,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import { adminAuthError } from '@/lib/admin-auth';
 import { SHORT_DAYS, tagDays } from '../tag-days';
-import { hourlyTagAdds, storeDay } from '../hourly-tags';
+import { hourlyTagAdds, lastTagReads, storeDay } from '../hourly-tags';
 
 export const dynamic = 'force-dynamic';
 export const revalidate = 0;
@@ -40,7 +40,7 @@ async function splitByDay(db: SupabaseClient, src: { markets?: Row[]; campaigns?
   const [rows, pm, fx] = await Promise.all([tagDays(db, from, to),
     db.from('pulse_markets').select('market,amazon_program,currency').eq('active', true), db.from('pulse_fx').select('currency,to_ils')]);
   if (pm.error || fx.error) throw new Error('markets');
-  const adds = await hourlyTagAdds(db, rows, from, to);
+  const [adds, tagReads] = await Promise.all([hourlyTagAdds(db, rows, from, to), lastTagReads(db, (pm.data ?? []).map(m => m.amazon_program as string))]);
   const tags = Array.from(new Set([...rows, ...adds].map(r => r.tag_id))), camp = new Map<string, string>();
   for (let i = 0; i < tags.length; i += 200) {
     const { data, error } = await db.from('tag_pool').select('tag_id,campaign_id').eq('tag_type', 'gcmp').in('tag_id', tags.slice(i, i + 200));
@@ -73,7 +73,8 @@ async function splitByDay(db: SupabaseClient, src: { markets?: Row[]; campaigns?
       not_linked: rd(s.other - H.kept + s.old), campaign_tags_on: was?.campaign_tags_on ?? s.tag + H.ils + H.kept > 0, tag_exact: rd(s.tag + H.ils + H.kept),
       hourly: rd(H.ils), hourly_items: H.items, hourly_at: H.at,
       final: H.ils < 0.5 && days.every(d => d < storeDay(m.amazon_program, now) && mine.some(r => r.local_date === d && r.read_at && storeDay(m.amazon_program, r.read_at) > d)),
-      split: 'day', other: rd(Math.max(0, s.other - H.kept)), old_tags: rd(s.old), missing: days.filter(d => !read.has(d)), read_at };
+      split: 'day', other: rd(Math.max(0, s.other - H.kept)), old_tags: rd(s.old), missing: days.filter(d => !read.has(d)), read_at,
+      tags_read_at: tagReads.get(m.amazon_program) ?? null };   // our newest hourly by-tag read in the database (12-30)
   });
   const before = new Map((src.campaigns ?? []).map(c => [String(c.campaign_id), nn(c.tag_exact)]));
   const hr = (d?: Camp) => (d?.h ? { hourly: rd(d.h.ils), hourly_items: d.h.items, hourly_at: d.h.at, kept: rd(d.h.kept), kept_items: d.h.kept_items } : {});
