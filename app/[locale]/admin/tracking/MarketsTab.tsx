@@ -75,7 +75,7 @@ interface COCamp { campaign_id: string; campaign_market: string | null; campaign
   hourly?: number; hourly_items?: number; hourly_at?: string; kept?: number; kept_items?: number }      // kept = from the hourly report, hidden in the day view · 12-18: the campaign's own Amazon tag (market switch ON)
 interface COMkt { market: string; total: number; exact: number; upto_only: number; nl_no_id: number; nl_unmatched: number;
   nl_static: number; nl_unreconciled: number; not_linked: number; campaign_tags_on?: boolean; tag_exact?: number;
-  split?: 'day'; other?: number; old_tags?: number; missing?: string[]; read_at?: string | null; hourly?: number; hourly_items?: number; hourly_at?: string | null; final?: boolean }   // 12-27: up to 7 days = Amazon's by-tag report, day by day
+  split?: 'day'; other?: number; old_tags?: number; missing?: string[]; read_at?: string | null; tags_read_at?: string | null; hourly?: number; hourly_items?: number; hourly_at?: string | null; final?: boolean }   // 12-27: up to 7 days = Amazon's by-tag report, day by day
 interface AGEst { campaign_id: string; ad_group_id: string | null; ad_group_name: string | null; estimate: number; shares: number }
 interface CampOrders { from: string; to: string; earliest: string; clamped: boolean; markets: COMkt[]; campaigns: COCamp[]; data_until?: string | null;
   adgroups?: AGEst[] }
@@ -843,6 +843,15 @@ function Detail({ x, p, per, R, P, orders, dt, setDt, steps, setStep, sel, setSe
   const coRead = ilDT(coDay?.read_at), coHr = num(coDay?.hourly, 0);   // coHr = orders newer than the split, from the hourly report, not final
   // in the country's total already, but not yet in Amazon's campaign report (which can run hours behind)
   const coWait = coDay && p.rev != null && x.fxA != null ? Math.max(0, p.rev * x.fxA - coDay.total - coHr) : 0;
+  // owner 12-30 ("Why it's not shown"): today, when the country total was read AFTER our last by-tag read, the missing orders wait for
+  // OUR next read and import, not for Amazon. Only when our by-tag read is the newer one is it Amazon's campaign report that is behind.
+  const coTagAt = coDay?.tags_read_at ?? null, coTotAt = x.status?.amz_today_read_at ?? null;
+  const coOurs = p.to === x.L.date && !!coTotAt && (!coTagAt || Date.parse(coTagAt) < Date.parse(coTotAt));
+  const coLast = coTagAt ? new Date(coTagAt).toLocaleTimeString('en-GB', { timeZone: IL, hour: '2-digit', minute: '2-digit' }) : '';
+  const coWaitTxt = coOurs ? 'waiting for our next read' : 'waiting for Amazon';
+  const coWaitTip = coOurs
+    ? ` Amazon's country total was read at ${ilDT(coTotAt)} Israel, after our last campaign read${coTagAt ? ` (${ilDT(coTagAt)} Israel)` : ''}. Newer orders reach the campaigns with our next campaign read.`
+    : coTagAt ? ` Our last campaign read (${ilDT(coTagAt)} Israel) is newer than the country total, and Amazon's campaign report did not have these sales yet.` : '';
   // owner 12-15: per-campaign orders come from the by-tag report; when it is more than 6 h old, say so next to the numbers
   const coAgeH = coD?.data_until ? (Date.now() - new Date(coD.data_until).getTime()) / 3600e3 : null;
   const coStale = !coDay && coAgeH != null && coAgeH > 6;
@@ -866,7 +875,8 @@ function Detail({ x, p, per, R, P, orders, dt, setDt, steps, setStep, sel, setSe
               <b className="text-emerald-300">{cTxt(r.tag_exact)}</b>{x.comm != null && <small className="text-[11px] text-[#94a0bd]">sales {ils(r.tag_exact)} · {r.tag_items ?? 0} items{coDay?.final ? ' · final' : ''}</small>}
               {num(r.kept, 0) > 0 && <small className="text-[11px] text-[#c3cbe0]" title={`${ils(r.kept)} (${r.kept_items ?? 0} item${r.kept_items === 1 ? '' : 's'}) from Amazon's hourly report. Amazon's day view hides them in 'Other' because this campaign had too few items that day.`}>{num(r.kept, 0) >= num(r.tag_exact, 0) - 0.5 ? 'hourly count' : `${ils(r.kept)} hourly count`}</small>}
               {num(r.hourly, 0) > 0 && <small className="text-[11px] font-semibold text-amber-300" title={`${ils(r.hourly)} (${r.hourly_items ?? 0} item${r.hourly_items === 1 ? '' : 's'}) from Amazon's hourly report for this campaign's tag, last new order seen ${ilDT(r.hourly_at)} Israel. Amazon's next day split${coRead && p.from === p.to ? ` (last one: ${coRead} Israel)` : ''} corrects them.`}>{num(r.hourly, 0) >= num(r.tag_exact, 0) - 0.5 ? 'not final' : `${ils(r.hourly)} not final`}</small>}</span>
-          : coNone || coWait > 1 ? <span className="text-[12px] text-amber-300" title={`No sale is known for this campaign yet.${coWait > 1 ? ` The country total already has ${ils(coWait)} more than Amazon's campaign report, so some of it can still land here.` : ''}`}>waiting for Amazon</span>
+          : coNone || coWait > 1 ? <span className="inline-flex flex-col items-center text-[12px] text-amber-300" title={`No sale is known for this campaign yet.${coWait > 1 ? ` The country total already has ${ils(coWait)} more than the campaigns, so some of it can still land here.${coWaitTip}` : ''}`}>
+              {coWait > 1 ? coWaitTxt : 'waiting for Amazon'}{coWait > 1 && coLast && <small className="text-[11px] text-[#94a0bd]">last read {coLast}</small>}</span>
           : <span className="text-[12px] text-[#94a0bd]" title="This campaign has its own Amazon tag, but Amazon has not shown it yet: below Amazon's low-volume line its orders sit in 'Other'.">hidden (in Other)</span>}
         {r.upto > 0 && <span className="rounded px-1 text-[12px] text-[#c3cbe0]" style={HATCH}
           title={`Orders on the OLD rotation tags (visits without the campaign tag), pool method. Sales: exact ${ils(r.exact)} (${r.exact_items} item${r.exact_items === 1 ? '' : 's'}) · Up to ${ils(r.upto)}. ${COTIP}`}>
@@ -1398,7 +1408,7 @@ function Detail({ x, p, per, R, P, orders, dt, setDt, steps, setStep, sel, setSe
               ? "In Amazon's report for the market, but not shown under any campaign's tag. They can come from a campaign whose tag is hidden, or from other visits: we can't tell which."
               : "The campaign tags show more than Amazon's market total for this period. The two reports don't match here; cause not verified."}>
               <td className={`${ctd} !text-left`}>{restS > 0 ? 'Not tied to a campaign' : 'Reports differ'}{coDay && restS > 0 && <small className="block text-[12px] font-semibold text-[#94a0bd] whitespace-normal">sales: {[Math.min(num(coDay.other, 0), restS - num(coDay.old_tags, 0)) > 0.5 && `hidden by Amazon (Other) ${ils(Math.min(num(coDay.other, 0), restS - num(coDay.old_tags, 0)))}`, num(coDay.old_tags, 0) > 0.5 && `other tags ${ils(coDay.old_tags)}`,
-                restS - num(coDay.other, 0) - num(coDay.old_tags, 0) > 1 && `${coMiss.length ? `not split yet (${coMiss.map(dm).join(', ')})` : coLag || p.to === x.L.date ? "waiting for Amazon's campaign report" : num(coDay.other, 0) > 0 ? 'two readings differ' : 'not in Amazon\'s tag list'} ${ils(restS - num(coDay.other, 0) - num(coDay.old_tags, 0))}`].filter(Boolean).join(' · ')}</small>}</td><td className={ctd}>—</td><td className={ctd}>—</td>
+                restS - num(coDay.other, 0) - num(coDay.old_tags, 0) > 1 && `${coMiss.length ? `not split yet (${coMiss.map(dm).join(', ')})` : coLag || p.to === x.L.date ? (coOurs ? `waiting for our next campaign read${coLast ? ` (last ${coLast})` : ''}` : "waiting for Amazon's campaign report") : num(coDay.other, 0) > 0 ? 'two readings differ' : 'not in Amazon\'s tag list'} ${ils(restS - num(coDay.other, 0) - num(coDay.old_tags, 0))}`].filter(Boolean).join(' · ')}</small>}</td><td className={ctd}>—</td><td className={ctd}>—</td>
               <td className={ctd}><span className="inline-flex flex-col leading-tight">{restS < 0 && x.comm != null ? `≈−${ils(-restS * x.comm)}` : restS < 0 ? `sales −${ils(-restS)}` : cTxt(restS)}{x.comm != null && <small className="text-[13px] font-semibold text-[#94a0bd]">sales {restS < 0 ? '−' : ''}{ils(Math.abs(restS))}</small>}</span></td>
               {spcOn && (restS > 0 && spcRest > 0.05 ? spcRestTd : <td className={ctd}>—</td>)}
               <td className={ctd} colSpan={COLS - (spcOn ? 5 : 4)} />

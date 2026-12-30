@@ -92,6 +92,24 @@ export function seenFrom(program: string, tz: string, day: string, hour: number)
   return hour === 0 && storeDay(program, start - 36e5) === day ? 0 : start + 36e5;
 }
 
+/** 2026-12-30 (owner: "Why it's not shown"): the newest by-tag read of each store that is already in the database. The importer saves a row
+ *  for each campaign tag of a read, also with no new orders (seen 30/12), so this is the time of our last read the panel can use. Read error = none. */
+export async function lastTagReads(db: SupabaseClient, programs: string[], now = Date.now()): Promise<Map<string, string>> {
+  const out = new Map<string, string>();
+  try {
+    const { data, error } = await db.from('tag_pool').select('tag_id,program').eq('tag_type', 'gcmp').in('program', programs);
+    if (error || !data) return out;
+    await Promise.all(programs.map(async p => {
+      const t = data.filter(x => x.program === p).map(x => x.tag_id as string);
+      if (!t.length) return;
+      const r = await db.from('amazon_purchase_deltas').select('scraped_at').in('tag_id', t).gte('scraped_at', new Date(now - 3 * 864e5).toISOString())
+        .order('scraped_at', { ascending: false }).limit(1);
+      if (!r.error && r.data?.[0]) out.set(p, r.data[0].scraped_at as string);
+    }));
+  } catch { /* no time = the panel says nothing about it */ }
+  return out;
+}
+
 /** Reads what the rules need for from…to. Any read error = no hourly numbers, never a guess. */
 export async function hourlyTagAdds(db: SupabaseClient, split: TagDay[], from: string, to: string, now = Date.now()): Promise<HourlyAdd[]> {
   try {
