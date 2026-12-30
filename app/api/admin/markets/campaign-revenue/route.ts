@@ -18,6 +18,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { createClient } from '@supabase/supabase-js';
 import { adminAuthError } from '@/lib/admin-auth';
 import { SHORT_DAYS, tagDays } from '../tag-days';
+import { hourlyTagAdds } from '../hourly-tags';
 
 export const dynamic = 'force-dynamic';
 export const revalidate = 0;
@@ -61,8 +62,9 @@ async function read(sb: any, customer: string, campaign: string, from: string, t
 
   type Delta = { date: string; tag_id: string; delta_items_ordered: number | null; delta_ordered_revenue: number | null };
   const short = Date.parse(to) - Date.parse(from) < SHORT_DAYS * 864e5;
-  const deltas: Delta[] = short
-    ? (await tagDays(sb, from, to)).filter(r => ids.includes(r.tag_id)).map(r => ({ date: r.local_date, tag_id: r.tag_id, delta_items_ordered: r.items, delta_ordered_revenue: r.revenue }))
+  const split = short ? await tagDays(sb, from, to) : [];
+  const deltas: Delta[] = short      // + the hourly report's newer orders, the same as in the campaign list
+    ? [...split, ...(await hourlyTagAdds(sb, split, from, to))].filter(r => ids.includes(r.tag_id)).map(r => ({ date: r.local_date, tag_id: r.tag_id, delta_items_ordered: r.items, delta_ordered_revenue: r.revenue }))
     : await all<Delta>((a, b) => sb.from('amazon_purchase_deltas').select('date,tag_id,delta_items_ordered,delta_ordered_revenue')
     .in('tag_id', ids).gte('date', from).lte('date', to).order('date').order('scraped_at').order('tag_id').range(a, b));
   const days = new Map<string, { revenue: number; items: number }>();
