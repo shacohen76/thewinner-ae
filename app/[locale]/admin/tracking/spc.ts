@@ -63,7 +63,7 @@ export interface Check { ok: boolean | null; name: string; text: string }   // n
 // the owner's question: does every number belong to exactly one place? Amounts in the market's own currency, as on Amazon's page.
 export function numberChecks(a: { sv: SpcView | null; f: (v: number) => string; ils: (v: number) => string;
   spendMarket: number | null; spendCamps: number | null; prodMarket: number | null; prodCamps: number | null;
-  prodSplit?: { other: number; old: number; missing: string[]; live: boolean } | null }): Check[] {
+  prodSplit?: { other: number; old: number; missing: string[]; live: boolean; hourly?: number } | null }): Check[] {
   const out: Check[] = [], { sv, f } = a, near = (x: number, y: number, t = 0.011) => Math.abs(x - y) <= t;
   if (sv) {
     const g = sv.m.programs, p = sv.period, dm = (d: string) => `${+d.slice(8)}/${+d.slice(5, 7)}`;
@@ -82,7 +82,11 @@ export function numberChecks(a: { sv: SpcView | null; f: (v: number) => string; 
   }
   if (a.spendMarket != null && a.spendCamps != null)
     out.push({ ok: near(a.spendMarket, a.spendCamps, Math.max(1, a.spendMarket * 0.005)), name: 'Spend adds up by campaign', text: `campaigns ${a.ils(a.spendCamps)} · market ${a.ils(a.spendMarket)}` });
-  if (a.prodMarket != null && a.prodSplit && a.prodCamps != null) {   // up to 7 days: Amazon's own split, day by day
+  if (a.prodMarket != null && a.prodSplit?.hourly && a.prodCamps != null) {   // newer orders from the hourly report can come out of "Other", so Other + not split yet is one number
+    const { old, hourly } = a.prodSplit, rest = a.prodMarket - a.prodCamps - old;
+    out.push({ ok: rest >= -1 ? null : false, name: 'Product sales add up by campaign',
+      text: `campaigns ${a.ils(a.prodCamps)} (${a.ils(hourly)} of it not final) + other tags ${a.ils(old)} + ${rest >= -1 ? `hidden by Amazon or not split yet ${a.ils(Math.max(0, rest))}` : `two readings differ by ${a.ils(-rest)}`} · market ${a.ils(a.prodMarket)}` });
+  } else if (a.prodMarket != null && a.prodSplit && a.prodCamps != null) {   // up to 7 days: Amazon's own split, day by day
     const { other, old, missing, live } = a.prodSplit, rest = a.prodMarket - a.prodCamps - other - old;
     out.push({ ok: near(rest, 0, 1) ? true : rest > 0 && (missing.length || live) ? null : false, name: 'Product sales add up by campaign',
       text: `campaigns ${a.ils(a.prodCamps)} + hidden by Amazon ${a.ils(other)} + other tags ${a.ils(old)}`
